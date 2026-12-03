@@ -8,8 +8,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from biomed.datasets import BonnEEGDataset  # noqa: E402
-from biomed.inference import (load_bundle, parse_signal, predict_proba,  # noqa: E402
-                              split_segments)
+from biomed.inference import (load_bundle, parse_signal,  # noqa: E402
+                              predict_positive_proba, split_segments)
 
 MODEL_PATH = ROOT / "models" / "eeg_random_forest.joblib"
 RAW_DIR = ROOT / "data" / "eeg" / "raw"
@@ -65,7 +65,7 @@ else:
         segments, true_label = pool[i:i + 1], CLASS_NAMES[cls]
 
 if segments is not None:
-    proba = predict_proba(bundle, segments)
+    proba = predict_positive_proba(bundle, segments)
     mean_p = float(proba.mean())
 
     st.subheader("Result")
