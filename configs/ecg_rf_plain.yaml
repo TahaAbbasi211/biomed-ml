@@ -2,7 +2,7 @@
 experiment: ecg_rf_plain_ds1_ds2
 task: multiclass
 labels: [0, 1, 2, 3]
-macro_labels: [0, 1, 2, 3]
+macro_labels: [0, 1, 2]
 dataset:
   name: mitbih
 features:
