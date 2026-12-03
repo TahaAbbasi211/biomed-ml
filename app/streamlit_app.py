@@ -16,8 +16,9 @@ RAW_DIR = ROOT / "data" / "eeg" / "raw"
 CLASS_NAMES = {1: "Seizure", 2: "Tumor area", 3: "Healthy area",
                4: "Eyes closed", 5: "Eyes open"}
 
-st.set_page_config(page_title="EEG seizure detector", page_icon="??")
+st.set_page_config(page_title="EEG seizure detector", page_icon="🧠")
 st.title("EEG seizure detector")
+st.warning("Educational demo only — not a medical device, not clinically validated.")
 
 if not MODEL_PATH.exists():
     st.error("Model file not found. Run: "
@@ -49,8 +50,14 @@ if source == "Upload a file":
     f = st.file_uploader("Text or CSV file with numbers", type=["txt", "csv"])
     if f is not None:
         try:
-            values = parse_signal(f.read().decode("utf-8", errors="ignore"))
+            text = f.read().decode("utf-8")
+            values = parse_signal(text)
             segments = split_segments(values, seg_len)
+        except UnicodeDecodeError:
+            st.error(
+                "Could not decode the uploaded file as UTF-8 text. "
+                "Please upload a plain UTF-8 text or CSV file."
+            )
         except ValueError as e:
             st.error(str(e))
 else:
@@ -65,14 +72,18 @@ else:
         segments, true_label = pool[i:i + 1], CLASS_NAMES[cls]
 
 if segments is not None:
-    proba = predict_positive_proba(bundle, segments)
-    mean_p = float(proba.mean())
+    scores = predict_positive_proba(bundle, segments)
+    mean_score = float(scores.mean())
 
     st.subheader("Result")
-    if mean_p >= 0.5:
-        st.error(f"Seizure-like activity: probability {mean_p:.1%}")
+    if mean_score >= 0.5:
+        st.error(f"Seizure-like activity: model score {mean_score:.1%}")
     else:
-        st.success(f"No seizure detected: seizure probability {mean_p:.1%}")
+        st.success(f"No seizure detected: seizure model score {mean_score:.1%}")
+    st.caption(
+        "This model score is an uncalibrated Random Forest output, "
+        "not a clinical probability."
+    )
     if true_label:
         st.caption(f"True class of this sample: {true_label}")
 
@@ -80,5 +91,5 @@ if segments is not None:
     st.line_chart(pd.DataFrame({"amplitude": segments[0]}))
 
     if len(segments) > 1:
-        st.subheader("Per-segment probability")
-        st.bar_chart(pd.DataFrame({"seizure probability": proba}))
+        st.subheader("Per-segment model score")
+        st.bar_chart(pd.DataFrame({"seizure model score": scores}))
