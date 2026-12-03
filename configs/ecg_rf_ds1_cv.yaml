@@ -3,7 +3,7 @@
 experiment: ecg_rf_ds1_cv
 task: multiclass
 labels: [0, 1, 2, 3]
-macro_labels: [0, 1, 2, 3]
+macro_labels: [0, 1, 2]
 dataset:
   name: mitbih
   params:
