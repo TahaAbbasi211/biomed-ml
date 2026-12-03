@@ -30,7 +30,18 @@ def split_segments(values, segment_len=178):
     return values[: n * segment_len].reshape(n, segment_len)
 
 
-def predict_proba(bundle, segments):
-    """Probability of the positive class (seizure) for each segment."""
+def predict_proba(bundle, segments, class_index=None):
+    """Class probability matrix (n_samples, n_classes) for each segment.
+
+    If class_index is given, returns the 1D array for that class column.
+    """
     feats = bundle["features"].transform(segments)
-    return bundle["model"].predict_proba(feats)[:, 1]
+    proba = bundle["model"].predict_proba(feats)
+    if class_index is not None:
+        return proba[:, class_index]
+    return proba
+
+
+def predict_positive_proba(bundle, segments):
+    """Model score of the positive class (column 1) for binary classifiers."""
+    return predict_proba(bundle, segments, class_index=1)
