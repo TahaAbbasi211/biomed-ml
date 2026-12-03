@@ -9,6 +9,8 @@ from .base import BaseDataset
 
 FS = 360  # Hz
 PRE, POST = 90, 110  # samples before / after the R peak
+BP_LOW, BP_HIGH, BP_ORDER = 0.5, 40.0, 3
+CACHE_VERSION = 2
 
 # AAMI classes as label codes 0..3. Q (unclassifiable) is dropped.
 CLASSES = ["N", "S", "V", "F"]
@@ -38,7 +40,7 @@ DS2 = ["100", "103", "105", "111", "113", "117", "121", "123", "200", "202",
 DEFAULT_ROOT = Path(__file__).resolve().parents[3] / "data" / "ecg" / "mitdb"
 
 
-def _bandpass(sig, fs=FS, low=0.5, high=40, order=3):
+def _bandpass(sig, fs=FS, low=BP_LOW, high=BP_HIGH, order=BP_ORDER):
     b, a = butter(order, [low, high], btype="band", fs=fs)
     return filtfilt(b, a, sig)
 
@@ -62,6 +64,7 @@ class MITBIHDataset(BaseDataset):
 
     def __init__(self, root=DEFAULT_ROOT, records=None, subset=None,
                  exclude_paced=True, lead="MLII", pre=PRE, post=POST,
+                 bp_low=BP_LOW, bp_high=BP_HIGH, bp_order=BP_ORDER,
                  use_cache=True):
         self.root = Path(root)
         self.records = None if records is None else [str(r) for r in records]
@@ -70,6 +73,9 @@ class MITBIHDataset(BaseDataset):
         self.lead = lead
         self.pre = pre
         self.post = post
+        self.bp_low = bp_low
+        self.bp_high = bp_high
+        self.bp_order = bp_order
         self.use_cache = use_cache
 
     def _record_ids(self):
@@ -92,11 +98,17 @@ class MITBIHDataset(BaseDataset):
         import wfdb  # imported here so the rest of the package works without it
 
         base = str(self.root / rec)
-        record = wfdb.rdrecord(base)
+        record = wfdb.read_record(base, layout="uniform")
         names = list(record.sig_name)
         ch = names.index(self.lead) if self.lead in names else 0
-        sig = _bandpass(record.p_signal[:, ch].astype(float))
-        ann = wfdb.rdann(base, "atr")
+        sig = _bandpass(
+            record.p_signal[:, ch].astype(float),
+            fs=FS,
+            low=self.bp_low,
+            high=self.bp_high,
+            order=self.bp_order,
+        )
+        ann = wfdb.read_annotations(base, annotator="atr")
 
         samples, classes = [], []
         for s, sym in zip(ann.sample, ann.symbol):
@@ -123,8 +135,17 @@ class MITBIHDataset(BaseDataset):
 
     def load(self):
         ids = self._record_ids()
-        meta = json.dumps({"v": 1, "records": ids, "lead": self.lead,
-                           "pre": self.pre, "post": self.post})
+        meta = json.dumps({
+            "v": CACHE_VERSION,
+            "records": ids,
+            "lead": self.lead,
+            "pre": self.pre,
+            "post": self.post,
+            "fs": FS,
+            "bp_low": float(self.bp_low),
+            "bp_high": float(self.bp_high),
+            "bp_order": int(self.bp_order),
+        }, sort_keys=True)
         tag = hashlib.md5(meta.encode()).hexdigest()[:10]
         cache = self.root.parent / f"beats_cache_{tag}.npz"
         if self.use_cache and cache.exists():
