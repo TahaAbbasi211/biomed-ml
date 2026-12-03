@@ -46,13 +46,14 @@ of the same recording in both train and test, which inflates the score:
 
 ## Results: ECG arrhythmia classification (MIT-BIH)
 
-Single-lead ECG beats from the MIT-BIH Arrhythmia Database (44 non-paced
-records; 4 paced records 102, 104, 107, 217 excluded per AAMI) are bandpass
-filtered (0.5–40 Hz, 3rd-order Butterworth), segmented around annotated R peaks
-(90 samples before, 110 after, plus pre/post R-R intervals), and converted into
-57 features (`ECGBeatFeatures`). Evaluation follows the inter-patient de Chazal
-split: train on DS1 (22 patients, 50,969 beats) and evaluate once on unseen DS2
-patients (22 patients, 49,661 beats).
+Single-lead ECG beats from the MIT-BIH Arrhythmia Database (360 Hz, 44
+non-paced records; paced records 102, 104, 107, 217 excluded per AAMI) are
+bandpass filtered (0.5–40 Hz, 3rd-order Butterworth), segmented around annotated
+R peaks (90 samples before, 110 after, plus pre/post R-R intervals), assigned
+AAMI labels N, S, V, F (Q/unclassifiable dropped), and converted into 57
+features (`ECGBeatFeatures`). Evaluation follows the inter-patient split of
+de Chazal et al. (2004): train on DS1 (22 patients, 50,969 beats) and evaluate
+once on unseen DS2 patients (22 patients, 49,661 beats).
 
 | Split | Patients | Total beats | N (0) | S (1) | V (2) | F (3) |
 |---|---:|---:|---:|---:|---:|---:|
