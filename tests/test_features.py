@@ -1,3 +1,6 @@
+import importlib.util
+from pathlib import Path
+
 import numpy as np
 
 from biomed.features import BandPowerFeatures, CombinedFeatures, StatsFeatures
@@ -38,3 +41,47 @@ def test_combined_features_concatenate():
     out = c.transform(make_signals())
     assert out.shape == (20, 21)
     assert len(c.feature_names) == 21
+
+
+def test_band_power_custom_bands_gamma_variants():
+    capped = BandPowerFeatures(
+        fs=173.61,
+        nperseg=128,
+        bands={"delta": (0.5, 4), "theta": (4, 8), "alpha": (8, 13),
+               "beta": (13, 30), "gamma": (30, 40)},
+    )
+    no_gamma = BandPowerFeatures(
+        fs=173.61,
+        nperseg=128,
+        bands={"delta": (0.5, 4), "theta": (4, 8), "alpha": (8, 13),
+               "beta": (13, 30)},
+    )
+    X = make_signals(n=10)
+    assert capped.transform(X).shape == (10, 11)
+    assert no_gamma.transform(X).shape == (10, 9)
+    assert "gamma_abs" not in no_gamma.feature_names
+
+
+def test_run_gamma_ablation_synthetic():
+    path = Path(__file__).resolve().parents[1] / "scripts" / "ablate_eeg_gamma.py"
+    spec = importlib.util.spec_from_file_location("ablate_eeg_gamma", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    rng = np.random.default_rng(0)
+    n_groups, per = 24, 4
+    y = np.repeat([1, 2] * (n_groups // 2), per)
+    groups = np.repeat([f"rec{i}" for i in range(n_groups)], per)
+    scale = np.where(y == 1, 4.0, 1.0)[:, None]
+    X = rng.normal(size=(len(y), 178)) * scale
+
+    payload = mod.run_gamma_ablation(
+        X, y, groups, models=("logreg",), n_splits=3, seed=42
+    )
+    assert [r["variant"] for r in payload["results"]] == [
+        "default_30_60", "gamma_30_40", "no_gamma"
+    ]
+    for r in payload["results"]:
+        assert {"f1_mean", "f1_std", "roc_auc_mean", "roc_auc_std", "n_features"} <= set(r)
+        assert 0.0 <= r["f1_mean"] <= 1.0
+        assert r["f1_std"] >= 0.0
