@@ -130,14 +130,14 @@ def _():
 
 @check("final model file and prediction")
 def _():
-    from biomed.inference import load_bundle, predict_proba
+    from biomed.inference import load_bundle, predict_positive_proba
     p = Path("models/eeg_random_forest.joblib")
     assert p.exists(), "missing: run python -m biomed.train configs/eeg_rf.yaml"
     bundle = load_bundle(p)
     X, y = state["X"], state["y"]
     neg_idx = np.random.default_rng(0).choice(np.where(y != 1)[0], 200, replace=False)
-    pos = predict_proba(bundle, X[y == 1][:50]).mean()
-    neg = predict_proba(bundle, X[neg_idx]).mean()
+    pos = predict_positive_proba(bundle, X[y == 1][:50]).mean()
+    neg = predict_positive_proba(bundle, X[neg_idx]).mean()
     assert pos > neg
     return (f"size={p.stat().st_size / 1e6:.2f} MB; mean seizure probability: "
             f"seizure samples={pos:.3f}, other samples={neg:.3f} "
