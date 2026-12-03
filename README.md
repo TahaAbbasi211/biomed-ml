@@ -94,7 +94,7 @@ Final DS2 evaluation (DS1 -> DS2 holdout, `macro_labels: [0, 1, 2]`):
 > The ECG model in this repository (**Random Forest**, 57 features) is a
 > separate benchmark implementation and is different from the BioVanta website
 > model (**HistGradientBoosting**, 84 features, v3.1.0), which lives in the
-> [BioVanta website repository](TODO: add website model repository URL).
+> [BioVanta website](https://biovanta.ir/en/).
 
 ## Results: heart disease (UCI Cleveland)
 
