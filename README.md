@@ -24,6 +24,11 @@ are for the seizure class. Values are `mean ± std` over the 5 folds.
 | Random forest (`configs/eeg_rf.yaml`) | 0.9748 ± 0.0192 | 0.9312 ± 0.0530 | 0.9443 ± 0.0448 | 0.9376 ± 0.0475 | 0.9951 ± 0.0060 |
 | Logistic regression (`configs/eeg_logreg.yaml`) | 0.9673 ± 0.0207 | 0.8940 ± 0.0671 | 0.9526 ± 0.0427 | 0.9217 ± 0.0491 | 0.9915 ± 0.0090 |
 
+The difference between Random forest and Logistic regression is within the fold
+standard deviation across all metrics (F1 `0.9376 ± 0.0475` vs.
+`0.9217 ± 0.0491`, ROC-AUC `0.9951 ± 0.0060` vs. `0.9915 ± 0.0090`, accuracy
+`0.9748 ± 0.0192` vs. `0.9673 ± 0.0207`).
+
 Accuracy alone is misleading here: a model that always answers "no seizure"
 already gets 0.80 accuracy with zero recall. A 5-class group holdout baseline
 (`configs/eeg_rf_5class.yaml`, 80/20 recording split, seed 42) reaches 0.7543
@@ -70,15 +75,23 @@ across `configs/ecg_rf.yaml`, `configs/ecg_rf_plain.yaml`, and
 ### How the decision weights were chosen
 
 The per-class decision weights `[1.0, 1.0, 0.75, 0.0]` (for N, S, V, F) in
-`configs/ecg_rf.yaml` were selected exclusively on DS1 using patient-grouped
-5-fold CV (`StratifiedGroupKFold`, seed 42) via `scripts/select_ecg_weights.py`
-(`outputs/ecg_weights_ds1.json`), without loading or inspecting DS2. Out-of-fold
-probabilities from `ecg_rf` were evaluated over an explicit grid
-(`N = 1.0`, `S in [0.5, 0.75, 1.0, 1.5, 2.0, 3.0]`,
-`V in [0.5, 0.75, 1.0, 1.5, 2.0]`, with `F = 0.0` fixed upfront as a design
-choice because F beats are too rare and concentrated in a single patient). The
-selected weights `[1.0, 1.0, 0.75, 0.0]` maximized DS1 out-of-fold `[N, S, V]`
-macro-F1 at `0.6487`.
+`configs/ecg_rf.yaml` were selected on DS1 using patient-grouped 5-fold CV
+(`StratifiedGroupKFold`, seed 42) via `scripts/select_ecg_weights.py`
+(`docs/ecg_weights_ds1.json`). The script writes to
+`outputs/ecg_weights_ds1.json`, and the generated file was copied to
+`docs/ecg_weights_ds1.json`. While the weight-selection script uses DS1 only,
+the decision to fix `F = 0` was originally made earlier after seeing DS2
+behaviour in a previous project, and the current justification
+(`414 / 50,969` F beats in DS1, `372 / 414` from record 208) is based on DS1
+statistics and was written afterwards. Out-of-fold probabilities from `ecg_rf`
+were evaluated over an explicit grid (`N = 1.0`,
+`S in [0.5, 0.75, 1.0, 1.5, 2.0, 3.0]`, `V in [0.5, 0.75, 1.0, 1.5, 2.0]`,
+with `F = 0.0`). The selected weights `[1.0, 1.0, 0.75, 0.0]` maximized DS1
+out-of-fold `[N, S, V]` macro-F1 at `0.6487`. The five best weight vectors in
+`docs/ecg_weights_ds1.json` differ by only 0.0056 (~0.006) macro-F1 (`0.6487`,
+`0.6455`, `0.6446`, `0.6442`, `0.6431`). Given that the DS1 fold standard
+deviation of macro-F1 is `0.1585`, the choice among neighbouring weights is
+not statistically meaningful.
 
 On DS1 5-fold patient-grouped CV with plain argmax (`configs/ecg_rf_ds1_cv.yaml`),
 `ecg_rf` scores `0.8990 ± 0.0656` accuracy and `0.6510 ± 0.1585` macro-F1 over
@@ -90,6 +103,18 @@ Final DS2 evaluation (DS1 -> DS2 holdout, `macro_labels: [0, 1, 2]`):
 |---|---|---:|---:|---:|---:|---:|
 | Plain argmax | `configs/ecg_rf_plain.yaml` | 0.8816 | 0.6702 | 0.9341 | 0.1701 | 0.9065 |
 | Weighted (`[1.0, 1.0, 0.75, 0.0]`) | `configs/ecg_rf.yaml` | 0.9275 | 0.6818 | 0.9622 | 0.1701 | 0.9130 |
+
+The weighted rule improves `[N, S, V]` macro-F1 by only `0.0116` (`0.6818` vs.
+`0.6702`), and most of the gain comes from `F = 0` moving beats from F to N:
+plain argmax predicts 2,623 DS2 beats as F, of which 2,413 are truly N (under
+the weighted rule, 2,487 of those 2,623 beats move to N, including 2,356 true
+N beats). F1 for class S rounds to `0.1701` in both rows by coincidence rather
+than identical predictions: downweighting V (`0.75`) and zeroing F (`0.0`)
+moves 58 beats into S (41 from V and 17 from F), changing S counts from
+TP = 290, FP = 1,284, FN = 1,546 (precision `0.1842`, recall `0.1580`,
+F1 = `0.170088`) to TP = 295, FP = 1,337, FN = 1,541 (precision `0.1808`,
+recall `0.1607`, F1 = `0.170127`), where the precision drop and recall gain
+offset in the harmonic mean.
 
 > [!NOTE]
 > The ECG model in this repository (**Random Forest**, 57 features) is a
@@ -244,6 +269,9 @@ the raw data through its upload option.
 | Logistic regression | Gamma capped (30–40 Hz) | 21 | 0.9217 ± 0.0507 | 0.9913 ± 0.0093 |
 | Logistic regression | No gamma (0.5–30 Hz) | 19 | 0.9189 ± 0.0526 | 0.9910 ± 0.0096 |
 
+- Class S (supraventricular) is the weakest class: F1 = 0.1701 on DS2 (recall
+  0.1607 with the weighted rule, 0.1580 with plain argmax), so the model
+  should not be considered usable for S detection.
 - The final demo model is trained on all data, so its score on this dataset
   says nothing about performance. Use the cross-validation table above.
 - These benchmark datasets (clean short EEG segments, single-lead MIT-BIH beats,
