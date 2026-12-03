@@ -105,3 +105,15 @@ def test_cache_gives_identical_data(tmp_path):
 def test_missing_folder_raises(tmp_path):
     with pytest.raises(FileNotFoundError):
         MITBIHDataset(root=tmp_path / "nope", use_cache=False).load()
+
+
+def test_bandpass_params_invalidate_cache(tmp_path):
+    root = tmp_path / "mitdb"
+    write_record(root, "100", PAIRS)
+    X_default, _, _ = MITBIHDataset(root=root, use_cache=True).load()
+    X_narrow, _, _ = MITBIHDataset(
+        root=root, bp_high=20.0, use_cache=True
+    ).load()
+    caches = list(tmp_path.glob("beats_cache_*.npz"))
+    assert len(caches) == 2
+    assert not np.array_equal(X_default, X_narrow)
