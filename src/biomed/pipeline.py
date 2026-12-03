@@ -111,7 +111,8 @@ def run_evaluation(cfg, factory, F, target, groups, dataset=None):
         factory, F, target, groups,
         n_splits=cv_cfg.get("n_splits", 5),
         seed=cv_cfg.get("seed", 42),
-        grouped=cv_cfg.get("grouped", True), **common)
+        grouped=cv_cfg.get("grouped", True),
+        repeats=cv_cfg.get("repeats", 1), **common)
 
 
 def run_experiment(cfg, save=True):
@@ -125,9 +126,17 @@ def run_experiment(cfg, save=True):
 
     folds = run_evaluation(cfg, make_model_factory(cfg), F, target, groups,
                            dataset)
-    skip = {"fold", "n_train", "n_test"}
+    skip = {"repeat", "fold", "n_train", "n_test"}
     metric_cols = [c for c in folds.columns if c not in skip]
-    summary = folds[metric_cols].mean().round(4).to_dict()
+    means = folds[metric_cols].mean().round(4).to_dict()
+    summary = {k: float(v) for k, v in means.items()}
+    if len(folds) > 1:
+        stds = folds[metric_cols].std().round(4).to_dict()
+        for c in metric_cols:
+            summary[f"{c}_std"] = float(stds[c])
+
+    ev_type = (cfg.get("evaluation") or {}).get("type", "cv")
+    repeats = (cfg.get("cv") or {}).get("repeats", 1)
 
     if save:
         out = Path(cfg.get("output_dir", "outputs")) / cfg["experiment"]
@@ -136,14 +145,16 @@ def run_experiment(cfg, save=True):
         payload = {
             "experiment": cfg["experiment"],
             "task": cfg.get("task", "binary"),
-            "evaluation": (cfg.get("evaluation") or {}).get("type", "cv"),
+            "evaluation": ev_type,
             "model": cfg["model"]["name"],
             "decision_weights": cfg["model"].get("decision_weights"),
             "preprocess": cfg.get("preprocess"),
             "n_samples": int(len(target)),
             "n_features": int(F.shape[1]),
-            "summary": summary,
         }
+        if ev_type == "cv" and repeats > 1:
+            payload["repeats"] = int(repeats)
+        payload["summary"] = summary
         (out / "summary.json").write_text(json.dumps(payload, indent=2))
     return folds, summary
 
@@ -155,7 +166,15 @@ def main(argv=None):
         return 1
     folds, summary = run_experiment(load_config(argv[0]))
     print(folds.round(3).to_string(index=False))
-    print("mean:", summary)
+    print("summary:")
+    for k, v in summary.items():
+        if k.endswith("_std"):
+            continue
+        std_key = f"{k}_std"
+        if std_key in summary:
+            print(f"  {k}: {v:.4f} ± {summary[std_key]:.4f}")
+        else:
+            print(f"  {k}: {v:.4f}")
     return 0
 
 
