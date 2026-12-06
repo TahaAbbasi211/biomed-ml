@@ -247,3 +247,13 @@ def test_pipeline_and_train_handle_combined_stateful_features(tmp_path, monkeypa
     bundle = train.train_final_model(cfg)
     assert bundle["features"].is_stateful is True
     assert bundle["features"].extractors[1].mean_ is not None
+
+
+def test_cnn1d_is_registered_and_raises_clear_import_error_without_torch(monkeypatch):
+    import sys
+
+    assert "cnn1d" in MODELS
+    clf = build_model("cnn1d", {"epochs": 1})
+    monkeypatch.setitem(sys.modules, "torch", None)
+    with pytest.raises(ImportError, match="PyTorch"):
+        clf.fit(np.zeros((8, 16)), np.array([0, 1] * 4))

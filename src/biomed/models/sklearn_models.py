@@ -4,6 +4,8 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
 
+from .torch_cnn import TorchCNN1DClassifier
+
 # Contract: every model has fit(X, y), predict(X) and predict_proba(X).
 MODELS = {
     "logreg": lambda **kw: make_pipeline(
@@ -24,6 +26,7 @@ MODELS = {
     "ecg_rf": lambda **kw: RandomForestClassifier(
         **{"n_estimators": 50, "min_samples_leaf": 5, "class_weight": "balanced", "n_jobs": -1, "random_state": 42, **kw}
     ),
+    "cnn1d": lambda **kw: TorchCNN1DClassifier(**kw),
 }
 
 

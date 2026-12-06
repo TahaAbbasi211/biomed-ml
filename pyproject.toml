@@ -7,5 +7,8 @@ name = "biomed"
 version = "0.1.0"
 requires-python = ">=3.12"
 
+[project.optional-dependencies]
+dl = ["torch>=2.0"]
+
 [tool.setuptools.packages.find]
 where = ["src"]

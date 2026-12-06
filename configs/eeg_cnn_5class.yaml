@@ -1,0 +1,24 @@
+# Bonn EEG 5-class classification with a 1D CNN (80/20 recording holdout).
+experiment: eeg_cnn_5class
+task: multiclass
+labels: [1, 2, 3, 4, 5]
+macro_labels: [1, 2, 3, 4, 5]
+dataset:
+  name: eeg_bonn
+features:
+  - name: signal_waveform
+    params:
+      normalize: fold
+model:
+  name: cnn1d
+  params:
+    epochs: 20
+    batch_size: 128
+    lr: 0.0015
+    stem_stride: 2
+    patience: 5
+evaluation:
+  type: holdout
+  test_size: 0.2
+  seed: 42
+output_dir: outputs
