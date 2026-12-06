@@ -1,5 +1,6 @@
 """Project health check: prints PASS/FAIL for each part of biomed-ml."""
 import importlib
+import importlib.util
 import json
 import os
 import py_compile
@@ -108,8 +109,12 @@ def _():
     paths = sorted(Path("configs").glob("*.yaml"))
     assert paths, "no configs found"
     lines = []
+    has_torch = importlib.util.find_spec("torch") is not None
     for p in paths:
         cfg = load_config(p)
+        if cfg["model"]["name"] == "cnn1d" and not has_torch:
+            lines.append(f"{cfg['experiment']}: SKIPPED (torch not installed)")
+            continue
         _, s = run_experiment(cfg, save=False)
         lines.append(f"{cfg['experiment']}: {s}")
         assert s.get("roc_auc", 1.0) > 0.5, "worse than chance"
@@ -142,6 +147,29 @@ def _():
     return (f"size={p.stat().st_size / 1e6:.2f} MB; mean seizure probability: "
             f"seizure samples={pos:.3f}, other samples={neg:.3f} "
             "(in-sample, not a performance estimate)")
+
+
+@check("final ECG model file and DS2 prediction")
+def _():
+    from biomed.datasets import MITBIHDataset
+    from biomed.inference import load_bundle, predict_proba
+    p = Path("models/ecg_hist_gb_rich_ds1_cv.joblib")
+    assert p.exists(), (
+        "missing: run python -m biomed.train configs/ecg_hist_gb_rich_ds1_cv.yaml"
+    )
+    bundle = load_bundle(p)
+    X_ds2, y_ds2, g_ds2 = MITBIHDataset(subset="DS2").load()
+    rec0 = g_ds2[0]
+    mask = g_ds2 == rec0
+    proba = predict_proba(bundle, X_ds2[mask], groups=g_ds2[mask])
+    assert proba.shape == (int(mask.sum()), 4), proba.shape
+    assert np.allclose(proba.sum(axis=1), 1.0)
+    pred = proba.argmax(axis=1)
+    acc = float((pred == y_ds2[mask]).mean())
+    return (
+        f"size={p.stat().st_size / 1e6:.2f} MB; DS2 record {rec0} "
+        f"beats={int(mask.sum())}, accuracy={acc:.3f}"
+    )
 
 
 @check("streamlit app compiles")

@@ -26,6 +26,10 @@ def train_final_model(cfg):
         "features": features,
         "experiment": cfg["experiment"],
         "segment_len": segment_len,
+        "task": cfg.get("task", "binary"),
+        "dataset": cfg["dataset"]["name"],
+        "labels": cfg.get("labels"),
+        "model_name": cfg["model"]["name"],
     }
 
 

@@ -27,3 +27,7 @@ def test_streamlit_app_renders_disclaimer():
     assert not at.exception
     warnings = [w.value for w in at.warning]
     assert any("Educational demo only" in w for w in warnings)
+    assert [t.label for t in at.tabs] == [
+        "🧠 EEG seizure detection",
+        "❤️ ECG arrhythmia classification",
+    ]
