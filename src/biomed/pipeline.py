@@ -6,10 +6,11 @@ import numpy as np
 import yaml
 from sklearn.pipeline import make_pipeline
 
+from .data import SignalBatch
 from .datasets import BonnEEGDataset, HeartDiseaseDataset, MITBIHDataset
 from .evaluation import cross_validate, holdout_evaluate
 from .features import (BandPowerFeatures, CombinedFeatures, ECGBeatFeatures,
-                       RawFeatures, StatsFeatures)
+                       RawFeatures, SignalWaveformFeatures, StatsFeatures)
 from .models import WeightedDecisionClassifier, build_model
 from .preprocessing import PREPROCESSORS
 
@@ -17,7 +18,8 @@ from .preprocessing import PREPROCESSORS
 DATASETS = {"eeg_bonn": BonnEEGDataset, "heart_cleveland": HeartDiseaseDataset,
             "mitbih": MITBIHDataset}
 FEATURES = {"stats": StatsFeatures, "band_power": BandPowerFeatures,
-            "raw": RawFeatures, "ecg_beat": ECGBeatFeatures}
+            "raw": RawFeatures, "ecg_beat": ECGBeatFeatures,
+            "signal_waveform": SignalWaveformFeatures}
 
 
 def load_config(path):
@@ -141,7 +143,10 @@ def run_experiment(cfg, save=True):
     else:
         data_for_eval = fe.transform(X, groups)
         eval_feature_factory = None
-        n_features = int(data_for_eval.shape[1])
+        if isinstance(data_for_eval, SignalBatch):
+            n_features = data_for_eval.total_features
+        else:
+            n_features = int(data_for_eval.shape[1])
 
     folds = run_evaluation(cfg, make_model_factory(cfg), data_for_eval, target,
                            groups, dataset, feature_factory=eval_feature_factory)

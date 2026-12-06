@@ -1,4 +1,4 @@
-"""Internal split-feature helpers for leakage-free evaluation."""
+"""Internal split-feature and fitting helpers for leakage-free evaluation."""
 
 
 def prepare_split_features(feature_factory, X, y, groups, tr, te):
@@ -9,3 +9,11 @@ def prepare_split_features(feature_factory, X, y, groups, tr, te):
     g_tr = None if groups is None else groups[tr]
     g_te = None if groups is None else groups[te]
     return fe.fit_transform(X[tr], y[tr], g_tr), fe.transform(X[te], g_te)
+
+
+def fit_model(model, X_tr, y_tr, groups_tr=None):
+    """Fit model, passing groups only if the model declares accepts_groups=True."""
+    if groups_tr is not None and getattr(model, "accepts_groups", False):
+        return model.fit(X_tr, y_tr, groups=groups_tr)
+    return model.fit(X_tr, y_tr)
+

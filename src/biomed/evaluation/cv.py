@@ -2,7 +2,8 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import StratifiedGroupKFold, StratifiedKFold
 
-from ._split import prepare_split_features
+from ..data import SignalBatch
+from ._split import fit_model, prepare_split_features
 from .metrics import compute_metrics
 
 
@@ -28,17 +29,18 @@ def cross_validate(model_factory, X, y, groups=None, n_splits=5, seed=42,
     if task == "multiclass" and labels is None:
         labels = np.unique(y)
 
+    split_target = np.zeros(len(y)) if isinstance(X, SignalBatch) else X
     rows = []
     for repeat in range(repeats):
         run_seed = seed + repeat
         if grouped:
             splitter = StratifiedGroupKFold(n_splits=n_splits, shuffle=True,
                                             random_state=run_seed)
-            splits = splitter.split(X, y, groups_arr)
+            splits = splitter.split(split_target, y, groups_arr)
         else:
             splitter = StratifiedKFold(n_splits=n_splits, shuffle=True,
                                        random_state=run_seed)
-            splits = splitter.split(X, y)
+            splits = splitter.split(split_target, y)
 
         for fold, (tr, te) in enumerate(splits):
             if grouped:
@@ -46,8 +48,9 @@ def cross_validate(model_factory, X, y, groups=None, n_splits=5, seed=42,
             X_tr, X_te = prepare_split_features(
                 feature_factory, X, y, groups_arr, tr, te
             )
+            g_tr = None if groups_arr is None else groups_arr[tr]
             model = model_factory()
-            model.fit(X_tr, y[tr])
+            fit_model(model, X_tr, y[tr], g_tr)
             pred = model.predict(X_te)
             proba = model.predict_proba(X_te)
             if task == "binary":

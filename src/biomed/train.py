@@ -3,6 +3,8 @@ from pathlib import Path
 
 import joblib
 
+from .data import SignalBatch
+from .evaluation._split import fit_model
 from .pipeline import (build_dataset, build_features, load_config,
                        make_model_factory, make_target)
 
@@ -16,12 +18,14 @@ def train_final_model(cfg):
 
     features = build_features(cfg["features"], dataset)
     model = make_model_factory(cfg)()
-    model.fit(features.fit_transform(X, target, groups), target)
+    F = features.fit_transform(X, target, groups)
+    fit_model(model, F, target, groups)
+    segment_len = X.signal_len if isinstance(X, SignalBatch) else int(X.shape[1])
     return {
         "model": model,
         "features": features,
         "experiment": cfg["experiment"],
-        "segment_len": int(X.shape[1]),
+        "segment_len": segment_len,
     }
 
 

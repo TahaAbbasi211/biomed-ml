@@ -14,6 +14,10 @@ class WeightedDecisionClassifier(ClassifierMixin, BaseEstimator):
         self.base = base
         self.weights = weights
 
+    @property
+    def accepts_groups(self):
+        return getattr(self.base, "accepts_groups", False)
+
     def fit(self, X, y, **fit_params):
         self.base.fit(X, y, **fit_params)
         self.classes_ = np.asarray(self.base.classes_)

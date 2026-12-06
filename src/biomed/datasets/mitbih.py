@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 from scipy.signal import butter, filtfilt
 
+from ..data import SignalBatch
 from .base import BaseDataset
 
 FS = 360  # Hz
@@ -65,7 +66,7 @@ class MITBIHDataset(BaseDataset):
     def __init__(self, root=DEFAULT_ROOT, records=None, subset=None,
                  exclude_paced=True, lead="MLII", pre=PRE, post=POST,
                  bp_low=BP_LOW, bp_high=BP_HIGH, bp_order=BP_ORDER,
-                 use_cache=True):
+                 use_cache=True, as_batch=False):
         self.root = Path(root)
         self.records = None if records is None else [str(r) for r in records]
         self.subset = subset
@@ -77,6 +78,17 @@ class MITBIHDataset(BaseDataset):
         self.bp_high = bp_high
         self.bp_order = bp_order
         self.use_cache = use_cache
+        self.as_batch = as_batch
+
+    def to_batch(self, X):
+        """Split a (n, pre + post + 2) array into a multi-modal SignalBatch."""
+        beat_len = self.pre + self.post
+        return SignalBatch(
+            signals=X[:, :beat_len],
+            aux=X[:, beat_len:beat_len + 2],
+            signal_names=[self.lead],
+            aux_names=["prev_rr", "next_rr"],
+        )
 
     def _record_ids(self):
         if self.records is not None:
@@ -151,7 +163,8 @@ class MITBIHDataset(BaseDataset):
         if self.use_cache and cache.exists():
             d = np.load(cache)
             if str(d["meta"]) == meta:
-                return d["X"], d["y"], d["groups"]
+                X_out = self.to_batch(d["X"]) if self.as_batch else d["X"]
+                return X_out, d["y"], d["groups"]
 
         Xs, ys, gs = [], [], []
         for rec in ids:
@@ -164,4 +177,5 @@ class MITBIHDataset(BaseDataset):
         if self.use_cache:
             np.savez_compressed(cache, X=X, y=y, groups=groups,
                                 meta=np.array(meta))
-        return X, y, groups
+        X_out = self.to_batch(X) if self.as_batch else X
+        return X_out, y, groups

@@ -2,7 +2,8 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import GroupShuffleSplit
 
-from ._split import prepare_split_features
+from ..data import SignalBatch
+from ._split import fit_model, prepare_split_features
 from .metrics import compute_metrics
 
 
@@ -30,8 +31,9 @@ def holdout_evaluate(model_factory, X, y, groups, test_groups=None,
         else:
             train_mask = ~test_mask
     elif test_size is not None:
+        split_target = np.zeros(len(y)) if isinstance(X, SignalBatch) else X
         tr, te = next(GroupShuffleSplit(n_splits=1, test_size=test_size,
-                                        random_state=seed).split(X, y, g))
+                                        random_state=seed).split(split_target, y, g))
         train_mask = np.zeros(len(y), dtype=bool)
         test_mask = np.zeros(len(y), dtype=bool)
         train_mask[tr] = True
@@ -51,7 +53,7 @@ def holdout_evaluate(model_factory, X, y, groups, test_groups=None,
         feature_factory, X, y, groups_arr, train_mask, test_mask
     )
     model = model_factory()
-    model.fit(X_tr, y[train_mask])
+    fit_model(model, X_tr, y[train_mask], groups_arr[train_mask])
     pred = model.predict(X_te)
     proba = model.predict_proba(X_te)
     if task == "binary":
