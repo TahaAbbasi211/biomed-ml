@@ -2,22 +2,26 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import GroupShuffleSplit
 
+from ._split import prepare_split_features
 from .metrics import compute_metrics
 
 
 def holdout_evaluate(model_factory, X, y, groups, test_groups=None,
                      train_groups=None, test_size=None, seed=42,
-                     task="binary", labels=None, macro_labels=None):
+                     task="binary", labels=None, macro_labels=None,
+                     feature_factory=None):
     """Train once on some groups and test once on other groups.
 
     The split is by group (for example by patient), never by row.
     Give explicit test_groups (train_groups is optional; by default the
     training part is every other group), or give test_size to pick random
-    test groups. Returns a one-row DataFrame.
+    test groups. When feature_factory is provided, features are fitted on the
+    training split only. Returns a one-row DataFrame.
     """
     if groups is None:
         raise ValueError("holdout evaluation needs groups")
-    g = np.asarray(groups).astype(str)
+    groups_arr = np.asarray(groups)
+    g = groups_arr.astype(str)
 
     if test_groups is not None:
         test_mask = np.isin(g, [str(t) for t in test_groups])
@@ -43,10 +47,13 @@ def holdout_evaluate(model_factory, X, y, groups, test_groups=None,
     if task == "multiclass" and labels is None:
         labels = np.unique(y)
 
+    X_tr, X_te = prepare_split_features(
+        feature_factory, X, y, groups_arr, train_mask, test_mask
+    )
     model = model_factory()
-    model.fit(X[train_mask], y[train_mask])
-    pred = model.predict(X[test_mask])
-    proba = model.predict_proba(X[test_mask])
+    model.fit(X_tr, y[train_mask])
+    pred = model.predict(X_te)
+    proba = model.predict_proba(X_te)
     if task == "binary":
         proba = proba[:, 1]
     row = {"fold": 0, "n_train": int(train_mask.sum()),

@@ -167,8 +167,9 @@ src/biomed/
     features/                one class per feature extractor
     models/                  model registry and WeightedDecisionClassifier
     evaluation/              group-aware CV, holdout, metrics, binary & multiclass OOF
-    preprocessing.py         fold-safe tabular preprocessors
+    preprocessing.py         fold-safe preprocessors (heart_tabular, standard_scaler)
     pipeline.py              runs an experiment described by a YAML config
+    compare.py               compares saved experiment summaries in outputs/
     train.py                 trains the final model on all data
     inference.py             parsing, segmentation, and model-agnostic predict_proba helpers
 configs/
@@ -218,11 +219,12 @@ Folder to label mapping: S=1 (seizure), F=2, N=3, O=4, Z=5.
 For MIT-BIH ECG, place the WFDB records (`.hea`, `.dat`, `.atr`) in
 `data/ecg/mitdb/`.
 
-Run experiments, train the final EEG demo model, start the app, and run the
-synthetic test suite:
+Run experiments, compare saved results, train the final EEG demo model,
+start the app, and run the synthetic test suite:
 
 ```
 python -m biomed.pipeline configs/eeg_rf.yaml
+python -m biomed.compare
 python -m biomed.train configs/eeg_rf.yaml
 streamlit run app/streamlit_app.py
 python -m pytest -q
@@ -238,9 +240,9 @@ the raw data through its upload option.
 
 | To add | Do this |
 |---|---|
-| An experiment | add a YAML file to `configs/` |
-| A model | add one entry to `MODELS` in `models/sklearn_models.py` |
-| A feature set | add a class in `features/` and register it in `FEATURES` in `pipeline.py` |
+| An experiment | add a YAML file to `configs/` (use `model.params` to override model defaults) |
+| A model | add one `**kw` factory entry to `MODELS` in `models/sklearn_models.py` |
+| A feature set | add a class in `features/` (set `is_stateful = True` and `fit()` for fold-safe state) and register it in `FEATURES` in `pipeline.py` |
 | A dataset | add a class in `datasets/` and register it in `DATASETS` in `pipeline.py` |
 
 ## Limitations

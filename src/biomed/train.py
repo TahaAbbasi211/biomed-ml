@@ -16,7 +16,7 @@ def train_final_model(cfg):
 
     features = build_features(cfg["features"], dataset)
     model = make_model_factory(cfg)()
-    model.fit(features.transform(X, groups), target)
+    model.fit(features.fit_transform(X, target, groups), target)
     return {
         "model": model,
         "features": features,

@@ -6,27 +6,29 @@ from sklearn.svm import SVC
 
 # Contract: every model has fit(X, y), predict(X) and predict_proba(X).
 MODELS = {
-    "logreg": lambda: make_pipeline(
+    "logreg": lambda **kw: make_pipeline(
         StandardScaler(),
-        LogisticRegression(max_iter=1000, class_weight="balanced"),
+        LogisticRegression(**{"max_iter": 1000, "class_weight": "balanced", **kw}),
     ),
-    "svm": lambda: make_pipeline(
+    "svm": lambda **kw: make_pipeline(
         StandardScaler(),
-        SVC(probability=True, class_weight="balanced", random_state=42),
+        SVC(**{"probability": True, "class_weight": "balanced", "random_state": 42, **kw}),
     ),
-    "random_forest": lambda: RandomForestClassifier(
-        n_estimators=300, class_weight="balanced", n_jobs=-1, random_state=42
+    "random_forest": lambda **kw: RandomForestClassifier(
+        **{"n_estimators": 300, "class_weight": "balanced", "n_jobs": -1, "random_state": 42, **kw}
     ),
-    "hist_gb": lambda: HistGradientBoostingClassifier(random_state=42),
+    "hist_gb": lambda **kw: HistGradientBoostingClassifier(
+        **{"random_state": 42, **kw}
+    ),
     # the small forest of the ECG arrhythmia project
-    "ecg_rf": lambda: RandomForestClassifier(
-        n_estimators=50, min_samples_leaf=5, class_weight="balanced",
-        n_jobs=-1, random_state=42
+    "ecg_rf": lambda **kw: RandomForestClassifier(
+        **{"n_estimators": 50, "min_samples_leaf": 5, "class_weight": "balanced", "n_jobs": -1, "random_state": 42, **kw}
     ),
 }
 
 
-def build_model(name):
+def build_model(name, params=None):
+    """Build a model from MODELS with optional parameter overrides."""
     if name not in MODELS:
         raise KeyError(f"Unknown model '{name}'. Available: {list(MODELS)}")
-    return MODELS[name]()
+    return MODELS[name](**(params or {}))

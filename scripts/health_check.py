@@ -51,7 +51,7 @@ print()
 def _():
     for m in ["biomed", "biomed.datasets", "biomed.features", "biomed.models",
               "biomed.evaluation", "biomed.pipeline", "biomed.train",
-              "biomed.inference"]:
+              "biomed.inference", "biomed.compare"]:
         importlib.import_module(m)
     from biomed.evaluation import cross_validate, out_of_fold_proba  # noqa: F401
     return "all modules import"

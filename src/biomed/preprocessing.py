@@ -23,4 +23,7 @@ def heart_tabular():
 
 # To add a preprocessor: write a function that returns an unfitted transformer
 # and register it here.
-PREPROCESSORS = {"heart_tabular": heart_tabular}
+PREPROCESSORS = {
+    "heart_tabular": heart_tabular,
+    "standard_scaler": StandardScaler,
+}

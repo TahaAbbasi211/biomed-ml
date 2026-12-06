@@ -45,15 +45,23 @@ def build_features(items, dataset=None):
     return CombinedFeatures(extractors)
 
 
+def make_feature_factory(cfg, dataset=None):
+    """Returns a function that builds a fresh feature extractor."""
+    items = cfg["features"]
+    return lambda: build_features(items, dataset)
+
+
 def make_model_factory(cfg):
     """Returns a function that builds a fresh model.
 
+    model.params overrides constructor defaults for the named model.
     model.decision_weights wraps the model so that predictions are
     argmax(probability * weight). 'preprocess' puts a preprocessing step in
     front, inside a Pipeline, so it is fitted again in every fold.
     """
     mcfg = cfg["model"]
     model_name = mcfg["name"]
+    model_params = dict(mcfg.get("params") or {})
     weights = mcfg.get("decision_weights")
     prep_name = cfg.get("preprocess")
     if prep_name is not None and prep_name not in PREPROCESSORS:
@@ -61,7 +69,7 @@ def make_model_factory(cfg):
                        f"Available: {list(PREPROCESSORS)}")
 
     def factory():
-        model = build_model(model_name)
+        model = build_model(model_name, model_params)
         if weights is not None:
             model = WeightedDecisionClassifier(model, weights)
         if prep_name is None:
@@ -90,11 +98,13 @@ def _resolve_groups(spec, dataset):
     return spec
 
 
-def run_evaluation(cfg, factory, F, target, groups, dataset=None):
+def run_evaluation(cfg, factory, F, target, groups, dataset=None,
+                   feature_factory=None):
     """Evaluate with cross validation (default) or a group holdout split."""
     common = dict(task=cfg.get("task", "binary"),
                   labels=cfg.get("labels"),
-                  macro_labels=cfg.get("macro_labels"))
+                  macro_labels=cfg.get("macro_labels"),
+                  feature_factory=feature_factory)
     ev = cfg.get("evaluation") or {}
     kind = ev.get("type", "cv")
     if kind == "holdout":
@@ -121,11 +131,20 @@ def run_experiment(cfg, save=True):
     X, y, groups = dataset.load()
     target = make_target(cfg, y)
 
-    fe = build_features(cfg["features"], dataset)
-    F = fe.transform(X, groups)
+    fe_factory = make_feature_factory(cfg, dataset)
+    fe = fe_factory()
+    if fe.is_stateful:
+        data_for_eval = X
+        eval_feature_factory = fe_factory
+        names = getattr(fe, "feature_names", None)
+        n_features = len(names) if names else None
+    else:
+        data_for_eval = fe.transform(X, groups)
+        eval_feature_factory = None
+        n_features = int(data_for_eval.shape[1])
 
-    folds = run_evaluation(cfg, make_model_factory(cfg), F, target, groups,
-                           dataset)
+    folds = run_evaluation(cfg, make_model_factory(cfg), data_for_eval, target,
+                           groups, dataset, feature_factory=eval_feature_factory)
     skip = {"repeat", "fold", "n_train", "n_test"}
     metric_cols = [c for c in folds.columns if c not in skip]
     means = folds[metric_cols].mean().round(4).to_dict()
@@ -144,14 +163,17 @@ def run_experiment(cfg, save=True):
         folds.to_csv(out / "folds.csv", index=False)
         payload = {
             "experiment": cfg["experiment"],
+            "dataset": cfg["dataset"]["name"],
             "task": cfg.get("task", "binary"),
             "evaluation": ev_type,
             "model": cfg["model"]["name"],
             "decision_weights": cfg["model"].get("decision_weights"),
             "preprocess": cfg.get("preprocess"),
             "n_samples": int(len(target)),
-            "n_features": int(F.shape[1]),
+            "n_features": int(n_features) if n_features is not None else None,
         }
+        if cfg["model"].get("params"):
+            payload["model_params"] = dict(cfg["model"]["params"])
         if ev_type == "cv" and repeats > 1:
             payload["repeats"] = int(repeats)
         payload["summary"] = summary
