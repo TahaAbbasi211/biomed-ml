@@ -1,0 +1,19 @@
+# Patient-grouped 5-fold CV on MIT-BIH DS1 using ecg_rf and 90 rich
+# physiological ECG features. DS2 is never touched.
+experiment: ecg_rf_rich_ds1_cv
+task: multiclass
+labels: [0, 1, 2, 3]
+macro_labels: [0, 1, 2]
+dataset:
+  name: mitbih
+  params:
+    subset: DS1
+features:
+  - name: ecg_beat_rich
+model:
+  name: ecg_rf
+cv:
+  n_splits: 5
+  seed: 42
+  grouped: true
+output_dir: outputs

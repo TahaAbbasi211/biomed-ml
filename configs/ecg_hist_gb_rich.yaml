@@ -1,0 +1,19 @@
+# MIT-BIH ECG inter-patient holdout (DS1 -> DS2) with HistGradientBoosting
+# (balanced class weights) and 90 rich physiological ECG features.
+experiment: ecg_hist_gb_rich_ds1_ds2
+task: multiclass
+labels: [0, 1, 2, 3]
+macro_labels: [0, 1, 2]
+dataset:
+  name: mitbih
+features:
+  - name: ecg_beat_rich
+model:
+  name: hist_gb
+  params:
+    class_weight: balanced
+evaluation:
+  type: holdout
+  train_groups: DS1
+  test_groups: DS2
+output_dir: outputs

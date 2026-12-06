@@ -10,7 +10,8 @@ from .data import SignalBatch
 from .datasets import BonnEEGDataset, HeartDiseaseDataset, MITBIHDataset
 from .evaluation import cross_validate, holdout_evaluate
 from .features import (BandPowerFeatures, CombinedFeatures, ECGBeatFeatures,
-                       RawFeatures, SignalWaveformFeatures, StatsFeatures)
+                       ECGBeatRichFeatures, ECGRhythmFeatures, RawFeatures,
+                       SignalWaveformFeatures, StatsFeatures)
 from .models import WeightedDecisionClassifier, build_model
 from .preprocessing import PREPROCESSORS
 
@@ -19,6 +20,8 @@ DATASETS = {"eeg_bonn": BonnEEGDataset, "heart_cleveland": HeartDiseaseDataset,
             "mitbih": MITBIHDataset}
 FEATURES = {"stats": StatsFeatures, "band_power": BandPowerFeatures,
             "raw": RawFeatures, "ecg_beat": ECGBeatFeatures,
+            "ecg_rhythm": ECGRhythmFeatures,
+            "ecg_beat_rich": ECGBeatRichFeatures,
             "signal_waveform": SignalWaveformFeatures}
 
 
