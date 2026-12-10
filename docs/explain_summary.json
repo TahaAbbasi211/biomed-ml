@@ -1,0 +1,353 @@
+{
+  "seed": 42,
+  "n_repeats": 5,
+  "top_n": 15,
+  "tasks": {
+    "eeg": {
+      "status": "ok",
+      "model": "random_forest (configs/eeg_rf.yaml; excludes full-data demo bundle)",
+      "evaluation": "5-fold StratifiedGroupKFold (seed=42)",
+      "scoring": "f1 (binary seizure class)",
+      "n_samples": 11500,
+      "n_features": 21,
+      "subsampled": false,
+      "figure": "explain_eeg_importance.png",
+      "shap_status": "Optional dependency \"shap\" is not installed. Install with: pip install -e \".[explain]\". Skipping SHAP.",
+      "top_features": [
+        {
+          "feature": "line_length",
+          "mean": 0.214161,
+          "std": 0.116456
+        },
+        {
+          "feature": "std",
+          "mean": 0.029569,
+          "std": 0.02756
+        },
+        {
+          "feature": "rms",
+          "mean": 0.012098,
+          "std": 0.010729
+        },
+        {
+          "feature": "alpha_rel",
+          "mean": 0.008569,
+          "std": 0.003187
+        },
+        {
+          "feature": "theta_abs",
+          "mean": 0.008064,
+          "std": 0.008345
+        },
+        {
+          "feature": "beta_abs",
+          "mean": 0.007721,
+          "std": 0.004859
+        },
+        {
+          "feature": "ptp",
+          "mean": 0.004535,
+          "std": 0.005386
+        },
+        {
+          "feature": "zero_crossings",
+          "mean": 0.003861,
+          "std": 0.005052
+        },
+        {
+          "feature": "beta_rel",
+          "mean": 0.001913,
+          "std": 0.003335
+        },
+        {
+          "feature": "theta_rel",
+          "mean": 0.001862,
+          "std": 0.001455
+        },
+        {
+          "feature": "alpha_abs",
+          "mean": 0.001497,
+          "std": 0.003138
+        },
+        {
+          "feature": "delta_rel",
+          "mean": 0.001178,
+          "std": 0.001789
+        },
+        {
+          "feature": "gamma_rel",
+          "mean": 0.001173,
+          "std": 0.001291
+        },
+        {
+          "feature": "gamma_abs",
+          "mean": 0.000941,
+          "std": 0.002494
+        },
+        {
+          "feature": "mean",
+          "mean": 0.00093,
+          "std": 0.002288
+        }
+      ]
+    },
+    "ecg_macro_nsv": {
+      "status": "ok",
+      "model": "hist_gb balanced 90-rich (models/ecg_hist_gb_rich_ds1_cv.joblib)",
+      "evaluation": "DS1 -> unseen DS2 (22 unseen patients)",
+      "n_samples": 49661,
+      "total_ds2_samples": 49661,
+      "n_features": 90,
+      "subsampled": false,
+      "shap_status": "SHAP TreeExplainer helper only supports RandomForestClassifier (got HistGradientBoostingClassifier); skipping SHAP.",
+      "scoring": "macro_f1 over [N, S, V]",
+      "baseline_score": 0.703106,
+      "figure": "explain_ecg_importance.png",
+      "top_features": [
+        {
+          "feature": "prev_rr_rel",
+          "mean": 0.036787,
+          "std": 0.000946
+        },
+        {
+          "feature": "tmpl_corr",
+          "mean": 0.012843,
+          "std": 0.00139
+        },
+        {
+          "feature": "prev_rr",
+          "mean": 0.012212,
+          "std": 0.00111
+        },
+        {
+          "feature": "shape_20",
+          "mean": 0.002618,
+          "std": 0.001158
+        },
+        {
+          "feature": "sd",
+          "mean": 0.002522,
+          "std": 0.000689
+        },
+        {
+          "feature": "p_energy",
+          "mean": 0.002298,
+          "std": 0.000485
+        },
+        {
+          "feature": "p_diff_l2",
+          "mean": 0.00205,
+          "std": 0.000277
+        },
+        {
+          "feature": "tmpl_max_diff",
+          "mean": 0.001823,
+          "std": 0.00024
+        },
+        {
+          "feature": "qrs_corr",
+          "mean": 0.00176,
+          "std": 0.000428
+        },
+        {
+          "feature": "next_rr",
+          "mean": 0.001681,
+          "std": 0.000504
+        },
+        {
+          "feature": "next_rr_rel",
+          "mean": 0.001594,
+          "std": 0.000503
+        },
+        {
+          "feature": "prev_rr_step",
+          "mean": 0.00153,
+          "std": 0.000696
+        },
+        {
+          "feature": "prev_rr_local_z",
+          "mean": 0.001248,
+          "std": 0.000243
+        },
+        {
+          "feature": "trough",
+          "mean": 0.001172,
+          "std": 0.000326
+        },
+        {
+          "feature": "shape_17",
+          "mean": 0.000992,
+          "std": 0.000509
+        }
+      ]
+    },
+    "ecg_class_S": {
+      "status": "ok",
+      "model": "hist_gb balanced 90-rich (models/ecg_hist_gb_rich_ds1_cv.joblib)",
+      "evaluation": "DS1 -> unseen DS2 (22 unseen patients)",
+      "n_samples": 49661,
+      "total_ds2_samples": 49661,
+      "n_features": 90,
+      "subsampled": false,
+      "shap_status": "SHAP TreeExplainer helper only supports RandomForestClassifier (got HistGradientBoostingClassifier); skipping SHAP.",
+      "scoring": "f1 for class S (label 1)",
+      "baseline_score": 0.187879,
+      "figure": "explain_ecg_class_S.png",
+      "top_features": [
+        {
+          "feature": "prev_rr_rel",
+          "mean": 0.108376,
+          "std": 0.003323
+        },
+        {
+          "feature": "prev_rr",
+          "mean": 0.035024,
+          "std": 0.003413
+        },
+        {
+          "feature": "tmpl_corr",
+          "mean": 0.022964,
+          "std": 0.002913
+        },
+        {
+          "feature": "p_diff_l2",
+          "mean": 0.005038,
+          "std": 0.00092
+        },
+        {
+          "feature": "shape_20",
+          "mean": 0.004414,
+          "std": 0.003198
+        },
+        {
+          "feature": "trough",
+          "mean": 0.003515,
+          "std": 0.000864
+        },
+        {
+          "feature": "prev_rr_local_z",
+          "mean": 0.003421,
+          "std": 0.000704
+        },
+        {
+          "feature": "prev_rr_step",
+          "mean": 0.003031,
+          "std": 0.001751
+        },
+        {
+          "feature": "p2p",
+          "mean": 0.002507,
+          "std": 0.001187
+        },
+        {
+          "feature": "shape_17",
+          "mean": 0.002489,
+          "std": 0.001358
+        },
+        {
+          "feature": "resid_4",
+          "mean": 0.002172,
+          "std": 0.000486
+        },
+        {
+          "feature": "sd",
+          "mean": 0.001985,
+          "std": 0.001287
+        },
+        {
+          "feature": "tmpl_max_diff",
+          "mean": 0.001892,
+          "std": 0.000484
+        },
+        {
+          "feature": "shape_16",
+          "mean": 0.001872,
+          "std": 0.000887
+        },
+        {
+          "feature": "rr_ratio",
+          "mean": 0.001784,
+          "std": 0.0009
+        }
+      ]
+    },
+    "heart": {
+      "status": "ok",
+      "model": "random_forest + heart_tabular (configs/heart_rf.yaml)",
+      "evaluation": "5-fold StratifiedKFold (seed=42)",
+      "scoring": "f1 (binary heart disease target)",
+      "n_samples": 303,
+      "n_features": 13,
+      "subsampled": false,
+      "figure": "explain_heart_importance.png",
+      "shap_status": "SHAP TreeExplainer helper only supports RandomForestClassifier (got Pipeline); skipping SHAP.",
+      "top_features": [
+        {
+          "feature": "ca",
+          "mean": 0.083051,
+          "std": 0.019956
+        },
+        {
+          "feature": "cp",
+          "mean": 0.049395,
+          "std": 0.006653
+        },
+        {
+          "feature": "thal",
+          "mean": 0.041435,
+          "std": 0.032844
+        },
+        {
+          "feature": "oldpeak",
+          "mean": 0.03169,
+          "std": 0.02356
+        },
+        {
+          "feature": "slope",
+          "mean": 0.028805,
+          "std": 0.016579
+        },
+        {
+          "feature": "age",
+          "mean": 0.020065,
+          "std": 0.018825
+        },
+        {
+          "feature": "sex",
+          "mean": 0.018891,
+          "std": 0.029461
+        },
+        {
+          "feature": "exang",
+          "mean": 0.016808,
+          "std": 0.026771
+        },
+        {
+          "feature": "trestbps",
+          "mean": 0.014599,
+          "std": 0.01111
+        },
+        {
+          "feature": "restecg",
+          "mean": 0.009963,
+          "std": 0.007792
+        },
+        {
+          "feature": "thalach",
+          "mean": 0.008089,
+          "std": 0.026486
+        },
+        {
+          "feature": "chol",
+          "mean": 0.004246,
+          "std": 0.026806
+        },
+        {
+          "feature": "fbs",
+          "mean": 0.002574,
+          "std": 0.002353
+        }
+      ]
+    }
+  }
+}
