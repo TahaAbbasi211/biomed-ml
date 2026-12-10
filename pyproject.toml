@@ -9,6 +9,7 @@ requires-python = ">=3.12"
 
 [project.optional-dependencies]
 dl = ["torch>=2.0"]
+explain = ["shap>=0.45"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
