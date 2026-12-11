@@ -1,3 +1,4 @@
+import gc
 import json
 import sys
 from pathlib import Path
@@ -9,10 +10,11 @@ from sklearn.pipeline import make_pipeline
 from .data import SignalBatch
 from .datasets import BonnEEGDataset, HeartDiseaseDataset, MITBIHDataset
 from .evaluation import cross_validate, holdout_evaluate
-from .features import (BandPowerFeatures, CombinedFeatures, ECGBeatFeatures,
-                       ECGBeatRichFeatures, ECGRhythmFeatures, RawFeatures,
-                       SignalWaveformFeatures, StatsFeatures)
-from .models import WeightedDecisionClassifier, build_model
+from .features import (BandPowerFeatures, CombinedFeatures, ECGBeatDualRichFeatures,
+                       ECGBeatFeatures, ECGBeatRichFeatures, ECGRhythmFeatures,
+                       RawFeatures, SignalWaveformFeatures, StatsFeatures)
+from .models import (GroupAwareCalibratedClassifier,
+                     WeightedDecisionClassifier, build_model)
 from .preprocessing import PREPROCESSORS
 
 # Registries: to plug in something new, write its class and add one line here.
@@ -22,6 +24,7 @@ FEATURES = {"stats": StatsFeatures, "band_power": BandPowerFeatures,
             "raw": RawFeatures, "ecg_beat": ECGBeatFeatures,
             "ecg_rhythm": ECGRhythmFeatures,
             "ecg_beat_rich": ECGBeatRichFeatures,
+            "ecg_beat_dual_rich": ECGBeatDualRichFeatures,
             "signal_waveform": SignalWaveformFeatures}
 
 
@@ -67,6 +70,7 @@ def make_model_factory(cfg):
     mcfg = cfg["model"]
     model_name = mcfg["name"]
     model_params = dict(mcfg.get("params") or {})
+    cal_cfg = mcfg.get("calibration")
     weights = mcfg.get("decision_weights")
     prep_name = cfg.get("preprocess")
     if prep_name is not None and prep_name not in PREPROCESSORS:
@@ -75,6 +79,8 @@ def make_model_factory(cfg):
 
     def factory():
         model = build_model(model_name, model_params)
+        if cal_cfg:
+            model = GroupAwareCalibratedClassifier(model, **dict(cal_cfg))
         if weights is not None:
             model = WeightedDecisionClassifier(model, weights)
         if prep_name is None:
@@ -145,6 +151,7 @@ def run_experiment(cfg, save=True):
         n_features = len(names) if names else None
     else:
         data_for_eval = fe.transform(X, groups)
+        X = None
         eval_feature_factory = None
         if isinstance(data_for_eval, SignalBatch):
             n_features = data_for_eval.total_features
@@ -186,6 +193,8 @@ def run_experiment(cfg, save=True):
             payload["repeats"] = int(repeats)
         payload["summary"] = summary
         (out / "summary.json").write_text(json.dumps(payload, indent=2))
+    del data_for_eval, X, y, groups, fe
+    gc.collect()
     return folds, summary
 
 
