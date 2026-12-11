@@ -20,7 +20,8 @@ classification on MIT-BIH (`DS1 -> DS2` patient-disjoint split), plus unseen
 ## Data
 
 - **Source:** MIT-BIH Arrhythmia Database (`data/ecg/mitdb/`, sampled at
-  `360 Hz`, single lead `MLII` with fallback to channel 0).
+  `360 Hz`, primary lead `MLII` with optional complementary precordial lead
+  `'V1'`/`'V2'`/`'V4'`/`'V5'` via `extra_leads=["secondary"]`).
 - **Exclusions & split:** 44 non-paced records (4 paced records `102`, `104`,
   `107`, `217` excluded per AAMI), partitioned strictly by patient per de Chazal
   et al. (2004):
@@ -53,9 +54,13 @@ classification on MIT-BIH (`DS1 -> DS2` patient-disjoint split), plus unseen
     prematurity context features (`ECGRhythmFeatures`, `local_window=11`) + 23
     per-patient median template & P/QRS/ST-T regional morphology features
     (`tmpl_*`, `p_*`, `qrs_*`, `stt_*`, `resid_0..resid_8`).
-  - `SignalWaveformFeatures` + `ECGRhythmFeatures` (**2ch × 200 + 15 RR**):
-    median-centered beat waveform and per-patient median residual channel
+  - `SignalWaveformFeatures` + `ECGRhythmFeatures` (**2ch × 200 + 15 RR**, or
+    **4ch × 200 + 15 RR** with `extra_leads=["secondary"]`):
+    median-centered beat waveform(s) and per-patient median residual channel(s)
     standardized inside the training fold only, paired with 15 rhythm features.
+  - `ECGBeatDualRichFeatures` (**171 features**, `configs/ecg_rf_dual_rich.yaml`):
+    90 Lead-1 rich features + 75 Lead-2 morphology/shape/template features +
+    6 cross-lead correlation and amplitude ratios (`xlead_*`).
 
 ## Models
 
@@ -65,10 +70,13 @@ classification on MIT-BIH (`DS1 -> DS2` patient-disjoint split), plus unseen
 - **`hist_gb` balanced (`configs/ecg_hist_gb_rich*.yaml`):**
   `HistGradientBoostingClassifier(class_weight="balanced", random_state=42)`.
   Saved DS1-only demo bundle: `models/ecg_hist_gb_rich_ds1_cv.joblib`.
-- **Hybrid 1D CNN (`configs/ecg_cnn.yaml`):** `TorchCNN1DClassifier` combining
-  2-channel `Conv1d` + `BatchNorm1d` + `ReLU` + `MaxPool1d` + `AdaptiveAvgPool1d`
-  with a 2-layer MLP on standardized 15 rhythm features (`epochs=15`, `batch_size=256`,
-  `lr=0.002`, group-aware internal early stopping).
+- **Hybrid 1D CNN (`configs/ecg_cnn.yaml`, `configs/ecg_cnn_dual.yaml`, `configs/ecg_cnn_calibrated.yaml`):**
+  `TorchCNN1DClassifier` combining 2- or 4-channel `Conv1d` + `BatchNorm1d` +
+  `ReLU` + `MaxPool1d` + `AdaptiveAvgPool1d` with a 2-layer MLP on standardized
+  15 rhythm features (`epochs=15`, `batch_size=256`, `lr=0.002`, group-aware
+  internal early stopping). Stage B calibrated variants wrap classifiers in
+  `GroupAwareCalibratedClassifier` (group-aware internal CV sigmoid calibration
+  fitted strictly inside DS1) and DS1-tuned `decision_weights`.
 
 ## Evaluation protocol
 
@@ -103,6 +111,17 @@ classification on MIT-BIH (`DS1 -> DS2` patient-disjoint split), plus unseen
 | `hist_gb` balanced (90 rich) | `configs/ecg_hist_gb_rich.yaml` | 0.9370 | 0.7031 | 0.9666 | 0.1879 | 0.9549 |
 | Hybrid 1D CNN (2ch + 15 RR) | `configs/ecg_cnn.yaml` | 0.9105 | 0.7306 | 0.9514 | 0.3179 | 0.9225 |
 
+### Stage B DS1 -> DS2 (second lead, calibration, DS1-tuned decision weights)
+
+| Model & Stage B Addition | Config | Accuracy | Macro-F1 (N, S, V) | F1 N | F1 S | F1 V | DS2 ECE / ECE S |
+|---|---|---:|---:|---:|---:|---:|---|
+| `ecg_rf` dual-lead (`171 dual rich`) | `configs/ecg_rf_dual_rich.yaml` | 0.9450 | 0.7089 | 0.9708 | 0.2023 | 0.9536 | 0.0550 / 0.0249 |
+| `hist_gb` balanced calibrated (`90 rich`) | `configs/ecg_hist_gb_rich_calibrated.yaml` | 0.9269 | 0.7033 | 0.9606 | 0.1907 | 0.9584 | 0.0273 / 0.0312 |
+| Dual Hybrid 1D CNN (`4ch + 15 RR`, tuned) | `configs/ecg_cnn_dual.yaml` | 0.9256 | 0.7214 | 0.9597 | 0.2941 | 0.9105 | 0.0182 / 0.0536 |
+| Hybrid 1D CNN calibrated (`2ch + 15 RR`, ensemble) | `configs/ecg_cnn_calibrated.yaml` | 0.9337 | 0.7442 | 0.9640 | 0.3280 | 0.9405 | 0.0194 / 0.0189 |
+
+![Stage B calibration and PR curves](ecg_stage_b_calibration_pr.png)
+
 ## Explainability
 
 ![ECG overall macro-F1 importance on unseen DS2](explain_ecg_importance.png)
@@ -129,10 +148,13 @@ DS1-trained `HistGradientBoostingClassifier` bundle
 ## Known limitations
 
 - **Class S remains weak on unseen patients:** The 57-feature RF baseline scores
-  `F1 = 0.1701` on DS2, the 90-feature models reach `0.1879–0.1970`, and the
-  Hybrid 1D CNN reaches `0.3179` (recall `0.4172`, precision `0.2568`), which is
-  still far from clinically usable. Single-lead (`MLII`) beat windows and noisy
-  P-wave morphology often overlap with normal sinus beats.
+  `F1 = 0.1701` on DS2, the 90-feature models reach `0.1879–0.1970`, dual-lead
+  `ecg_rf` reaches `0.2023`, and the calibrated Hybrid 1D CNN ensemble reaches
+  `0.3280` (`precision 0.3092`, `recall 0.3491`, `macro_f1 0.7442`; uncalibrated
+  Hybrid CNN `0.3179`), which is still far from clinically usable. Single-lead
+  (`MLII`) beat windows and noisy P-wave morphology often overlap with normal
+  sinus beats, while 6 of 44 MIT-BIH records carry `V2`/`V4`/`V5` instead of `V1`
+  as the second lead.
 - **Offline record-level normalization assumption:** `ECGBeatFeatures`,
   `ECGRhythmFeatures`, `ECGBeatRichFeatures`, and
   `SignalWaveformFeatures(include_group_residual=True)` compute per-record
@@ -159,7 +181,12 @@ and must not be used for medical decisions.
 python -m biomed.pipeline configs/ecg_hist_gb_rich_ds1_cv.yaml
 python -m biomed.pipeline configs/ecg_hist_gb_rich.yaml
 python -m biomed.pipeline configs/ecg_cnn.yaml
+python -m biomed.pipeline configs/ecg_rf_dual_rich.yaml
+python -m biomed.pipeline configs/ecg_cnn_dual.yaml
+python -m biomed.pipeline configs/ecg_cnn_calibrated.yaml
+python -m biomed.pipeline configs/ecg_hist_gb_rich_calibrated.yaml
 python scripts/select_ecg_weights.py
+python scripts/tune_ecg_class_s.py
 python scripts/make_ecg_figures.py
 python scripts/explain_models.py --tasks ecg
 python -m biomed.train configs/ecg_hist_gb_rich_ds1_cv.yaml
