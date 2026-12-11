@@ -93,6 +93,57 @@ and nearly doubles DS2 Class S F1 (`0.3179`, recall `0.4172`, precision `0.2568`
 
 > [!NOTE]
 > The ECG benchmarks in this repository (57-feature RF, 90-feature RF/LogReg/HistGB,
-> and 2-channel Hybrid 1D CNN) are standalone benchmark implementations and are
-> separate from the BioVanta website model (**HistGradientBoosting**, 84 features,
-> v3.1.0), which lives in the [BioVanta website](https://biovanta.ir/en/).
+> 171-feature dual-lead RF, and Hybrid 1D CNN variants) are standalone benchmark
+> implementations and are separate from the BioVanta website model
+> (**HistGradientBoosting**, 84 features, v3.1.0), which lives in the
+> [BioVanta website](https://biovanta.ir/en/).
+
+### Stage B: Improving Class S (second lead, calibration, threshold tuning)
+
+Every non-paced MIT-BIH record provides `'MLII'` plus a second precordial lead
+(`'V1'` in 38/44 records; `'V2'`, `'V4'`, or `'V5'` in the remaining 6 records).
+`scripts/tune_ecg_class_s.py` evaluates dual-lead extraction (`MITBIHDataset`
+with `extra_leads=["secondary"]`, `ECGBeatDualRichFeatures` with 171 features),
+group-aware probability calibration (`GroupAwareCalibratedClassifier`), and
+DS1-only decision-weight tuning strictly on 5-fold DS1 OOF predictions
+(`docs/ecg_stage_b_ds1.json`), locking all weights before running DS2 once:
+
+![Stage B calibration and PR curves](ecg_stage_b_calibration_pr.png)
+
+#### DS1 5-fold OOF tuning & calibration summary
+
+| Model | Setting | Accuracy | Macro-F1 (N, S, V) | F1 S | Precision S | Recall S | ECE | ECE S | Brier |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Hybrid 1D CNN (`2ch + 15 RR`) | Raw OOF argmax | 0.9074 | 0.7444 | 0.3923 | 0.2571 | 0.8271 | 0.0843 | 0.0904 | 0.1592 |
+| Hybrid 1D CNN (`2ch + 15 RR`) | Nested sigmoid + `[1, 4, 1.5, 0]` | 0.9505 | 0.7682 | 0.4450 | 0.3499 | 0.6108 | 0.0039 | 0.0122 | 0.0768 |
+| Dual Hybrid CNN (`4ch + 15 RR`) | Raw OOF argmax | 0.9063 | 0.7372 | 0.3904 | 0.2619 | 0.7667 | 0.0476 | 0.0733 | 0.1586 |
+| Dual Hybrid CNN (`4ch + 15 RR`) | Nested raw + `[1, 0.4, 0.5, 0]` | 0.9423 | 0.7620 | 0.4457 | 0.3240 | 0.7137 | — | — | — |
+| `hist_gb` balanced (`90 rich`) | Raw OOF argmax | 0.9475 | 0.7454 | 0.3796 | 0.2998 | 0.5175 | 0.0238 | 0.0197 | 0.0864 |
+| `hist_gb` balanced (`90 rich`) | Nested sigmoid + `[1, 6, 1.5, 0]` | 0.9460 | 0.7537 | 0.3861 | 0.2807 | 0.6182 | 0.0094 | 0.0144 | 0.0812 |
+| `ecg_rf` (`171 dual rich`) | Raw OOF argmax | 0.9410 | 0.6996 | 0.2804 | 0.2494 | 0.3203 | 0.0711 | 0.0467 | 0.0960 |
+
+#### Stage B DS1 -> DS2 unseen-patient holdout
+
+| Model & Stage B Addition | Config | Accuracy | Macro-F1 (N, S, V) | F1 N | F1 S | Precision S | Recall S | F1 V | DS2 ECE / ECE S |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---|
+| `ecg_rf` dual-lead (`171 dual rich`) | `configs/ecg_rf_dual_rich.yaml` | 0.9450 | 0.7089 | 0.9708 | 0.2023 | 0.2905 | 0.1552 | 0.9536 | 0.0550 / 0.0249 |
+| `hist_gb` balanced calibrated (`90 rich`) | `configs/ecg_hist_gb_rich_calibrated.yaml` | 0.9269 | 0.7033 | 0.9606 | 0.1907 | 0.1824 | 0.1999 | 0.9584 | 0.0273 / 0.0312 |
+| Dual Hybrid 1D CNN (`4ch + 15 RR`, tuned) | `configs/ecg_cnn_dual.yaml` | 0.9256 | 0.7214 | 0.9597 | 0.2941 | 0.2684 | 0.3252 | 0.9105 | 0.0182 / 0.0536 |
+| Hybrid 1D CNN calibrated (`2ch + 15 RR`, ensemble) | `configs/ecg_cnn_calibrated.yaml` | 0.9337 | 0.7442 | 0.9640 | 0.3280 | 0.3092 | 0.3491 | 0.9405 | 0.0194 / 0.0189 |
+
+Key findings on unseen DS2 patients:
+- **Calibration + DS1-tuned weights on Hybrid 1D CNN (`configs/ecg_cnn_calibrated.yaml`)**
+  achieves the highest DS2 accuracy among neural runs (`0.9337` vs. `0.9105`),
+  highest DS2 `[N, S, V]` macro-F1 (`0.7442` vs. `0.7306`), highest DS2 Class S
+  F1 (`0.3280`, precision `0.3092` vs. `0.2568`), and cuts DS2 NLL (`0.3460 -> 0.1699`),
+  Brier (`0.1555 -> 0.0839`), and `ECE_S` (`0.0487 -> 0.0189`) more than twofold.
+- **Dual-lead tabular features (`configs/ecg_rf_dual_rich.yaml`)** lift `ecg_rf`
+  over the 90-feature single-lead baseline on DS2 across all metrics
+  (`0.9450` vs. `0.9372` accuracy, `0.7089` vs. `0.7019` macro-F1, `0.2023` vs.
+  `0.1970` Class S F1, `0.9536` vs. `0.9423` Class V F1), whereas the 4-channel
+  Dual Hybrid CNN (`0.7214` macro-F1, `0.2941` Class S F1) suffers from
+  heterogeneous second leads (`V2`/`V4`/`V5` vs. `V1` in 6 of 44 patients).
+- **HistGB calibration (`configs/ecg_hist_gb_rich_calibrated.yaml`)** improves
+  DS2 calibration (`ECE 0.0406 -> 0.0273`, `ECE_S 0.0467 -> 0.0312`, Brier
+  `0.1105 -> 0.0907`) and Class V F1 (`0.9584`), with a small Class S gain
+  (`0.1907` vs. `0.1879`).
