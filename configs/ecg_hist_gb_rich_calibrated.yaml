@@ -1,0 +1,25 @@
+# Stage B MIT-BIH ECG inter-patient holdout (DS1 -> DS2) with HistGB (90 rich),
+# group-aware sigmoid calibration fitted inside DS1, and decision weights
+# [1.0, 6.0, 1.5, 0.0] selected strictly on DS1 OOF.
+experiment: ecg_hist_gb_rich_calibrated_ds1_ds2
+task: multiclass
+labels: [0, 1, 2, 3]
+macro_labels: [0, 1, 2]
+dataset:
+  name: mitbih
+features:
+  - name: ecg_beat_rich
+model:
+  name: hist_gb
+  params:
+    class_weight: balanced
+  calibration:
+    method: sigmoid
+    n_splits: 3
+    random_state: 42
+  decision_weights: [1.0, 6.0, 1.5, 0.0]
+evaluation:
+  type: holdout
+  train_groups: DS1
+  test_groups: DS2
+output_dir: outputs
