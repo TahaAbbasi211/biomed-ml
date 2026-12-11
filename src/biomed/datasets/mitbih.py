@@ -50,28 +50,31 @@ class MITBIHDataset(BaseDataset):
     """MIT-BIH Arrhythmia Database cut into single beats.
 
     load() returns:
-      X      (n, pre + post + 2) float32: the beat window (pre + post samples
-             around the annotated R peak) followed by two columns, the R-R
-             interval before and after the beat (in samples)
+      X      (n, n_leads * (pre + post) + 2) float32 (or SignalBatch if
+             as_batch=True): the beat window(s) around the annotated R peak
+             followed by two columns, the R-R interval before and after the
+             beat (in samples)
       y      label codes 0..3 for the AAMI classes N, S, V, F
       groups record id of every beat (use it to split by patient)
 
     subset="DS1" or "DS2" loads only that group of records. The same names
     can be used in an evaluation config (train_groups / test_groups).
+    extra_leads (e.g., ["secondary"] or ["V1"]) adds complementary leads.
     """
 
     name = "mitbih"
     named_splits = {"DS1": DS1, "DS2": DS2}
 
     def __init__(self, root=DEFAULT_ROOT, records=None, subset=None,
-                 exclude_paced=True, lead="MLII", pre=PRE, post=POST,
-                 bp_low=BP_LOW, bp_high=BP_HIGH, bp_order=BP_ORDER,
-                 use_cache=True, as_batch=False):
+                 exclude_paced=True, lead="MLII", extra_leads=None,
+                 pre=PRE, post=POST, bp_low=BP_LOW, bp_high=BP_HIGH,
+                 bp_order=BP_ORDER, use_cache=True, as_batch=False):
         self.root = Path(root)
         self.records = None if records is None else [str(r) for r in records]
         self.subset = subset
         self.exclude_paced = exclude_paced
         self.lead = lead
+        self.extra_leads = [str(l) for l in extra_leads] if extra_leads else None
         self.pre = pre
         self.post = post
         self.bp_low = bp_low
@@ -80,13 +83,42 @@ class MITBIHDataset(BaseDataset):
         self.use_cache = use_cache
         self.as_batch = as_batch
 
+    def _lead_names(self):
+        return [self.lead] + ([] if self.extra_leads is None else list(self.extra_leads))
+
+    def _resolve_channels(self, sig_names):
+        names = list(sig_names)
+        primary = names.index(self.lead) if self.lead in names else 0
+        channels = [primary]
+        if not self.extra_leads:
+            return channels
+
+        for spec in self.extra_leads:
+            if spec == "secondary":
+                if "V1" in names and names.index("V1") not in channels:
+                    channels.append(names.index("V1"))
+                    continue
+            elif spec in names:
+                channels.append(names.index(spec))
+                continue
+            fallback = next((i for i in range(len(names)) if i not in channels), primary)
+            channels.append(fallback)
+        return channels
+
     def to_batch(self, X):
-        """Split a (n, pre + post + 2) array into a multi-modal SignalBatch."""
+        """Split a loaded beat array into a multi-modal SignalBatch."""
         beat_len = self.pre + self.post
+        lead_names = self._lead_names()
+        n_leads = len(lead_names)
+        sig_end = n_leads * beat_len
+        if n_leads == 1:
+            signals = X[:, :beat_len]
+        else:
+            signals = X[:, :sig_end].reshape(len(X), n_leads, beat_len)
         return SignalBatch(
-            signals=X[:, :beat_len],
-            aux=X[:, beat_len:beat_len + 2],
-            signal_names=[self.lead],
+            signals=signals,
+            aux=X[:, sig_end:sig_end + 2],
+            signal_names=lead_names,
             aux_names=["prev_rr", "next_rr"],
         )
 
@@ -111,15 +143,17 @@ class MITBIHDataset(BaseDataset):
 
         base = str(self.root / rec)
         record = wfdb.read_record(base, layout="uniform")
-        names = list(record.sig_name)
-        ch = names.index(self.lead) if self.lead in names else 0
-        sig = _bandpass(
-            record.p_signal[:, ch].astype(float),
-            fs=FS,
-            low=self.bp_low,
-            high=self.bp_high,
-            order=self.bp_order,
-        )
+        channels = self._resolve_channels(record.sig_name)
+        sigs = [
+            _bandpass(
+                record.p_signal[:, ch].astype(float),
+                fs=FS,
+                low=self.bp_low,
+                high=self.bp_high,
+                order=self.bp_order,
+            )
+            for ch in channels
+        ]
         ann = wfdb.read_annotations(base, annotator="atr")
 
         samples, classes = [], []
@@ -129,25 +163,27 @@ class MITBIHDataset(BaseDataset):
                 samples.append(int(s))
                 classes.append(cls)
 
+        sig_len = len(sigs[0])
         X, y = [], []
         for k in range(1, len(samples) - 1):
             p = samples[k]
             if classes[k] not in LABEL_OF:
                 continue
-            if p - self.pre < 0 or p + self.post > len(sig):
+            if p - self.pre < 0 or p + self.post > sig_len:
                 continue
-            window = sig[p - self.pre:p + self.post]
+            windows = [sig[p - self.pre:p + self.post] for sig in sigs]
             rr = [samples[k] - samples[k - 1], samples[k + 1] - samples[k]]
-            X.append(np.concatenate([window, rr]))
+            X.append(np.concatenate(windows + [rr]))
             y.append(LABEL_OF[classes[k]])
+        n_cols = len(sigs) * (self.pre + self.post) + 2
         if not X:
-            return (np.empty((0, self.pre + self.post + 2), dtype=np.float32),
+            return (np.empty((0, n_cols), dtype=np.float32),
                     np.empty(0, dtype=int))
         return np.array(X, dtype=np.float32), np.array(y, dtype=int)
 
     def load(self):
         ids = self._record_ids()
-        meta = json.dumps({
+        meta_dict = {
             "v": CACHE_VERSION,
             "records": ids,
             "lead": self.lead,
@@ -157,7 +193,10 @@ class MITBIHDataset(BaseDataset):
             "bp_low": float(self.bp_low),
             "bp_high": float(self.bp_high),
             "bp_order": int(self.bp_order),
-        }, sort_keys=True)
+        }
+        if self.extra_leads is not None:
+            meta_dict["extra_leads"] = list(self.extra_leads)
+        meta = json.dumps(meta_dict, sort_keys=True)
         tag = hashlib.md5(meta.encode()).hexdigest()[:10]
         cache = self.root.parent / f"beats_cache_{tag}.npz"
         if self.use_cache and cache.exists():
