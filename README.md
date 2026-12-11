@@ -37,9 +37,13 @@ and the leakage check (`0.9376 ± 0.0475` grouped vs. `0.9580` leaky split).
 | `ecg_rf` (90 rich) | `configs/ecg_rf_rich.yaml` | 0.9372 | 0.7019 | 0.9665 | 0.1970 | 0.9423 |
 | `hist_gb` balanced (90 rich) | `configs/ecg_hist_gb_rich.yaml` | 0.9370 | 0.7031 | 0.9666 | 0.1879 | 0.9549 |
 | Hybrid 1D CNN (2ch + 15 RR) | `configs/ecg_cnn.yaml` | 0.9105 | 0.7306 | 0.9514 | 0.3179 | 0.9225 |
+| `ecg_rf` dual-lead (`171 dual rich`) | `configs/ecg_rf_dual_rich.yaml` | 0.9450 | 0.7089 | 0.9708 | 0.2023 | 0.9536 |
+| Hybrid 1D CNN calibrated (2ch + 15 RR) | `configs/ecg_cnn_calibrated.yaml` | 0.9337 | 0.7442 | 0.9640 | 0.3280 | 0.9405 |
 
-See [docs/ECG.md](docs/ECG.md) for the full 6-model DS2 table, DS1 5-fold CV
-comparison, and DS1 weight selection (`docs/ecg_weights_ds1.json`).
+See [docs/ECG.md](docs/ECG.md) for the full DS2 & Stage B tables (including
+calibration `ECE`/`Brier`, dual-lead comparisons, and [Stage B curves](docs/ecg_stage_b_calibration_pr.png)),
+DS1 5-fold CV comparison, and DS1 weight selection (`docs/ecg_weights_ds1.json`,
+`docs/ecg_stage_b_ds1.json`).
 
 ### Heart disease (UCI Cleveland, 303 patients, 5-fold `StratifiedKFold`, seed 42)
 
@@ -125,7 +129,7 @@ supports file upload without local raw datasets.
 - [x] Add the heart disease (tabular) and ECG modules from my earlier projects
 - [x] Report variability across folds and repeated splits
 - [x] Add a 1D CNN model and compare it with the classical models
-- [ ] Improve ECG class S (second lead, threshold tuning, calibration)
+- [x] Improve ECG class S (second lead, threshold tuning, calibration)
 - [ ] Harder EEG task: interictal vs ictal
 - [ ] Evaluate on CHB-MIT (patient-wise split)
 - [ ] Hyperparameter tuning with nested CV + bootstrap CIs
