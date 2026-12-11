@@ -1,0 +1,36 @@
+# Stage B MIT-BIH ECG inter-patient holdout (DS1 -> DS2) with Hybrid 1D CNN
+# (2ch + 15 RR), group-aware sigmoid calibration (3-fold ensemble inside DS1),
+# and decision weights [1.0, 4.0, 1.5, 0.0] selected strictly on DS1 OOF.
+experiment: ecg_cnn_calibrated_ds1_ds2
+task: multiclass
+labels: [0, 1, 2, 3]
+macro_labels: [0, 1, 2]
+dataset:
+  name: mitbih
+features:
+  - name: signal_waveform
+    params:
+      signal_len: 200
+      center: median
+      include_group_residual: true
+      normalize: fold
+  - name: ecg_rhythm
+model:
+  name: cnn1d
+  params:
+    epochs: 15
+    batch_size: 256
+    lr: 0.002
+    stem_stride: 2
+    patience: 4
+  calibration:
+    method: sigmoid
+    n_splits: 3
+    random_state: 42
+    ensemble: true
+  decision_weights: [1.0, 4.0, 1.5, 0.0]
+evaluation:
+  type: holdout
+  train_groups: DS1
+  test_groups: DS2
+output_dir: outputs
