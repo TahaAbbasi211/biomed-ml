@@ -2,7 +2,7 @@ from .band_power import BandPowerFeatures
 from .base import BaseFeatureExtractor
 from .combined import CombinedFeatures
 from .ecg_beat import ECGBeatFeatures
-from .ecg_rich import ECGBeatRichFeatures, ECGRhythmFeatures
+from .ecg_rich import ECGBeatDualRichFeatures, ECGBeatRichFeatures, ECGRhythmFeatures
 from .raw import RawFeatures
 from .signal import SignalWaveformFeatures
 from .stats_features import StatsFeatures
@@ -10,4 +10,4 @@ from .stats_features import StatsFeatures
 __all__ = ["BaseFeatureExtractor", "StatsFeatures", "BandPowerFeatures",
            "CombinedFeatures", "RawFeatures", "ECGBeatFeatures",
            "ECGRhythmFeatures", "ECGBeatRichFeatures",
-           "SignalWaveformFeatures"]
+           "ECGBeatDualRichFeatures", "SignalWaveformFeatures"]
