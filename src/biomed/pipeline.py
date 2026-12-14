@@ -12,7 +12,8 @@ from .datasets import BonnEEGDataset, HeartDiseaseDataset, MITBIHDataset
 from .evaluation import cross_validate, holdout_evaluate
 from .features import (BandPowerFeatures, CombinedFeatures, ECGBeatDualRichFeatures,
                        ECGBeatFeatures, ECGBeatRichFeatures, ECGRhythmFeatures,
-                       RawFeatures, SignalWaveformFeatures, StatsFeatures)
+                       EEGComplexityFeatures, RawFeatures, SignalWaveformFeatures,
+                       StatsFeatures)
 from .models import (GroupAwareCalibratedClassifier,
                      WeightedDecisionClassifier, build_model)
 from .preprocessing import PREPROCESSORS
@@ -21,6 +22,7 @@ from .preprocessing import PREPROCESSORS
 DATASETS = {"eeg_bonn": BonnEEGDataset, "heart_cleveland": HeartDiseaseDataset,
             "mitbih": MITBIHDataset}
 FEATURES = {"stats": StatsFeatures, "band_power": BandPowerFeatures,
+            "eeg_complexity": EEGComplexityFeatures,
             "raw": RawFeatures, "ecg_beat": ECGBeatFeatures,
             "ecg_rhythm": ECGRhythmFeatures,
             "ecg_beat_rich": ECGBeatRichFeatures,
