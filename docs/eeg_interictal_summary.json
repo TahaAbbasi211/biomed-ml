@@ -1,0 +1,688 @@
+{
+  "seed": 42,
+  "n_splits": 5,
+  "grouped": true,
+  "tasks": {
+    "all_5sets": {
+      "label": "All 5 sets (S vs F,N,O,Z)",
+      "short_label": "All 5 sets\n(S vs F,N,O,Z)",
+      "sets": [
+        "S",
+        "F",
+        "N",
+        "O",
+        "Z"
+      ],
+      "n_samples": 11500,
+      "n_recordings": 500,
+      "positive_rate": 0.2,
+      "models": {
+        "logreg_21": {
+          "status": "ok",
+          "display_name": "Logistic regression (21)",
+          "model": "logreg",
+          "n_features": 21,
+          "metrics": {
+            "accuracy": 0.9673,
+            "precision": 0.894,
+            "recall": 0.9526,
+            "f1": 0.9217,
+            "roc_auc": 0.9915,
+            "accuracy_std": 0.0207,
+            "precision_std": 0.0671,
+            "recall_std": 0.0427,
+            "f1_std": 0.0491,
+            "roc_auc_std": 0.009
+          }
+        },
+        "rf_21": {
+          "status": "ok",
+          "display_name": "Random forest (21)",
+          "model": "random_forest",
+          "n_features": 21,
+          "metrics": {
+            "accuracy": 0.9748,
+            "precision": 0.9312,
+            "recall": 0.9443,
+            "f1": 0.9376,
+            "roc_auc": 0.9951,
+            "accuracy_std": 0.0192,
+            "precision_std": 0.053,
+            "recall_std": 0.0448,
+            "f1_std": 0.0475,
+            "roc_auc_std": 0.006
+          }
+        },
+        "hist_gb_21": {
+          "status": "ok",
+          "display_name": "HistGB balanced (21)",
+          "model": "hist_gb",
+          "n_features": 21,
+          "metrics": {
+            "accuracy": 0.9733,
+            "precision": 0.9319,
+            "recall": 0.9352,
+            "f1": 0.9334,
+            "roc_auc": 0.9954,
+            "accuracy_std": 0.019,
+            "precision_std": 0.0498,
+            "recall_std": 0.0488,
+            "f1_std": 0.0476,
+            "roc_auc_std": 0.0053
+          }
+        },
+        "rf_28": {
+          "status": "ok",
+          "display_name": "Random forest (28 +complexity)",
+          "model": "random_forest",
+          "n_features": 28,
+          "metrics": {
+            "accuracy": 0.9782,
+            "precision": 0.9418,
+            "recall": 0.95,
+            "f1": 0.9458,
+            "roc_auc": 0.9957,
+            "accuracy_std": 0.0166,
+            "precision_std": 0.0451,
+            "recall_std": 0.041,
+            "f1_std": 0.0414,
+            "roc_auc_std": 0.0054
+          }
+        },
+        "hist_gb_28": {
+          "status": "ok",
+          "display_name": "HistGB balanced (28 +complexity)",
+          "model": "hist_gb",
+          "n_features": 28,
+          "metrics": {
+            "accuracy": 0.9796,
+            "precision": 0.9486,
+            "recall": 0.9496,
+            "f1": 0.9489,
+            "roc_auc": 0.9966,
+            "accuracy_std": 0.0161,
+            "precision_std": 0.0422,
+            "recall_std": 0.043,
+            "f1_std": 0.0406,
+            "roc_auc_std": 0.004
+          }
+        },
+        "cnn1d": {
+          "status": "ok",
+          "display_name": "1D CNN (waveform)",
+          "model": "cnn1d",
+          "n_features": 178,
+          "metrics": {
+            "accuracy": 0.9794,
+            "precision": 0.9289,
+            "recall": 0.9752,
+            "f1": 0.9507,
+            "roc_auc": 0.9951,
+            "accuracy_std": 0.0176,
+            "precision_std": 0.0642,
+            "recall_std": 0.0281,
+            "f1_std": 0.0411,
+            "roc_auc_std": 0.0059
+          }
+        }
+      }
+    },
+    "interictal_vs_ictal": {
+      "label": "Interictal vs Ictal (S vs F,N)",
+      "short_label": "Interictal vs Ictal\n(S vs F,N)",
+      "sets": [
+        "S",
+        "F",
+        "N"
+      ],
+      "n_samples": 6900,
+      "n_recordings": 300,
+      "positive_rate": 0.3333,
+      "models": {
+        "logreg_21": {
+          "status": "ok",
+          "display_name": "Logistic regression (21)",
+          "model": "logreg",
+          "n_features": 21,
+          "metrics": {
+            "accuracy": 0.9541,
+            "precision": 0.9308,
+            "recall": 0.9326,
+            "f1": 0.9311,
+            "roc_auc": 0.9899,
+            "accuracy_std": 0.0109,
+            "precision_std": 0.027,
+            "recall_std": 0.0366,
+            "f1_std": 0.0168,
+            "roc_auc_std": 0.0051
+          }
+        },
+        "rf_21": {
+          "status": "ok",
+          "display_name": "Random forest (21)",
+          "model": "random_forest",
+          "n_features": 21,
+          "metrics": {
+            "accuracy": 0.9619,
+            "precision": 0.9388,
+            "recall": 0.9491,
+            "f1": 0.9433,
+            "roc_auc": 0.9943,
+            "accuracy_std": 0.0098,
+            "precision_std": 0.0332,
+            "recall_std": 0.0296,
+            "f1_std": 0.0141,
+            "roc_auc_std": 0.003
+          }
+        },
+        "hist_gb_21": {
+          "status": "ok",
+          "display_name": "HistGB balanced (21)",
+          "model": "hist_gb",
+          "n_features": 21,
+          "metrics": {
+            "accuracy": 0.9607,
+            "precision": 0.9444,
+            "recall": 0.9387,
+            "f1": 0.9411,
+            "roc_auc": 0.9942,
+            "accuracy_std": 0.01,
+            "precision_std": 0.0322,
+            "recall_std": 0.0165,
+            "f1_std": 0.0137,
+            "roc_auc_std": 0.0026
+          }
+        },
+        "rf_28": {
+          "status": "ok",
+          "display_name": "Random forest (28 +complexity)",
+          "model": "random_forest",
+          "n_features": 28,
+          "metrics": {
+            "accuracy": 0.9709,
+            "precision": 0.9519,
+            "recall": 0.963,
+            "f1": 0.9568,
+            "roc_auc": 0.9967,
+            "accuracy_std": 0.0102,
+            "precision_std": 0.0378,
+            "recall_std": 0.0205,
+            "f1_std": 0.0141,
+            "roc_auc_std": 0.0021
+          }
+        },
+        "hist_gb_28": {
+          "status": "ok",
+          "display_name": "HistGB balanced (28 +complexity)",
+          "model": "hist_gb",
+          "n_features": 28,
+          "metrics": {
+            "accuracy": 0.9703,
+            "precision": 0.9582,
+            "recall": 0.9535,
+            "f1": 0.9554,
+            "roc_auc": 0.9967,
+            "accuracy_std": 0.0082,
+            "precision_std": 0.0275,
+            "recall_std": 0.0267,
+            "f1_std": 0.012,
+            "roc_auc_std": 0.0019
+          }
+        },
+        "cnn1d": {
+          "status": "ok",
+          "display_name": "1D CNN (waveform)",
+          "model": "cnn1d",
+          "n_features": 178,
+          "metrics": {
+            "accuracy": 0.9735,
+            "precision": 0.9536,
+            "recall": 0.9683,
+            "f1": 0.9606,
+            "roc_auc": 0.9957,
+            "accuracy_std": 0.0095,
+            "precision_std": 0.0269,
+            "recall_std": 0.0139,
+            "f1_std": 0.0137,
+            "roc_auc_std": 0.003
+          }
+        }
+      }
+    },
+    "focal_vs_ictal": {
+      "label": "Focal Interictal vs Ictal (S vs F)",
+      "short_label": "Focal vs Ictal\n(S vs F)",
+      "sets": [
+        "S",
+        "F"
+      ],
+      "n_samples": 4600,
+      "n_recordings": 200,
+      "positive_rate": 0.5,
+      "models": {
+        "logreg_21": {
+          "status": "ok",
+          "display_name": "Logistic regression (21)",
+          "model": "logreg",
+          "n_features": 21,
+          "metrics": {
+            "accuracy": 0.9463,
+            "precision": 0.9588,
+            "recall": 0.9335,
+            "f1": 0.9457,
+            "roc_auc": 0.9892,
+            "accuracy_std": 0.0073,
+            "precision_std": 0.0232,
+            "recall_std": 0.0159,
+            "f1_std": 0.0068,
+            "roc_auc_std": 0.0075
+          }
+        },
+        "rf_21": {
+          "status": "ok",
+          "display_name": "Random forest (21)",
+          "model": "random_forest",
+          "n_features": 21,
+          "metrics": {
+            "accuracy": 0.962,
+            "precision": 0.9593,
+            "recall": 0.9652,
+            "f1": 0.9621,
+            "roc_auc": 0.9941,
+            "accuracy_std": 0.0164,
+            "precision_std": 0.023,
+            "recall_std": 0.0196,
+            "f1_std": 0.0164,
+            "roc_auc_std": 0.0057
+          }
+        },
+        "hist_gb_21": {
+          "status": "ok",
+          "display_name": "HistGB balanced (21)",
+          "model": "hist_gb",
+          "n_features": 21,
+          "metrics": {
+            "accuracy": 0.9585,
+            "precision": 0.9579,
+            "recall": 0.9596,
+            "f1": 0.9586,
+            "roc_auc": 0.9942,
+            "accuracy_std": 0.0144,
+            "precision_std": 0.0229,
+            "recall_std": 0.0182,
+            "f1_std": 0.0143,
+            "roc_auc_std": 0.005
+          }
+        },
+        "rf_28": {
+          "status": "ok",
+          "display_name": "Random forest (28 +complexity)",
+          "model": "random_forest",
+          "n_features": 28,
+          "metrics": {
+            "accuracy": 0.9683,
+            "precision": 0.9682,
+            "recall": 0.9687,
+            "f1": 0.9683,
+            "roc_auc": 0.9955,
+            "accuracy_std": 0.0178,
+            "precision_std": 0.0237,
+            "recall_std": 0.0198,
+            "f1_std": 0.0178,
+            "roc_auc_std": 0.005
+          }
+        },
+        "hist_gb_28": {
+          "status": "ok",
+          "display_name": "HistGB balanced (28 +complexity)",
+          "model": "hist_gb",
+          "n_features": 28,
+          "metrics": {
+            "accuracy": 0.9674,
+            "precision": 0.9718,
+            "recall": 0.963,
+            "f1": 0.9673,
+            "roc_auc": 0.9956,
+            "accuracy_std": 0.0166,
+            "precision_std": 0.0219,
+            "recall_std": 0.0196,
+            "f1_std": 0.0167,
+            "roc_auc_std": 0.0051
+          }
+        },
+        "cnn1d": {
+          "status": "ok",
+          "display_name": "1D CNN (waveform)",
+          "model": "cnn1d",
+          "n_features": 178,
+          "metrics": {
+            "accuracy": 0.9585,
+            "precision": 0.9644,
+            "recall": 0.9522,
+            "f1": 0.9582,
+            "roc_auc": 0.993,
+            "accuracy_std": 0.0252,
+            "precision_std": 0.026,
+            "recall_std": 0.0288,
+            "f1_std": 0.0256,
+            "roc_auc_std": 0.0066
+          }
+        }
+      }
+    }
+  },
+  "per_set_oof_rates": {
+    "all_5sets_rf_21": {
+      "n_samples": 11500,
+      "n_seizure": 2300,
+      "n_non_seizure": 9200,
+      "sensitivity": 0.944348,
+      "fpr_overall": 0.017826,
+      "by_set": {
+        "S": {
+          "label": 1,
+          "n_total": 2300,
+          "n_pred_seizure": 2172,
+          "pred_seizure_rate": 0.944348
+        },
+        "F": {
+          "label": 2,
+          "n_total": 2300,
+          "n_pred_seizure": 118,
+          "pred_seizure_rate": 0.051304
+        },
+        "N": {
+          "label": 3,
+          "n_total": 2300,
+          "n_pred_seizure": 40,
+          "pred_seizure_rate": 0.017391
+        },
+        "O": {
+          "label": 4,
+          "n_total": 2300,
+          "n_pred_seizure": 6,
+          "pred_seizure_rate": 0.002609
+        },
+        "Z": {
+          "label": 5,
+          "n_total": 2300,
+          "n_pred_seizure": 0,
+          "pred_seizure_rate": 0.0
+        }
+      }
+    },
+    "interictal_rf_21": {
+      "n_samples": 6900,
+      "n_seizure": 2300,
+      "n_non_seizure": 4600,
+      "sensitivity": 0.95,
+      "fpr_overall": 0.031739,
+      "by_set": {
+        "S": {
+          "label": 1,
+          "n_total": 2300,
+          "n_pred_seizure": 2185,
+          "pred_seizure_rate": 0.95
+        },
+        "F": {
+          "label": 2,
+          "n_total": 2300,
+          "n_pred_seizure": 102,
+          "pred_seizure_rate": 0.044348
+        },
+        "N": {
+          "label": 3,
+          "n_total": 2300,
+          "n_pred_seizure": 44,
+          "pred_seizure_rate": 0.01913
+        }
+      }
+    },
+    "interictal_rf_28": {
+      "n_samples": 6900,
+      "n_seizure": 2300,
+      "n_non_seizure": 4600,
+      "sensitivity": 0.963478,
+      "fpr_overall": 0.025217,
+      "by_set": {
+        "S": {
+          "label": 1,
+          "n_total": 2300,
+          "n_pred_seizure": 2216,
+          "pred_seizure_rate": 0.963478
+        },
+        "F": {
+          "label": 2,
+          "n_total": 2300,
+          "n_pred_seizure": 87,
+          "pred_seizure_rate": 0.037826
+        },
+        "N": {
+          "label": 3,
+          "n_total": 2300,
+          "n_pred_seizure": 29,
+          "pred_seizure_rate": 0.012609
+        }
+      }
+    },
+    "focal_rf_21": {
+      "n_samples": 4600,
+      "n_seizure": 2300,
+      "n_non_seizure": 2300,
+      "sensitivity": 0.965652,
+      "fpr_overall": 0.041304,
+      "by_set": {
+        "S": {
+          "label": 1,
+          "n_total": 2300,
+          "n_pred_seizure": 2221,
+          "pred_seizure_rate": 0.965652
+        },
+        "F": {
+          "label": 2,
+          "n_total": 2300,
+          "n_pred_seizure": 95,
+          "pred_seizure_rate": 0.041304
+        }
+      }
+    },
+    "focal_rf_28": {
+      "n_samples": 4600,
+      "n_seizure": 2300,
+      "n_non_seizure": 2300,
+      "sensitivity": 0.969565,
+      "fpr_overall": 0.032609,
+      "by_set": {
+        "S": {
+          "label": 1,
+          "n_total": 2300,
+          "n_pred_seizure": 2230,
+          "pred_seizure_rate": 0.969565
+        },
+        "F": {
+          "label": 2,
+          "n_total": 2300,
+          "n_pred_seizure": 75,
+          "pred_seizure_rate": 0.032609
+        }
+      }
+    }
+  },
+  "heldout_importance": {
+    "complexity_features": [
+      "hjorth_mobility",
+      "hjorth_complexity",
+      "spectral_entropy",
+      "sef95",
+      "petrosian_fd",
+      "subwin_std_cv",
+      "crest_factor"
+    ],
+    "interictal_rf_21": {
+      "n_samples": 6900,
+      "n_features": 21,
+      "scoring": "f1",
+      "n_repeats": 5,
+      "top_features": [
+        {
+          "feature": "line_length",
+          "mean": 0.266802,
+          "std": 0.055915
+        },
+        {
+          "feature": "rms",
+          "mean": 0.010486,
+          "std": 0.012439
+        },
+        {
+          "feature": "beta_abs",
+          "mean": 0.007001,
+          "std": 0.0078
+        },
+        {
+          "feature": "std",
+          "mean": 0.006652,
+          "std": 0.007261
+        },
+        {
+          "feature": "alpha_abs",
+          "mean": 0.003199,
+          "std": 0.00539
+        },
+        {
+          "feature": "theta_abs",
+          "mean": 0.002921,
+          "std": 0.00148
+        },
+        {
+          "feature": "ptp",
+          "mean": 0.00165,
+          "std": 0.002914
+        },
+        {
+          "feature": "zero_crossings",
+          "mean": 0.001267,
+          "std": 0.004505
+        },
+        {
+          "feature": "beta_rel",
+          "mean": 0.000422,
+          "std": 0.002435
+        },
+        {
+          "feature": "delta_rel",
+          "mean": 0.000126,
+          "std": 0.00204
+        },
+        {
+          "feature": "theta_rel",
+          "mean": -0.000109,
+          "std": 0.002079
+        },
+        {
+          "feature": "dominant_freq",
+          "mean": -0.000545,
+          "std": 0.001403
+        },
+        {
+          "feature": "alpha_rel",
+          "mean": -0.00058,
+          "std": 0.001641
+        },
+        {
+          "feature": "delta_abs",
+          "mean": -0.000677,
+          "std": 0.001204
+        },
+        {
+          "feature": "gamma_abs",
+          "mean": -0.000703,
+          "std": 0.002267
+        }
+      ]
+    },
+    "interictal_rf_28": {
+      "n_samples": 6900,
+      "n_features": 28,
+      "scoring": "f1",
+      "n_repeats": 5,
+      "top_features": [
+        {
+          "feature": "hjorth_complexity",
+          "mean": 0.066017,
+          "std": 0.036668
+        },
+        {
+          "feature": "line_length",
+          "mean": 0.007094,
+          "std": 0.010759
+        },
+        {
+          "feature": "rms",
+          "mean": 0.005877,
+          "std": 0.011703
+        },
+        {
+          "feature": "petrosian_fd",
+          "mean": 0.004855,
+          "std": 0.002886
+        },
+        {
+          "feature": "std",
+          "mean": 0.004006,
+          "std": 0.007906
+        },
+        {
+          "feature": "beta_abs",
+          "mean": 0.002605,
+          "std": 0.004583
+        },
+        {
+          "feature": "theta_abs",
+          "mean": 0.002294,
+          "std": 0.003676
+        },
+        {
+          "feature": "hjorth_mobility",
+          "mean": 0.001871,
+          "std": 0.003121
+        },
+        {
+          "feature": "alpha_abs",
+          "mean": 0.001295,
+          "std": 0.00239
+        },
+        {
+          "feature": "ptp",
+          "mean": 0.000883,
+          "std": 0.005539
+        },
+        {
+          "feature": "gamma_abs",
+          "mean": 0.000428,
+          "std": 0.002114
+        },
+        {
+          "feature": "beta_rel",
+          "mean": 0.000282,
+          "std": 0.002046
+        },
+        {
+          "feature": "sef95",
+          "mean": 0.00024,
+          "std": 0.001945
+        },
+        {
+          "feature": "delta_abs",
+          "mean": 6.9e-05,
+          "std": 0.001164
+        },
+        {
+          "feature": "max",
+          "mean": 5.3e-05,
+          "std": 0.003221
+        }
+      ]
+    }
+  }
+}
