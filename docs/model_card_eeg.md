@@ -31,6 +31,11 @@ inspection in the educational Streamlit demo (`app/streamlit_app.py`).
   - `N` (label `3`): hippocampal formation of opposite hemisphere (interictal)
   - `O` (label `4`): surface EEG, healthy volunteer, eyes closed
   - `Z` (label `5`): surface EEG, healthy volunteer, eyes open
+- **Subset filtering (`BonnEEGDataset(sets=...)`):** Supports selecting any
+  subset of sets (default `None` loads all 5 sets; `["S", "F", "N"]` or
+  `"interictal_vs_ictal"` loads the 3 intracranial sets `[6,900 segments]`;
+  `["S", "F"]` or `"focal_vs_ictal"` loads epileptogenic interictal vs. ictal
+  `[4,600 segments]`).
 - **Citation:** Andrzejak RG, Lehnertz K, Mormann F, Rieke C, David P, Elger CE
   (2001). Indications of nonlinear deterministic and finite-dimensional
   structures in time series of brain electrical activity: Dependence on
@@ -46,6 +51,11 @@ inspection in the educational Streamlit demo (`app/streamlit_app.py`).
     `nperseg=128`): absolute (`*_abs`) and relative (`*_rel`) band power for
     `delta` (0.5–4 Hz), `theta` (4–8 Hz), `alpha` (8–13 Hz), `beta` (13–30 Hz),
     and `gamma` (30–60 Hz), plus `dominant_freq`.
+  - Optional 7 scale- and offset-invariant neurophysiological complexity
+    features (`EEGComplexityFeatures`, `eeg_complexity`, giving **28 features**
+    when combined with `StatsFeatures` + `BandPowerFeatures`):
+    `hjorth_mobility`, `hjorth_complexity`, `spectral_entropy`, `sef95`,
+    `petrosian_fd`, `subwin_std_cv`, and `crest_factor`.
   - `LogisticRegression` wraps `StandardScaler` inside each fold (`MODELS["logreg"]`).
 - **1D CNN (`cnn1d`):** `SignalWaveformFeatures(normalize="fold")` fits
   channel-wise mean and standard deviation strictly on the training split of each
@@ -95,6 +105,27 @@ inspection in the educational Streamlit demo (`app/streamlit_app.py`).
 | Group-aware split (used for all results) | 0.9376 ± 0.0475 | 0.9951 ± 0.0060 |
 | Plain random split (leaky) | 0.9580 | 0.9977 |
 
+### Harder task: Interictal vs. Ictal (`S vs {F, N}` and `S vs F`, 5-fold grouped CV)
+
+#### Interictal vs. Ictal (`S vs {F, N}`, `n = 6,900`, 300 intracranial recordings)
+
+| Model & Features | Config / Source | Accuracy | Precision | Recall | F1 | ROC-AUC |
+|---|---|---|---|---|---|---|
+| 1D CNN (waveform) | `configs/eeg_interictal_cnn.yaml` | 0.9735 ± 0.0095 | 0.9536 ± 0.0269 | 0.9683 ± 0.0139 | 0.9606 ± 0.0137 | 0.9957 ± 0.0030 |
+| Random forest (28 +complexity) | `configs/eeg_interictal_rf_complexity.yaml` | 0.9709 ± 0.0102 | 0.9519 ± 0.0378 | 0.9630 ± 0.0205 | 0.9568 ± 0.0141 | 0.9967 ± 0.0021 |
+| HistGB balanced (28 +complexity) | `scripts/eval_eeg_interictal.py` | 0.9703 ± 0.0082 | 0.9582 ± 0.0275 | 0.9535 ± 0.0267 | 0.9554 ± 0.0120 | 0.9967 ± 0.0019 |
+| Random forest (21 base) | `configs/eeg_interictal_rf.yaml` | 0.9619 ± 0.0098 | 0.9388 ± 0.0332 | 0.9491 ± 0.0296 | 0.9433 ± 0.0141 | 0.9943 ± 0.0030 |
+| Logistic regression (21 base) | `configs/eeg_interictal_logreg.yaml` | 0.9541 ± 0.0109 | 0.9308 ± 0.0270 | 0.9326 ± 0.0366 | 0.9311 ± 0.0168 | 0.9899 ± 0.0051 |
+
+#### Focal Interictal vs. Ictal (`S vs F`, `n = 4,600`, 200 epileptogenic recordings)
+
+| Model & Features | Config / Source | Accuracy | Precision | Recall | F1 | ROC-AUC |
+|---|---|---|---|---|---|---|
+| Random forest (28 +complexity) | `configs/eeg_focal_rf_complexity.yaml` | 0.9683 ± 0.0178 | 0.9682 ± 0.0237 | 0.9687 ± 0.0198 | 0.9683 ± 0.0178 | 0.9955 ± 0.0050 |
+| HistGB balanced (28 +complexity) | `scripts/eval_eeg_interictal.py` | 0.9674 ± 0.0166 | 0.9718 ± 0.0219 | 0.9630 ± 0.0196 | 0.9673 ± 0.0167 | 0.9956 ± 0.0051 |
+| Random forest (21 base) | `configs/eeg_focal_rf.yaml` | 0.9620 ± 0.0164 | 0.9593 ± 0.0230 | 0.9652 ± 0.0196 | 0.9621 ± 0.0164 | 0.9941 ± 0.0057 |
+| 1D CNN (waveform) | `configs/eeg_focal_cnn.yaml` | 0.9585 ± 0.0252 | 0.9644 ± 0.0260 | 0.9522 ± 0.0288 | 0.9582 ± 0.0256 | 0.9930 ± 0.0066 |
+
 ## Explainability
 
 ![EEG held-out permutation importance](explain_eeg_importance.png)
@@ -109,6 +140,18 @@ followed by `std` (`0.0296 ± 0.0276`) and `rms` (`0.0121 ± 0.0107`), while spe
 features such as `alpha_rel` (`0.0086 ± 0.0032`) and `theta_abs` (`0.0081 ± 0.0083`)
 contribute smaller gains. Optional TreeSHAP was skipped cleanly because `shap` is not
 installed in the base environment.
+
+On the harder **intracranial interictal vs. ictal** task (`S vs {F, N}`, see
+[eeg_interictal_comparison.png](eeg_interictal_comparison.png) and
+[eeg_interictal_summary.json](eeg_interictal_summary.json)), out-of-fold false
+alarms concentrate in focal epileptogenic recordings (`F: 4.43%` vs. `N: 1.91%`
+for 21-feature RF, compared with `0.00%` on `Z` and `0.26%` on `O` in the 5-set
+task). Adding `EEGComplexityFeatures` lowers false-positive rates on both `F`
+(`3.78%`) and `N` (`1.26%`) while lifting sensitivity (`95.00% -> 96.35%`); in
+5-fold held-out permutation importance for the 28-feature RF,
+`hjorth_complexity` becomes the dominant driver (`0.0660 ± 0.0367` F1 drop vs.
+`0.0071 ± 0.0108` for `line_length`), complemented by `petrosian_fd`
+(`0.0049 ± 0.0029`) and `hjorth_mobility` (`0.0019 ± 0.0031`).
 
 ## Known limitations
 
@@ -143,6 +186,14 @@ python -m biomed.pipeline configs/eeg_cnn.yaml
 python -m biomed.pipeline configs/eeg_rf_5class.yaml
 python -m biomed.pipeline configs/eeg_cnn_5class.yaml
 python scripts/ablate_eeg_gamma.py
+python scripts/eval_eeg_interictal.py
+python -m biomed.pipeline configs/eeg_interictal_logreg.yaml
+python -m biomed.pipeline configs/eeg_interictal_rf.yaml
+python -m biomed.pipeline configs/eeg_interictal_rf_complexity.yaml
+python -m biomed.pipeline configs/eeg_interictal_cnn.yaml
+python -m biomed.pipeline configs/eeg_focal_rf.yaml
+python -m biomed.pipeline configs/eeg_focal_rf_complexity.yaml
+python -m biomed.pipeline configs/eeg_focal_cnn.yaml
 python scripts/make_figures.py
 python scripts/explain_models.py --tasks eeg
 python -m biomed.train configs/eeg_rf.yaml
