@@ -29,6 +29,27 @@ models). Full benchmark tables, protocol details, and figures live in
 See [docs/EEG.md](docs/EEG.md) for precision/recall, the 5-class group holdout,
 and the leakage check (`0.9376 ± 0.0475` grouped vs. `0.9580` leaky split).
 
+#### Interictal vs. ictal EEG (intracranial Bonn subsets, 5-fold grouped CV)
+
+Removing the healthy scalp sets (`O`, `Z`) isolates the harder intracranial
+separation (`S vs {F, N}`, 300 recordings) and focal epileptogenic separation
+(`S vs F`, 200 recordings), where `EEGComplexityFeatures` (28 total features)
+cuts epileptogenic false positives (`F: 4.43% -> 3.78%` on `S vs {F, N}`) and
+beats the 1D CNN on `S vs F`:
+
+| Subset & Model | Config | Accuracy | F1 | ROC-AUC |
+|---|---|---:|---:|---:|
+| `S vs {F, N}` · 1D CNN | `configs/eeg_interictal_cnn.yaml` | 0.9735 ± 0.0095 | 0.9606 ± 0.0137 | 0.9957 ± 0.0030 |
+| `S vs {F, N}` · RF (28 +complexity) | `configs/eeg_interictal_rf_complexity.yaml` | 0.9709 ± 0.0102 | 0.9568 ± 0.0141 | 0.9967 ± 0.0021 |
+| `S vs {F, N}` · RF (21 base) | `configs/eeg_interictal_rf.yaml` | 0.9619 ± 0.0098 | 0.9433 ± 0.0141 | 0.9943 ± 0.0030 |
+| `S vs F` · RF (28 +complexity) | `configs/eeg_focal_rf_complexity.yaml` | 0.9683 ± 0.0178 | 0.9683 ± 0.0178 | 0.9955 ± 0.0050 |
+| `S vs F` · RF (21 base) | `configs/eeg_focal_rf.yaml` | 0.9620 ± 0.0164 | 0.9621 ± 0.0164 | 0.9941 ± 0.0057 |
+| `S vs F` · 1D CNN | `configs/eeg_focal_cnn.yaml` | 0.9585 ± 0.0252 | 0.9582 ± 0.0256 | 0.9930 ± 0.0066 |
+
+See [docs/EEG.md](docs/EEG.md), [interictal analysis](docs/eeg_interictal_comparison.png),
+and [docs/eeg_interictal_summary.json](docs/eeg_interictal_summary.json) for
+all 6 models and the per-set false-positive breakdown (`Z`, `O`, `N`, `F`).
+
 ### ECG arrhythmia classification (MIT-BIH `DS1 -> DS2`, 22 unseen patients)
 
 | Model & Features | Config | Accuracy | Macro-F1 (N, S, V) | F1 N (44,218) | F1 S (1,836) | F1 V (3,219) |
@@ -58,8 +79,14 @@ Permutation importance is computed strictly on held-out data (validation folds
 for EEG and Heart; unseen `DS2` patients for the DS1-trained ECG model):
 
 - **EEG (RF, 5-fold grouped CV):** `line_length` (`0.2142 ± 0.1165` F1 drop) and
-  `std` (`0.0296 ± 0.0276`) dominate seizure detection —
-  [EEG importance](docs/explain_eeg_importance.png), [EEG model card](docs/model_card_eeg.md).
+  `std` (`0.0296 ± 0.0276`) dominate 5-set seizure detection; on the harder
+  **intracranial `S vs {F, N}`** task with 28 features, scale-invariant
+  `hjorth_complexity` (`0.0660 ± 0.0367` F1 drop) overtakes `line_length`
+  (`0.0071 ± 0.0108`) while cutting false alarms in both `F` (`4.43% -> 3.78%`)
+  and `N` (`1.91% -> 1.26%`) —
+  [EEG importance](docs/explain_eeg_importance.png),
+  [Interictal analysis](docs/eeg_interictal_comparison.png),
+  [EEG model card](docs/model_card_eeg.md).
 - **ECG (HistGB 90-rich, DS1 -> unseen DS2):** `prev_rr_rel` (`0.0368 ± 0.0009`),
   `tmpl_corr` (`0.0128 ± 0.0014`), and `prev_rr` (`0.0122 ± 0.0011`) drive
   overall `[N, S, V]` macro-F1; for the weakest **Class S**, `prev_rr_rel`
@@ -122,7 +149,7 @@ supports file upload without local raw datasets.
 - Detailed benchmarks: [Bonn EEG results](docs/EEG.md) · [MIT-BIH ECG results](docs/ECG.md)
 - Model cards: [EEG model card](docs/model_card_eeg.md) · [ECG model card](docs/model_card_ecg.md) · [Heart model card](docs/model_card_heart.md)
 - Caveats & ablations: [Limitations & EEG gamma ablation](docs/LIMITATIONS.md)
-- Explainability summary: [docs/explain_summary.json](docs/explain_summary.json)
+- Explainability & interictal summaries: [docs/explain_summary.json](docs/explain_summary.json) · [docs/eeg_interictal_summary.json](docs/eeg_interictal_summary.json)
 
 ## Roadmap
 
@@ -130,7 +157,7 @@ supports file upload without local raw datasets.
 - [x] Report variability across folds and repeated splits
 - [x] Add a 1D CNN model and compare it with the classical models
 - [x] Improve ECG class S (second lead, threshold tuning, calibration)
-- [ ] Harder EEG task: interictal vs ictal
+- [x] Harder EEG task: interictal vs ictal
 - [ ] Evaluate on CHB-MIT (patient-wise split)
 - [ ] Hyperparameter tuning with nested CV + bootstrap CIs
 
