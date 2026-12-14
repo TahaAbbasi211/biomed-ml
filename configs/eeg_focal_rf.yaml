@@ -1,0 +1,19 @@
+experiment: eeg_focal_rf
+dataset:
+  name: eeg_bonn
+  params:
+    sets: [S, F]
+  positive_labels: [1]
+features:
+  - name: stats
+  - name: band_power
+    params:
+      fs: 173.61
+      nperseg: 128
+model:
+  name: random_forest
+cv:
+  n_splits: 5
+  seed: 42
+  grouped: true
+output_dir: outputs
