@@ -4,12 +4,14 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import yaml
 from sklearn.pipeline import make_pipeline
 
 from .data import SignalBatch
 from .datasets import BonnEEGDataset, HeartDiseaseDataset, MITBIHDataset
-from .evaluation import cross_validate, holdout_evaluate
+from .evaluation import (bootstrap_metric_ci, cross_validate,
+                         holdout_evaluate, nested_cross_validate)
 from .features import (BandPowerFeatures, CombinedFeatures, ECGBeatDualRichFeatures,
                        ECGBeatFeatures, ECGBeatRichFeatures, ECGRhythmFeatures,
                        EEGComplexityFeatures, RawFeatures, SignalWaveformFeatures,
@@ -61,14 +63,8 @@ def make_feature_factory(cfg, dataset=None):
     return lambda: build_features(items, dataset)
 
 
-def make_model_factory(cfg):
-    """Returns a function that builds a fresh model.
-
-    model.params overrides constructor defaults for the named model.
-    model.decision_weights wraps the model so that predictions are
-    argmax(probability * weight). 'preprocess' puts a preprocessing step in
-    front, inside a Pipeline, so it is fitted again in every fold.
-    """
+def make_model_builder(cfg):
+    """Returns a function `builder(override_params=None)` creating configured models."""
     mcfg = cfg["model"]
     model_name = mcfg["name"]
     model_params = dict(mcfg.get("params") or {})
@@ -79,8 +75,11 @@ def make_model_factory(cfg):
         raise KeyError(f"Unknown preprocessor '{prep_name}'. "
                        f"Available: {list(PREPROCESSORS)}")
 
-    def factory():
-        model = build_model(model_name, model_params)
+    def builder(override_params=None):
+        merged = dict(model_params)
+        if override_params:
+            merged.update(override_params)
+        model = build_model(model_name, merged)
         if cal_cfg:
             model = GroupAwareCalibratedClassifier(model, **dict(cal_cfg))
         if weights is not None:
@@ -89,7 +88,19 @@ def make_model_factory(cfg):
             return model
         return make_pipeline(PREPROCESSORS[prep_name](), model)
 
-    return factory
+    return builder
+
+
+def make_model_factory(cfg):
+    """Returns a function that builds a fresh model.
+
+    model.params overrides constructor defaults for the named model.
+    model.decision_weights wraps the model so that predictions are
+    argmax(probability * weight). 'preprocess' puts a preprocessing step in
+    front, inside a Pipeline, so it is fitted again in every fold.
+    """
+    builder = make_model_builder(cfg)
+    return lambda: builder(None)
 
 
 def make_target(cfg, y):
@@ -112,8 +123,8 @@ def _resolve_groups(spec, dataset):
 
 
 def run_evaluation(cfg, factory, F, target, groups, dataset=None,
-                   feature_factory=None):
-    """Evaluate with cross validation (default) or a group holdout split."""
+                   feature_factory=None, model_builder=None, return_oof=False):
+    """Evaluate with cross validation (default), group holdout, or nested CV."""
     common = dict(task=cfg.get("task", "binary"),
                   labels=cfg.get("labels"),
                   macro_labels=cfg.get("macro_labels"),
@@ -127,8 +138,22 @@ def run_evaluation(cfg, factory, F, target, groups, dataset=None,
             train_groups=_resolve_groups(ev.get("train_groups"), dataset),
             test_size=ev.get("test_size"),
             seed=ev.get("seed", 42), **common)
+    if kind == "nested_cv":
+        builder = model_builder if model_builder is not None else make_model_builder(cfg)
+        return nested_cross_validate(
+            builder, F, target,
+            param_grid=ev.get("param_grid"),
+            groups=groups,
+            outer_splits=ev.get("outer_splits", 5),
+            inner_splits=ev.get("inner_splits", 3),
+            seed=ev.get("seed", 42),
+            grouped=ev.get("grouped", True),
+            scoring=ev.get("scoring"),
+            return_oof=return_oof, **common)
     if kind != "cv":
-        raise ValueError(f"Unknown evaluation type '{kind}'. Use 'cv' or 'holdout'.")
+        raise ValueError(
+            f"Unknown evaluation type '{kind}'. Use 'cv', 'holdout', or 'nested_cv'."
+        )
     cv_cfg = cfg.get("cv", {})
     return cross_validate(
         factory, F, target, groups,
@@ -160,10 +185,26 @@ def run_experiment(cfg, save=True):
         else:
             n_features = int(data_for_eval.shape[1])
 
-    folds = run_evaluation(cfg, make_model_factory(cfg), data_for_eval, target,
-                           groups, dataset, feature_factory=eval_feature_factory)
-    skip = {"repeat", "fold", "n_train", "n_test"}
-    metric_cols = [c for c in folds.columns if c not in skip]
+    ev = cfg.get("evaluation") or {}
+    ev_type = ev.get("type", "cv")
+    want_oof = bool(save and ev_type == "nested_cv" and ev.get("n_boot"))
+    eval_res = run_evaluation(
+        cfg, make_model_factory(cfg), data_for_eval, target, groups, dataset,
+        feature_factory=eval_feature_factory,
+        model_builder=(make_model_builder(cfg) if ev_type == "nested_cv" else None),
+        return_oof=want_oof,
+    )
+    if want_oof:
+        folds, oof_data = eval_res
+    else:
+        folds, oof_data = eval_res, None
+
+    skip = {"repeat", "fold", "n_train", "n_test",
+            "outer_n_train", "outer_n_test", "selected_params"}
+    metric_cols = [
+        c for c in folds.columns
+        if c not in skip and pd.api.types.is_numeric_dtype(folds[c])
+    ]
     means = folds[metric_cols].mean().round(4).to_dict()
     summary = {k: float(v) for k, v in means.items()}
     if len(folds) > 1:
@@ -171,7 +212,6 @@ def run_experiment(cfg, save=True):
         for c in metric_cols:
             summary[f"{c}_std"] = float(stds[c])
 
-    ev_type = (cfg.get("evaluation") or {}).get("type", "cv")
     repeats = (cfg.get("cv") or {}).get("repeats", 1)
 
     if save:
@@ -193,6 +233,24 @@ def run_experiment(cfg, save=True):
             payload["model_params"] = dict(cfg["model"]["params"])
         if ev_type == "cv" and repeats > 1:
             payload["repeats"] = int(repeats)
+        if "selected_params" in folds.columns:
+            payload["selected_params"] = [
+                json.loads(s) for s in folds["selected_params"]
+            ]
+        if oof_data is not None and ev.get("n_boot"):
+            use_grouped = bool(ev.get("grouped", True) and groups is not None)
+            payload["bootstrap_ci"] = bootstrap_metric_ci(
+                target,
+                oof_data["pred"],
+                proba=oof_data["proba"],
+                groups=(groups if use_grouped else None),
+                task=cfg.get("task", "binary"),
+                labels=cfg.get("labels"),
+                macro_labels=cfg.get("macro_labels"),
+                n_boot=int(ev["n_boot"]),
+                ci=float(ev.get("ci", 0.95)),
+                seed=int(ev.get("seed", 42)),
+            )
         payload["summary"] = summary
         (out / "summary.json").write_text(json.dumps(payload, indent=2))
     del data_for_eval, X, y, groups, fe
