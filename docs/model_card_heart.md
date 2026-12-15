@@ -63,6 +63,22 @@ With only 303 samples (~60 patients per validation fold), a single test-split
 ROC-AUC has high variance, as shown by the fold-to-fold standard deviations
 above.
 
+### Nested CV & 95% bootstrap CIs (`5 × 3` CV, `2,000` replicates, `seed = 42`)
+
+| Model & Evaluation | Config | Accuracy | F1 | ROC-AUC (CV) | ROC-AUC 95% Bootstrap CI | Inner Best -> Outer Gap |
+|---|---|---:|---:|---|---|---|
+| Logistic regression (default) | `configs/heart_logreg.yaml` | 0.8415 ± 0.0451 | 0.8206 ± 0.0554 | 0.9139 ± 0.0240 | 0.9090 `[0.8745, 0.9395]` | — |
+| Logistic regression (nested `C`) | `configs/heart_logreg_nested.yaml` | 0.8547 ± 0.0413 | 0.8364 ± 0.0509 | 0.9201 ± 0.0250 | 0.9170 `[0.8830, 0.9458]` | 0.9126 -> `-0.0075` |
+| Random forest (default, 300 trees) | `configs/heart_rf.yaml` | 0.8449 ± 0.0246 | 0.8292 ± 0.0239 | 0.9134 ± 0.0249 | 0.9129 `[0.8777, 0.9432]` | — |
+| Random forest (nested, 150 trees) | `configs/heart_rf_nested.yaml` | 0.8252 ± 0.0242 | 0.8090 ± 0.0236 | 0.9071 ± 0.0250 | 0.9033 `[0.8669, 0.9352]` | 0.9126 -> `+0.0055` |
+
+On this small 303-patient cohort, stronger `LogReg` regularization (`C = 0.05`
+selected in all 5 outer folds) improves OOF ROC-AUC by `+0.0080` (`95% CI
+[+0.0004, +0.0156]`, paired bootstrap `p = 0.0370`), while tuning RF depth over
+small inner folds shows mild selection optimism (`+0.0055`) and trails the
+default 300-tree forest (`p = 0.0520`; see
+[nested_bootstrap_summary.json](nested_bootstrap_summary.json)).
+
 ## Explainability
 
 ![Heart disease held-out permutation importance](explain_heart_importance.png)
@@ -103,5 +119,8 @@ educational demonstration only.
 ```bash
 python -m biomed.pipeline configs/heart_logreg.yaml
 python -m biomed.pipeline configs/heart_rf.yaml
+python -m biomed.pipeline configs/heart_logreg_nested.yaml
+python -m biomed.pipeline configs/heart_rf_nested.yaml
+python scripts/eval_nested_bootstrap.py --tasks heart
 python scripts/explain_models.py --tasks heart
 ```
