@@ -1,0 +1,32 @@
+experiment: eeg_interictal_rf_nested
+dataset:
+  name: eeg_bonn
+  params:
+    sets: [S, F, N]
+  positive_labels: [1]
+features:
+  - name: stats
+  - name: band_power
+    params:
+      fs: 173.61
+      nperseg: 128
+  - name: eeg_complexity
+    params:
+      fs: 173.61
+      nperseg: 128
+model:
+  name: random_forest
+  params:
+    n_estimators: 150
+evaluation:
+  type: nested_cv
+  outer_splits: 5
+  inner_splits: 3
+  seed: 42
+  grouped: true
+  scoring: f1
+  n_boot: 1000
+  param_grid:
+    max_depth: [10, 20, null]
+    min_samples_leaf: [1, 3]
+output_dir: outputs
