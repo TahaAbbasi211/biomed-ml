@@ -6,9 +6,9 @@
 
 An extensible machine learning framework for biomedical data. Datasets,
 feature extractors, models and experiments are separate modules, and an
-experiment is just a small YAML file. Includes modules for Bonn EEG seizure
-detection, MIT-BIH ECG heartbeat arrhythmia classification, and UCI Cleveland
-heart disease prediction.
+experiment is just a small YAML file. Includes modules for Bonn EEG & CHB-MIT
+continuous scalp EEG seizure detection, MIT-BIH ECG heartbeat arrhythmia
+classification, and UCI Cleveland heart disease prediction.
 
 ![Streamlit demo](docs/app.png)
 
@@ -16,7 +16,8 @@ heart disease prediction.
 
 All benchmarks use group-aware or patient-disjoint splits (never trained demo
 models). Full benchmark tables, protocol details, and figures live in
-[docs/EEG.md](docs/EEG.md), [docs/ECG.md](docs/ECG.md), and the model cards.
+[docs/EEG.md](docs/EEG.md), [docs/CHBMIT.md](docs/CHBMIT.md),
+[docs/ECG.md](docs/ECG.md), and the model cards.
 
 ### Seizure vs. non-seizure EEG (Bonn, 5-fold `StratifiedGroupKFold`, seed 42)
 
@@ -49,6 +50,28 @@ beats the 1D CNN on `S vs F`:
 See [docs/EEG.md](docs/EEG.md), [interictal analysis](docs/eeg_interictal_comparison.png),
 and [docs/eeg_interictal_summary.json](docs/eeg_interictal_summary.json) for
 all 6 models and the per-set false-positive breakdown (`Z`, `O`, `N`, `F`).
+
+### Continuous scalp EEG (CHB-MIT, 10 unseen patients, 5-fold patient-wise CV)
+
+Across `10` distinct pediatric CHB-MIT subjects (`4,037` 4-second 18-channel
+windows, `9.09%` ictal rate, `chb21` duplicate of `chb01` excluded), strict
+**patient-wise** `StratifiedGroupKFold` shows how much harder cross-patient
+scalp EEG is than Bonn (`2,000` patient-clustered bootstrap replicates for
+OOF CIs):
+
+| Model | Config | Accuracy | F1 | ROC-AUC (CV) | OOF ROC-AUC [95% CI] | OOF PR-AUC |
+|---|---|---:|---:|---:|---|---:|
+| Logistic regression (52 feat) | `configs/chbmit_logreg.yaml` | 0.7854 ± 0.1615 | 0.4116 ± 0.2065 | 0.8090 ± 0.1771 | 0.7738 `[0.6628, 0.9093]` | 0.4531 |
+| Random forest (52 feat) | `configs/chbmit_rf.yaml` | 0.9008 ± 0.0731 | 0.5324 ± 0.1608 | 0.8685 ± 0.0950 | 0.8565 `[0.7970, 0.9322]` | 0.5545 |
+| HistGB balanced (52 feat) | `configs/chbmit_hist_gb.yaml` | 0.8965 ± 0.0719 | 0.5147 ± 0.1837 | 0.8472 ± 0.1185 | 0.8303 `[0.7583, 0.9226]` | 0.4942 |
+| 1D CNN (18ch waveform) | `configs/chbmit_cnn.yaml` | 0.6746 ± 0.2562 | 0.3800 ± 0.1817 | 0.8833 ± 0.0837 | 0.8037 `[0.7453, 0.8870]` | 0.4330 |
+
+Ignoring patient splits with naive random CV inflates F1 by **`+0.3163`** (RF:
+`0.5324 -> 0.8487`) and **`+0.3426`** (HistGB: `0.5147 -> 0.8573`), while
+Leave-One-Patient-Out RF spans from `chb22` (`F1 = 0.9254`) down to `chb18`
+(`F1 = 0.0909`) — see [docs/CHBMIT.md](docs/CHBMIT.md),
+[CHB-MIT analysis](docs/chbmit_analysis.png), and
+[docs/chbmit_summary.json](docs/chbmit_summary.json).
 
 ### ECG arrhythmia classification (MIT-BIH `DS1 -> DS2`, 22 unseen patients)
 
@@ -87,6 +110,12 @@ for EEG and Heart; unseen `DS2` patients for the DS1-trained ECG model):
   [EEG importance](docs/explain_eeg_importance.png),
   [Interictal analysis](docs/eeg_interictal_comparison.png),
   [EEG model card](docs/model_card_eeg.md).
+- **CHB-MIT scalp EEG (RF, 5-fold patient-wise CV):** `log_line_length_mean`
+  (`0.0467 ± 0.0149` ROC-AUC drop), `log_rms_mean` (`0.0175 ± 0.0117`), and
+  `log_line_length_q90` (`0.0118 ± 0.0082`) lead held-out cross-patient
+  permutation importance —
+  [CHB-MIT analysis](docs/chbmit_analysis.png),
+  [CHB-MIT model card](docs/model_card_chbmit.md).
 - **ECG (HistGB 90-rich, DS1 -> unseen DS2):** `prev_rr_rel` (`0.0368 ± 0.0009`),
   `tmpl_corr` (`0.0128 ± 0.0014`), and `prev_rr` (`0.0122 ± 0.0011`) drive
   overall `[N, S, V]` macro-F1; for the weakest **Class S**, `prev_rr_rel`
@@ -146,15 +175,18 @@ pip install -e ".[explain]"
 
 The raw EEG and ECG data are not included in git (`data/heart/heart.csv` is
 included). Place Bonn EEG `.mat` files under `data/eeg/raw/{Z,O,N,F,S}/`
-(S=1 seizure, F=2, N=3, O=4, Z=5) and MIT-BIH WFDB records (`.hea`, `.dat`,
-`.atr`) under `data/ecg/mitdb/`.
+(S=1 seizure, F=2, N=3, O=4, Z=5), MIT-BIH WFDB records (`.hea`, `.dat`,
+`.atr`) under `data/ecg/mitdb/`, or fetch the 10-patient CHB-MIT cohort to
+`data/chbmit/` via `python scripts/download_chbmit.py --workers 2`.
 
 ```bash
 python -m biomed.pipeline configs/eeg_rf.yaml
+python -m biomed.pipeline configs/chbmit_rf.yaml
 python -m biomed.compare
 python -m biomed.train configs/eeg_rf.yaml
 python -m biomed.train configs/ecg_hist_gb_rich_ds1_cv.yaml
 python scripts/explain_models.py
+python scripts/eval_chbmit.py
 streamlit run app/streamlit_app.py
 python -m pytest -q
 ```
@@ -175,10 +207,10 @@ supports file upload without local raw datasets.
 
 ## Documentation
 
-- Detailed benchmarks: [Bonn EEG results](docs/EEG.md) · [MIT-BIH ECG results](docs/ECG.md)
-- Model cards: [EEG model card](docs/model_card_eeg.md) · [ECG model card](docs/model_card_ecg.md) · [Heart model card](docs/model_card_heart.md)
+- Detailed benchmarks: [Bonn EEG results](docs/EEG.md) · [CHB-MIT scalp EEG results](docs/CHBMIT.md) · [MIT-BIH ECG results](docs/ECG.md)
+- Model cards: [EEG model card](docs/model_card_eeg.md) · [CHB-MIT model card](docs/model_card_chbmit.md) · [ECG model card](docs/model_card_ecg.md) · [Heart model card](docs/model_card_heart.md)
 - Caveats & ablations: [Limitations & EEG gamma ablation](docs/LIMITATIONS.md)
-- Explainability & interictal summaries: [docs/explain_summary.json](docs/explain_summary.json) · [docs/eeg_interictal_summary.json](docs/eeg_interictal_summary.json)
+- Explainability & interictal summaries: [docs/explain_summary.json](docs/explain_summary.json) · [docs/eeg_interictal_summary.json](docs/eeg_interictal_summary.json) · [docs/chbmit_summary.json](docs/chbmit_summary.json)
 - Nested CV & bootstrap CIs: [Uncertainty figure](docs/nested_bootstrap_ci.png) · [docs/nested_bootstrap_summary.json](docs/nested_bootstrap_summary.json)
 
 ## Roadmap
@@ -188,7 +220,7 @@ supports file upload without local raw datasets.
 - [x] Add a 1D CNN model and compare it with the classical models
 - [x] Improve ECG class S (second lead, threshold tuning, calibration)
 - [x] Harder EEG task: interictal vs ictal
-- [ ] Evaluate on CHB-MIT (patient-wise split)
+- [x] Evaluate on CHB-MIT (patient-wise split)
 - [x] Hyperparameter tuning with nested CV + bootstrap CIs
 
 ## Data and citation
@@ -200,3 +232,11 @@ brain state. Physical Review E 64, 061907.
 
 Moody GB, Mark RG (2001). The impact of the MIT-BIH Arrhythmia Database.
 IEEE Engineering in Medicine and Biology Magazine 20(3), 45-50.
+
+Shoeb A (2009). Application of Machine Learning to Epileptic Seizure Onset
+Detection and Treatment. PhD Thesis, Massachusetts Institute of Technology.
+
+Goldberger AL, Amaral LAN, Glass L, Hausdorff JM, Ivanov PCh, Mark RG,
+Mietus JE, Moody GB, Peng C-K, Stanley HE (2000). PhysioBank, PhysioToolkit,
+and PhysioNet: Components of a New Research Resource for Complex Physiologic
+Signals. Circulation 101(23):e215-e220.
