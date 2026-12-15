@@ -1,0 +1,23 @@
+experiment: heart_rf_nested
+dataset:
+  name: heart_cleveland
+  positive_labels: [1]
+features:
+  - name: raw
+preprocess: heart_tabular
+model:
+  name: random_forest
+  params:
+    n_estimators: 150
+evaluation:
+  type: nested_cv
+  outer_splits: 5
+  inner_splits: 3
+  seed: 42
+  grouped: false
+  scoring: roc_auc
+  n_boot: 1000
+  param_grid:
+    max_depth: [3, 6, null]
+    min_samples_leaf: [1, 4]
+output_dir: outputs
