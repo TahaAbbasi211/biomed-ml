@@ -100,6 +100,35 @@ for EEG and Heart; unseen `DS2` patients for the DS1-trained ECG model):
   [Heart model card](docs/model_card_heart.md).
 - Machine-readable top features: [docs/explain_summary.json](docs/explain_summary.json).
 
+## Uncertainty & nested hyperparameter tuning
+
+Nested CV (`5 × 3` outer/inner folds) separates hyperparameter tuning from
+outer evaluation, and cluster bootstrap (`2,000` replicates resampling
+patients/recordings rather than single beats/segments) quantifies true cohort
+uncertainty across all three datasets ([docs/nested_bootstrap_ci.png](docs/nested_bootstrap_ci.png),
+[docs/nested_bootstrap_summary.json](docs/nested_bootstrap_summary.json)):
+
+- **Clustering dramatically changes uncertainty widths:** Naive row bootstrap
+  gives `0.0123` width for Bonn `S vs {F, N}` RF(28) F1 vs. **`0.0410` (`3.33×`)**
+  when clustered by recording (`95% CI [0.9337, 0.9747]`). On MIT-BIH DS2
+  (`HistGB 90 rich`, `49,661` beats from `22` unseen patients), patient clustering
+  widens `Macro-F1` 95% CI by **`11.77×`** (`0.6442–0.7962` vs. naive
+  `0.6967–0.7096`) and `Class S F1` by **`11.21×`** (`0.0455–0.4483` vs. naive
+  `0.1701–0.2061`).
+- **Paired clustered significance (`p`-values):** Adding `EEGComplexityFeatures`
+  on Bonn `S vs {F, N}` improves RF F1 by `+0.0134` (`[+0.0061, +0.0219]`,
+  `p = 0.0010`), and adding the 90 physiological ECG features lifts DS2 `ecg_rf`
+  by `+0.0201` Macro-F1 (`p = 0.0090`) and `+0.0268` Class S F1 (`p = 0.0100`).
+  On `22` unseen DS2 patients, `Hybrid 1D CNN calibrated` (`0.7442 [0.6792, 0.7871]`
+  Macro-F1; `0.3280 [0.1581, 0.4270]` Class S F1) vs. `HistGB` (`p = 0.4438` on
+  Class S) stays inconclusive because `n = 22` patients is small.
+- **Nested CV tuning:** On UCI Heart (`configs/heart_logreg_nested.yaml`),
+  regularization `C = 0.05` is chosen on all 5 outer folds and improves ROC-AUC
+  to `0.9201 ± 0.0250` (`+0.0080` OOF, `p = 0.0370`), whereas Bonn nested RF
+  (`configs/eeg_interictal_rf_nested.yaml`, `0.9566 ± 0.0159` F1) and MIT-BIH DS1
+  nested RF (`0.7388 ± 0.1341` Macro-F1, `selection_gap = +0.0074`) confirm
+  defaults are already near the outer optimum (see [docs/LIMITATIONS.md](docs/LIMITATIONS.md)).
+
 ## Quick start
 
 Requires Python `>=3.12`.
@@ -150,6 +179,7 @@ supports file upload without local raw datasets.
 - Model cards: [EEG model card](docs/model_card_eeg.md) · [ECG model card](docs/model_card_ecg.md) · [Heart model card](docs/model_card_heart.md)
 - Caveats & ablations: [Limitations & EEG gamma ablation](docs/LIMITATIONS.md)
 - Explainability & interictal summaries: [docs/explain_summary.json](docs/explain_summary.json) · [docs/eeg_interictal_summary.json](docs/eeg_interictal_summary.json)
+- Nested CV & bootstrap CIs: [Uncertainty figure](docs/nested_bootstrap_ci.png) · [docs/nested_bootstrap_summary.json](docs/nested_bootstrap_summary.json)
 
 ## Roadmap
 
@@ -159,7 +189,7 @@ supports file upload without local raw datasets.
 - [x] Improve ECG class S (second lead, threshold tuning, calibration)
 - [x] Harder EEG task: interictal vs ictal
 - [ ] Evaluate on CHB-MIT (patient-wise split)
-- [ ] Hyperparameter tuning with nested CV + bootstrap CIs
+- [x] Hyperparameter tuning with nested CV + bootstrap CIs
 
 ## Data and citation
 
