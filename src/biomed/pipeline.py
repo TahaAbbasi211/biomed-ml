@@ -9,22 +9,24 @@ import yaml
 from sklearn.pipeline import make_pipeline
 
 from .data import SignalBatch
-from .datasets import BonnEEGDataset, HeartDiseaseDataset, MITBIHDataset
+from .datasets import (BonnEEGDataset, CHBMITDataset, HeartDiseaseDataset,
+                       MITBIHDataset)
 from .evaluation import (bootstrap_metric_ci, cross_validate,
                          holdout_evaluate, nested_cross_validate)
 from .features import (BandPowerFeatures, CombinedFeatures, ECGBeatDualRichFeatures,
                        ECGBeatFeatures, ECGBeatRichFeatures, ECGRhythmFeatures,
-                       EEGComplexityFeatures, RawFeatures, SignalWaveformFeatures,
-                       StatsFeatures)
+                       EEGComplexityFeatures, MultiChannelEEGFeatures, RawFeatures,
+                       SignalWaveformFeatures, StatsFeatures)
 from .models import (GroupAwareCalibratedClassifier,
                      WeightedDecisionClassifier, build_model)
 from .preprocessing import PREPROCESSORS
 
 # Registries: to plug in something new, write its class and add one line here.
 DATASETS = {"eeg_bonn": BonnEEGDataset, "heart_cleveland": HeartDiseaseDataset,
-            "mitbih": MITBIHDataset}
+            "mitbih": MITBIHDataset, "chbmit": CHBMITDataset}
 FEATURES = {"stats": StatsFeatures, "band_power": BandPowerFeatures,
             "eeg_complexity": EEGComplexityFeatures,
+            "eeg_multichannel": MultiChannelEEGFeatures,
             "raw": RawFeatures, "ecg_beat": ECGBeatFeatures,
             "ecg_rhythm": ECGRhythmFeatures,
             "ecg_beat_rich": ECGBeatRichFeatures,
