@@ -1,0 +1,1195 @@
+{
+  "seed": 42,
+  "n_boot": 2000,
+  "heart": {
+    "status": "ok",
+    "dataset": "heart_cleveland",
+    "n_samples": 303,
+    "n_patients": 303,
+    "n_boot": 2000,
+    "outer_splits": 5,
+    "inner_splits": 3,
+    "models": {
+      "logreg_default": {
+        "cv_summary": {
+          "accuracy": 0.8415,
+          "accuracy_std": 0.0451,
+          "precision": 0.8498,
+          "precision_std": 0.0645,
+          "recall": 0.7979,
+          "recall_std": 0.0851,
+          "f1": 0.8206,
+          "f1_std": 0.0554,
+          "roc_auc": 0.9139,
+          "roc_auc_std": 0.024
+        },
+        "bootstrap_ci": {
+          "n_samples": 303,
+          "n_units": 303,
+          "clustered": false,
+          "n_boot": 2000,
+          "ci": 0.95,
+          "metrics": {
+            "roc_auc": {
+              "estimate": 0.9089752588173364,
+              "ci_low": 0.874483970136144,
+              "ci_high": 0.9395052270002591,
+              "se": 0.016638967091361694,
+              "n_valid": 2000
+            },
+            "f1": {
+              "estimate": 0.8222222222222222,
+              "ci_low": 0.7681130434782608,
+              "ci_high": 0.8705057130765975,
+              "se": 0.02561390211430308,
+              "n_valid": 2000
+            },
+            "accuracy": {
+              "estimate": 0.8415841584158416,
+              "ci_low": 0.7986798679867987,
+              "ci_high": 0.8811881188118812,
+              "se": 0.020956429842819386,
+              "n_valid": 2000
+            }
+          }
+        }
+      },
+      "logreg_nested": {
+        "param_grid": {
+          "C": [
+            0.05,
+            0.2,
+            0.5,
+            1.0,
+            2.0,
+            5.0
+          ]
+        },
+        "cv_summary": {
+          "accuracy": 0.8547,
+          "accuracy_std": 0.0413,
+          "precision": 0.8575,
+          "precision_std": 0.0391,
+          "recall": 0.8196,
+          "recall_std": 0.0858,
+          "f1": 0.8364,
+          "f1_std": 0.0509,
+          "roc_auc": 0.9201,
+          "roc_auc_std": 0.025,
+          "inner_best_score": 0.9126,
+          "inner_best_score_std": 0.0065,
+          "selection_gap": -0.0075,
+          "selection_gap_std": 0.0306
+        },
+        "selected_params": [
+          {
+            "C": 0.05
+          },
+          {
+            "C": 0.05
+          },
+          {
+            "C": 0.05
+          },
+          {
+            "C": 0.05
+          },
+          {
+            "C": 0.05
+          }
+        ],
+        "bootstrap_ci": {
+          "n_samples": 303,
+          "n_units": 303,
+          "clustered": false,
+          "n_boot": 2000,
+          "ci": 0.95,
+          "metrics": {
+            "roc_auc": {
+              "estimate": 0.9170029829794701,
+              "ci_low": 0.8829524803704536,
+              "ci_high": 0.9457629452052777,
+              "se": 0.015850977047302754,
+              "n_valid": 2000
+            },
+            "f1": {
+              "estimate": 0.8382352941176471,
+              "ci_low": 0.7873973864969007,
+              "ci_high": 0.8819497053872053,
+              "se": 0.024177243682898735,
+              "n_valid": 2000
+            },
+            "accuracy": {
+              "estimate": 0.8547854785478548,
+              "ci_low": 0.8151815181518152,
+              "ci_high": 0.8910891089108911,
+              "se": 0.02000950940620045,
+              "n_valid": 2000
+            }
+          }
+        }
+      },
+      "rf_default": {
+        "cv_summary": {
+          "accuracy": 0.8449,
+          "accuracy_std": 0.0246,
+          "precision": 0.8421,
+          "precision_std": 0.0529,
+          "recall": 0.8201,
+          "recall_std": 0.0438,
+          "f1": 0.8292,
+          "f1_std": 0.0239,
+          "roc_auc": 0.9134,
+          "roc_auc_std": 0.0249
+        },
+        "bootstrap_ci": {
+          "n_samples": 303,
+          "n_units": 303,
+          "clustered": false,
+          "n_boot": 2000,
+          "ci": 0.95,
+          "metrics": {
+            "roc_auc": {
+              "estimate": 0.9128794525355326,
+              "ci_low": 0.877688636458808,
+              "ci_high": 0.9431811966257415,
+              "se": 0.016134173340077485,
+              "n_valid": 2000
+            },
+            "f1": {
+              "estimate": 0.8290909090909091,
+              "ci_low": 0.7761080528914364,
+              "ci_high": 0.875,
+              "se": 0.024859432884270696,
+              "n_valid": 2000
+            },
+            "accuracy": {
+              "estimate": 0.8448844884488449,
+              "ci_low": 0.801980198019802,
+              "ci_high": 0.8844884488448845,
+              "se": 0.020724040369657026,
+              "n_valid": 2000
+            }
+          }
+        }
+      },
+      "rf_nested": {
+        "param_grid": {
+          "max_depth": [
+            3,
+            6,
+            null
+          ],
+          "min_samples_leaf": [
+            1,
+            4
+          ]
+        },
+        "base_params": {
+          "n_estimators": 150
+        },
+        "cv_summary": {
+          "accuracy": 0.8252,
+          "accuracy_std": 0.0242,
+          "precision": 0.8155,
+          "precision_std": 0.0579,
+          "recall": 0.8056,
+          "recall_std": 0.0334,
+          "f1": 0.809,
+          "f1_std": 0.0236,
+          "roc_auc": 0.9071,
+          "roc_auc_std": 0.025,
+          "inner_best_score": 0.9126,
+          "inner_best_score_std": 0.0104,
+          "selection_gap": 0.0055,
+          "selection_gap_std": 0.0323
+        },
+        "selected_params": [
+          {
+            "max_depth": null,
+            "min_samples_leaf": 4
+          },
+          {
+            "max_depth": 6,
+            "min_samples_leaf": 1
+          },
+          {
+            "max_depth": 3,
+            "min_samples_leaf": 4
+          },
+          {
+            "max_depth": 3,
+            "min_samples_leaf": 1
+          },
+          {
+            "max_depth": 3,
+            "min_samples_leaf": 4
+          }
+        ],
+        "bootstrap_ci": {
+          "n_samples": 303,
+          "n_units": 303,
+          "clustered": false,
+          "n_boot": 2000,
+          "ci": 0.95,
+          "metrics": {
+            "roc_auc": {
+              "estimate": 0.9033163712932094,
+              "ci_low": 0.8669290733421168,
+              "ci_high": 0.9351587137745272,
+              "se": 0.017287704640633356,
+              "n_valid": 2000
+            },
+            "f1": {
+              "estimate": 0.8086642599277978,
+              "ci_low": 0.7534202099270593,
+              "ci_high": 0.8549062233589088,
+              "se": 0.025642136548723184,
+              "n_valid": 2000
+            },
+            "accuracy": {
+              "estimate": 0.8250825082508251,
+              "ci_low": 0.7820957095709573,
+              "ci_high": 0.8646864686468647,
+              "se": 0.02149657156253727,
+              "n_valid": 2000
+            }
+          }
+        }
+      }
+    },
+    "paired_diffs": {
+      "logreg_nested_vs_default": {
+        "roc_auc": {
+          "metric": "roc_auc",
+          "estimate_a": 0.9089752588173364,
+          "estimate_b": 0.9170029829794701,
+          "diff": 0.00802772416213371,
+          "ci_low": 0.00043777282851003175,
+          "ci_high": 0.015586821022079263,
+          "se": 0.0038797192787922785,
+          "p_value": 0.03698150924537731,
+          "n_samples": 303,
+          "n_units": 303,
+          "clustered": false,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "ci": 0.95
+        },
+        "f1": {
+          "metric": "f1",
+          "estimate_a": 0.8222222222222222,
+          "estimate_b": 0.8382352941176471,
+          "diff": 0.01601307189542489,
+          "ci_low": -0.011856064570280251,
+          "ci_high": 0.0441852381569145,
+          "se": 0.014416451923002843,
+          "p_value": 0.2748625687156422,
+          "n_samples": 303,
+          "n_units": 303,
+          "clustered": false,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "ci": 0.95
+        }
+      },
+      "rf_nested_vs_default": {
+        "roc_auc": {
+          "metric": "roc_auc",
+          "estimate_a": 0.9128794525355326,
+          "estimate_b": 0.9033163712932094,
+          "diff": -0.00956308124232319,
+          "ci_low": -0.019985924491267903,
+          "ci_high": 4.6365020154831235e-05,
+          "se": 0.005160507523777051,
+          "p_value": 0.051974012993503245,
+          "n_samples": 303,
+          "n_units": 303,
+          "clustered": false,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "ci": 0.95
+        },
+        "f1": {
+          "metric": "f1",
+          "estimate_a": 0.8290909090909091,
+          "estimate_b": 0.8086642599277978,
+          "diff": -0.02042664916311132,
+          "ci_low": -0.05149148233959639,
+          "ci_high": 0.010027186401159334,
+          "se": 0.015745310822186318,
+          "p_value": 0.1889055472263868,
+          "n_samples": 303,
+          "n_units": 303,
+          "clustered": false,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "ci": 0.95
+        }
+      },
+      "rf_default_vs_logreg_default": {
+        "roc_auc": {
+          "metric": "roc_auc",
+          "estimate_a": 0.9089752588173364,
+          "estimate_b": 0.9128794525355326,
+          "diff": 0.0039041937181961694,
+          "ci_low": -0.012053749980539144,
+          "ci_high": 0.0211886738079171,
+          "se": 0.00848328217640652,
+          "p_value": 0.6536731634182908,
+          "n_samples": 303,
+          "n_units": 303,
+          "clustered": false,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "ci": 0.95
+        },
+        "f1": {
+          "metric": "f1",
+          "estimate_a": 0.8222222222222222,
+          "estimate_b": 0.8290909090909091,
+          "diff": 0.006868686868686913,
+          "ci_low": -0.030136601049600142,
+          "ci_high": 0.04267351057295775,
+          "se": 0.018771727728864228,
+          "p_value": 0.7636181909045477,
+          "n_samples": 303,
+          "n_units": 303,
+          "clustered": false,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "ci": 0.95
+        }
+      }
+    }
+  },
+  "eeg": {
+    "status": "ok",
+    "dataset": "eeg_bonn (sets S, F, N)",
+    "n_samples": 6900,
+    "n_recordings": 300,
+    "n_boot": 2000,
+    "outer_splits": 5,
+    "inner_splits": 3,
+    "models": {
+      "logreg_21": {
+        "n_features": 21,
+        "cv_summary": {
+          "accuracy": 0.9541,
+          "accuracy_std": 0.0109,
+          "precision": 0.9308,
+          "precision_std": 0.027,
+          "recall": 0.9326,
+          "recall_std": 0.0366,
+          "f1": 0.9311,
+          "f1_std": 0.0168,
+          "roc_auc": 0.9899,
+          "roc_auc_std": 0.0051
+        },
+        "bootstrap_ci": {
+          "n_samples": 6900,
+          "n_units": 300,
+          "clustered": true,
+          "n_boot": 2000,
+          "ci": 0.95,
+          "metrics": {
+            "accuracy": {
+              "estimate": 0.9540579710144927,
+              "ci_low": 0.9353550724637681,
+              "ci_high": 0.9705833333333332,
+              "se": 0.009122249515362191,
+              "n_valid": 2000
+            },
+            "f1": {
+              "estimate": 0.931191664857825,
+              "ci_low": 0.9012593290625345,
+              "ci_high": 0.9562559902223359,
+              "se": 0.014243302007061946,
+              "n_valid": 2000
+            },
+            "roc_auc": {
+              "estimate": 0.9891078449905483,
+              "ci_low": 0.9805924074337274,
+              "ci_high": 0.9950158865174928,
+              "se": 0.003689133102626768,
+              "n_valid": 2000
+            }
+          }
+        }
+      },
+      "rf_21": {
+        "n_features": 21,
+        "cv_summary": {
+          "accuracy": 0.9619,
+          "accuracy_std": 0.0098,
+          "precision": 0.9388,
+          "precision_std": 0.0332,
+          "recall": 0.9491,
+          "recall_std": 0.0296,
+          "f1": 0.9433,
+          "f1_std": 0.0141,
+          "roc_auc": 0.9943,
+          "roc_auc_std": 0.003
+        },
+        "bootstrap_ci": {
+          "n_samples": 6900,
+          "n_units": 300,
+          "clustered": true,
+          "n_boot": 2000,
+          "ci": 0.95,
+          "metrics": {
+            "accuracy": {
+              "estimate": 0.9618840579710145,
+              "ci_low": 0.9447826086956522,
+              "ci_high": 0.9757971014492753,
+              "se": 0.007867552616887118,
+              "n_valid": 2000
+            },
+            "f1": {
+              "estimate": 0.9431842730611363,
+              "ci_low": 0.9172617272107378,
+              "ci_high": 0.9645346406950852,
+              "se": 0.01231155334231677,
+              "n_valid": 2000
+            },
+            "roc_auc": {
+              "estimate": 0.9932588846880906,
+              "ci_low": 0.987132055314183,
+              "ci_high": 0.9973640842395466,
+              "se": 0.0026060208391476716,
+              "n_valid": 2000
+            }
+          }
+        }
+      },
+      "rf_28": {
+        "n_features": 28,
+        "cv_summary": {
+          "accuracy": 0.9709,
+          "accuracy_std": 0.0102,
+          "precision": 0.9519,
+          "precision_std": 0.0378,
+          "recall": 0.963,
+          "recall_std": 0.0205,
+          "f1": 0.9568,
+          "f1_std": 0.0141,
+          "roc_auc": 0.9967,
+          "roc_auc_std": 0.0021
+        },
+        "bootstrap_ci": {
+          "n_samples": 6900,
+          "n_units": 300,
+          "clustered": true,
+          "n_boot": 2000,
+          "ci": 0.95,
+          "metrics": {
+            "accuracy": {
+              "estimate": 0.9708695652173913,
+              "ci_low": 0.9560869565217391,
+              "ci_high": 0.9824673913043478,
+              "se": 0.006799650574310787,
+              "n_valid": 2000
+            },
+            "f1": {
+              "estimate": 0.9565968473331894,
+              "ci_low": 0.9336581918743797,
+              "ci_high": 0.9746576527337638,
+              "se": 0.010594391712134594,
+              "n_valid": 2000
+            },
+            "roc_auc": {
+              "estimate": 0.9960778355387524,
+              "ci_low": 0.9922580213701289,
+              "ci_high": 0.9985740136821998,
+              "se": 0.0016710664353434203,
+              "n_valid": 2000
+            }
+          }
+        }
+      },
+      "rf_28_nested": {
+        "n_features": 28,
+        "param_grid": {
+          "max_depth": [
+            10,
+            20,
+            null
+          ],
+          "min_samples_leaf": [
+            1,
+            3
+          ]
+        },
+        "base_params": {
+          "n_estimators": 150
+        },
+        "cv_summary": {
+          "accuracy": 0.9706,
+          "accuracy_std": 0.0115,
+          "precision": 0.949,
+          "precision_std": 0.0403,
+          "recall": 0.9657,
+          "recall_std": 0.0189,
+          "f1": 0.9566,
+          "f1_std": 0.0159,
+          "roc_auc": 0.9962,
+          "roc_auc_std": 0.0026,
+          "inner_best_score": 0.9536,
+          "inner_best_score_std": 0.0043,
+          "selection_gap": -0.003,
+          "selection_gap_std": 0.0181
+        },
+        "selected_params": [
+          {
+            "max_depth": 20,
+            "min_samples_leaf": 3
+          },
+          {
+            "max_depth": 10,
+            "min_samples_leaf": 3
+          },
+          {
+            "max_depth": 20,
+            "min_samples_leaf": 1
+          },
+          {
+            "max_depth": 20,
+            "min_samples_leaf": 3
+          },
+          {
+            "max_depth": 20,
+            "min_samples_leaf": 1
+          }
+        ],
+        "bootstrap_ci": {
+          "n_samples": 6900,
+          "n_units": 300,
+          "clustered": true,
+          "n_boot": 2000,
+          "ci": 0.95,
+          "metrics": {
+            "accuracy": {
+              "estimate": 0.9705797101449275,
+              "ci_low": 0.9555072463768116,
+              "ci_high": 0.9826086956521739,
+              "se": 0.006991059485472613,
+              "n_valid": 2000
+            },
+            "f1": {
+              "estimate": 0.956297093649085,
+              "ci_low": 0.9327962409143218,
+              "ci_high": 0.9742064336076877,
+              "se": 0.010845938029029332,
+              "n_valid": 2000
+            },
+            "roc_auc": {
+              "estimate": 0.9955942816635162,
+              "ci_low": 0.9914491422130298,
+              "ci_high": 0.9983700053111654,
+              "se": 0.0018230261482408106,
+              "n_valid": 2000
+            }
+          }
+        }
+      }
+    },
+    "naive_vs_clustered_rf28": {
+      "clustered": {
+        "estimate": 0.9565968473331894,
+        "ci_low": 0.9336581918743797,
+        "ci_high": 0.9746576527337638,
+        "se": 0.010594391712134594,
+        "n_valid": 2000
+      },
+      "naive": {
+        "estimate": 0.9565968473331894,
+        "ci_low": 0.9502395266078199,
+        "ci_high": 0.9625423651407694,
+        "se": 0.003059213686275812,
+        "n_valid": 2000
+      },
+      "cluster_ci_width": 0.040999,
+      "naive_ci_width": 0.012303,
+      "width_ratio": 3.33
+    },
+    "paired_diffs": {
+      "rf_28_vs_rf_21": {
+        "f1": {
+          "metric": "f1",
+          "estimate_a": 0.9431842730611363,
+          "estimate_b": 0.9565968473331894,
+          "diff": 0.013412574272053113,
+          "ci_low": 0.006103680733741433,
+          "ci_high": 0.021948678024586596,
+          "se": 0.004075695390477391,
+          "p_value": 0.0009995002498750624,
+          "n_samples": 6900,
+          "n_units": 300,
+          "clustered": true,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "ci": 0.95
+        },
+        "roc_auc": {
+          "metric": "roc_auc",
+          "estimate_a": 0.9932588846880906,
+          "estimate_b": 0.9960778355387524,
+          "diff": 0.00281895085066175,
+          "ci_low": 0.0009358222627292137,
+          "ci_high": 0.005518677238201397,
+          "se": 0.0011704491617702706,
+          "p_value": 0.0009995002498750624,
+          "n_samples": 6900,
+          "n_units": 300,
+          "clustered": true,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "ci": 0.95
+        }
+      },
+      "rf_28_nested_vs_rf_28": {
+        "f1": {
+          "metric": "f1",
+          "estimate_a": 0.9565968473331894,
+          "estimate_b": 0.956297093649085,
+          "diff": -0.00029975368410439795,
+          "ci_low": -0.0024833952173184508,
+          "ci_high": 0.001864665499310383,
+          "se": 0.0010795487610305247,
+          "p_value": 0.7866066966516742,
+          "n_samples": 6900,
+          "n_units": 300,
+          "clustered": true,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "ci": 0.95
+        },
+        "roc_auc": {
+          "metric": "roc_auc",
+          "estimate_a": 0.9960778355387524,
+          "estimate_b": 0.9955942816635162,
+          "diff": -0.00048355387523624227,
+          "ci_low": -0.0009526685630837527,
+          "ci_high": -0.0001235019270560578,
+          "se": 0.00021716046645871878,
+          "p_value": 0.0009995002498750624,
+          "n_samples": 6900,
+          "n_units": 300,
+          "clustered": true,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "ci": 0.95
+        }
+      }
+    }
+  },
+  "ecg": {
+    "status": "ok",
+    "dataset": "mitbih (DS1 nested CV & DS1->DS2 holdout)",
+    "ds2_n_samples": 49661,
+    "ds2_n_patients": 22,
+    "n_boot": 2000,
+    "ds1_nested_cv": {
+      "dataset": "DS1",
+      "n_samples": 50969,
+      "n_patients": 22,
+      "model": "ecg_rf (90 rich)",
+      "param_grid": {
+        "max_depth": [
+          10,
+          20,
+          null
+        ],
+        "min_samples_leaf": [
+          3,
+          10
+        ]
+      },
+      "cv_summary": {
+        "accuracy": 0.9279,
+        "accuracy_std": 0.0445,
+        "precision_0": 0.9854,
+        "precision_0_std": 0.0104,
+        "recall_0": 0.9405,
+        "recall_0_std": 0.0543,
+        "f1_0": 0.9617,
+        "f1_0_std": 0.0271,
+        "precision_1": 0.5065,
+        "precision_1_std": 0.4472,
+        "recall_1": 0.462,
+        "recall_1_std": 0.256,
+        "f1_1": 0.4417,
+        "f1_1_std": 0.3676,
+        "precision_2": 0.7569,
+        "precision_2_std": 0.2324,
+        "recall_2": 0.9398,
+        "recall_2_std": 0.1075,
+        "f1_2": 0.813,
+        "f1_2_std": 0.1438,
+        "precision_3": 0.2373,
+        "precision_3_std": 0.2831,
+        "recall_3": 0.1893,
+        "recall_3_std": 0.1793,
+        "f1_3": 0.1877,
+        "f1_3_std": 0.1745,
+        "macro_precision": 0.7496,
+        "macro_precision_std": 0.1643,
+        "macro_recall": 0.7808,
+        "macro_recall_std": 0.0755,
+        "macro_f1": 0.7388,
+        "macro_f1_std": 0.1341,
+        "inner_best_score": 0.7462,
+        "inner_best_score_std": 0.0686,
+        "selection_gap": 0.0074,
+        "selection_gap_std": 0.1993
+      },
+      "selected_params": [
+        {
+          "max_depth": 10,
+          "min_samples_leaf": 10
+        },
+        {
+          "max_depth": 10,
+          "min_samples_leaf": 10
+        },
+        {
+          "max_depth": null,
+          "min_samples_leaf": 10
+        },
+        {
+          "max_depth": 10,
+          "min_samples_leaf": 3
+        },
+        {
+          "max_depth": 10,
+          "min_samples_leaf": 3
+        }
+      ],
+      "bootstrap_ci": {
+        "n_samples": 50969,
+        "n_units": 22,
+        "clustered": true,
+        "n_boot": 2000,
+        "ci": 0.95,
+        "metrics": {
+          "accuracy": {
+            "estimate": 0.9305852577056642,
+            "ci_low": 0.8745533795812882,
+            "ci_high": 0.9746189764247499,
+            "se": 0.026073707645872104,
+            "n_valid": 2000
+          },
+          "macro_f1": {
+            "estimate": 0.7148735233778364,
+            "ci_low": 0.6073395693149342,
+            "ci_high": 0.8477071070432479,
+            "se": 0.06049424340364246,
+            "n_valid": 2000
+          },
+          "f1_0": {
+            "estimate": 0.9637202872051019,
+            "ci_low": 0.9287699550076137,
+            "ci_high": 0.9881168861566194,
+            "se": 0.015301400418381414,
+            "n_valid": 2000
+          },
+          "f1_1": {
+            "estimate": 0.35387387387387387,
+            "ci_low": 0.1320963369001098,
+            "ci_high": 0.6707381682582715,
+            "se": 0.13916403110756337,
+            "n_valid": 2000
+          },
+          "f1_2": {
+            "estimate": 0.827026409054533,
+            "ci_low": 0.6269918261079038,
+            "ci_high": 0.9491436776959061,
+            "se": 0.08569351718392565,
+            "n_valid": 2000
+          }
+        }
+      }
+    },
+    "ds2_models": {
+      "ecg_rf_57_weighted": {
+        "config": "configs/ecg_rf.yaml",
+        "bootstrap_ci": {
+          "n_samples": 49661,
+          "n_units": 22,
+          "clustered": true,
+          "n_boot": 2000,
+          "ci": 0.95,
+          "metrics": {
+            "accuracy": {
+              "estimate": 0.9274682346307968,
+              "ci_low": 0.8608433660788066,
+              "ci_high": 0.9717640916741772,
+              "se": 0.028993443584008953,
+              "n_valid": 2000
+            },
+            "macro_f1": {
+              "estimate": 0.6817929016436702,
+              "ci_low": 0.6186553344094676,
+              "ci_high": 0.7713376386730323,
+              "se": 0.040561227083337016,
+              "n_valid": 2000
+            },
+            "f1_0": {
+              "estimate": 0.9622018679374951,
+              "ci_low": 0.9228390564693183,
+              "ci_high": 0.9864353441825343,
+              "se": 0.016786766026250743,
+              "n_valid": 2000
+            },
+            "f1_1": {
+              "estimate": 0.1701268742791234,
+              "ci_low": 0.03885092178521834,
+              "ci_high": 0.4120643510658365,
+              "se": 0.10180289134160334,
+              "n_valid": 2000
+            },
+            "f1_2": {
+              "estimate": 0.9130499627143922,
+              "ci_low": 0.7946577579859483,
+              "ci_high": 0.9604425537551509,
+              "se": 0.042803056795512884,
+              "n_valid": 2000
+            }
+          }
+        }
+      },
+      "ecg_rf_90_rich": {
+        "config": "configs/ecg_rf_rich.yaml",
+        "bootstrap_ci": {
+          "n_samples": 49661,
+          "n_units": 22,
+          "clustered": true,
+          "n_boot": 2000,
+          "ci": 0.95,
+          "metrics": {
+            "accuracy": {
+              "estimate": 0.9371740399911399,
+              "ci_low": 0.870157580500764,
+              "ci_high": 0.9803323440072411,
+              "se": 0.029018163525330664,
+              "n_valid": 2000
+            },
+            "macro_f1": {
+              "estimate": 0.7019175373189345,
+              "ci_low": 0.6349028150577392,
+              "ci_high": 0.8102707666861597,
+              "se": 0.047984975861386614,
+              "n_valid": 2000
+            },
+            "f1_0": {
+              "estimate": 0.9664690730346558,
+              "ci_low": 0.9270835523570967,
+              "ci_high": 0.990547282953407,
+              "se": 0.01677823320008336,
+              "n_valid": 2000
+            },
+            "f1_1": {
+              "estimate": 0.19695557626592108,
+              "ci_low": 0.04684348072798751,
+              "ci_high": 0.5030773960569977,
+              "se": 0.12693424443090998,
+              "n_valid": 2000
+            },
+            "f1_2": {
+              "estimate": 0.9423279626562264,
+              "ci_low": 0.8310612431673278,
+              "ci_high": 0.9803739769168247,
+              "se": 0.03939302036458577,
+              "n_valid": 2000
+            }
+          }
+        }
+      },
+      "ecg_hist_gb_90_rich": {
+        "config": "configs/ecg_hist_gb_rich.yaml",
+        "bootstrap_ci": {
+          "n_samples": 49661,
+          "n_units": 22,
+          "clustered": true,
+          "n_boot": 2000,
+          "ci": 0.95,
+          "metrics": {
+            "accuracy": {
+              "estimate": 0.937012947785989,
+              "ci_low": 0.8690003728806136,
+              "ci_high": 0.9812525467145397,
+              "se": 0.029540325723268205,
+              "n_valid": 2000
+            },
+            "macro_f1": {
+              "estimate": 0.7031057199460465,
+              "ci_low": 0.6441739517771536,
+              "ci_high": 0.7961513733514124,
+              "se": 0.042493078723520775,
+              "n_valid": 2000
+            },
+            "f1_0": {
+              "estimate": 0.9665777957769454,
+              "ci_low": 0.9264623163807524,
+              "ci_high": 0.9912790233337773,
+              "se": 0.017111824054718974,
+              "n_valid": 2000
+            },
+            "f1_1": {
+              "estimate": 0.18787878787878787,
+              "ci_low": 0.04552147477853335,
+              "ci_high": 0.4483088590522967,
+              "se": 0.11343938442343435,
+              "n_valid": 2000
+            },
+            "f1_2": {
+              "estimate": 0.9548605761824064,
+              "ci_low": 0.8748435379450007,
+              "ci_high": 0.9828688048461715,
+              "se": 0.028652720776407327,
+              "n_valid": 2000
+            }
+          }
+        }
+      },
+      "ecg_cnn_calibrated": {
+        "config": "configs/ecg_cnn_calibrated.yaml",
+        "bootstrap_ci": {
+          "n_samples": 49661,
+          "n_units": 22,
+          "clustered": true,
+          "n_boot": 2000,
+          "ci": 0.95,
+          "metrics": {
+            "accuracy": {
+              "estimate": 0.9336904210547512,
+              "ci_low": 0.8754122196737117,
+              "ci_high": 0.9770742259646092,
+              "se": 0.025822678415998404,
+              "n_valid": 2000
+            },
+            "macro_f1": {
+              "estimate": 0.7441530694637225,
+              "ci_low": 0.6791770484668409,
+              "ci_high": 0.7871056649247277,
+              "se": 0.027237749632917727,
+              "n_valid": 2000
+            },
+            "f1_0": {
+              "estimate": 0.9640419472946707,
+              "ci_low": 0.9290923854020418,
+              "ci_high": 0.9884731718926525,
+              "se": 0.015225797720558338,
+              "n_valid": 2000
+            },
+            "f1_1": {
+              "estimate": 0.3279611153747762,
+              "ci_low": 0.15809952412450426,
+              "ci_high": 0.4269947735191637,
+              "se": 0.06583795593096206,
+              "n_valid": 2000
+            },
+            "f1_2": {
+              "estimate": 0.9404561457217205,
+              "ci_low": 0.8184118378503792,
+              "ci_high": 0.98243030001628,
+              "se": 0.04414278798421935,
+              "n_valid": 2000
+            }
+          }
+        }
+      },
+      "ecg_rf_171_dual": {
+        "config": "configs/ecg_rf_dual_rich.yaml",
+        "bootstrap_ci": {
+          "n_samples": 49661,
+          "n_units": 22,
+          "clustered": true,
+          "n_boot": 2000,
+          "ci": 0.95,
+          "metrics": {
+            "accuracy": {
+              "estimate": 0.9450474215178913,
+              "ci_low": 0.8782588798435805,
+              "ci_high": 0.9862657044051364,
+              "se": 0.02870663956401189,
+              "n_valid": 2000
+            },
+            "macro_f1": {
+              "estimate": 0.708923401564634,
+              "ci_low": 0.6414544116140085,
+              "ci_high": 0.8504555266010462,
+              "se": 0.059009875854604064,
+              "n_valid": 2000
+            },
+            "f1_0": {
+              "estimate": 0.9708229342704614,
+              "ci_low": 0.9325623821814613,
+              "ci_high": 0.9933833297778237,
+              "se": 0.01645342406424947,
+              "n_valid": 2000
+            },
+            "f1_1": {
+              "estimate": 0.20234291799787008,
+              "ci_low": 0.043219841148494795,
+              "ci_high": 0.6093248442332395,
+              "se": 0.16124974280721174,
+              "n_valid": 2000
+            },
+            "f1_2": {
+              "estimate": 0.9536043524255705,
+              "ci_low": 0.8632680957996306,
+              "ci_high": 0.9850874657341347,
+              "se": 0.0329860217149539,
+              "n_valid": 2000
+            }
+          }
+        }
+      }
+    },
+    "naive_vs_clustered_hist_gb_ds2": {
+      "macro_f1": {
+        "clustered": {
+          "estimate": 0.7031057199460465,
+          "ci_low": 0.6441739517771536,
+          "ci_high": 0.7961513733514124,
+          "se": 0.042493078723520775,
+          "n_valid": 2000
+        },
+        "naive": {
+          "estimate": 0.7031057199460465,
+          "ci_low": 0.6967286495090392,
+          "ci_high": 0.7096444647037518,
+          "se": 0.0033221392572394645,
+          "n_valid": 2000
+        },
+        "cluster_ci_width": 0.151977,
+        "naive_ci_width": 0.012916,
+        "width_ratio": 11.77
+      },
+      "f1_1": {
+        "clustered": {
+          "estimate": 0.18787878787878787,
+          "ci_low": 0.04552147477853335,
+          "ci_high": 0.4483088590522967,
+          "se": 0.11343938442343435,
+          "n_valid": 2000
+        },
+        "naive": {
+          "estimate": 0.18787878787878787,
+          "ci_low": 0.1701357189142487,
+          "ci_high": 0.20608281267164852,
+          "se": 0.009276064437742166,
+          "n_valid": 2000
+        },
+        "cluster_ci_width": 0.402787,
+        "naive_ci_width": 0.035947,
+        "width_ratio": 11.21
+      }
+    },
+    "ds2_paired_diffs": {
+      "rf90_vs_rf57": {
+        "macro_f1": {
+          "metric": "macro_f1",
+          "estimate_a": 0.6817929016436702,
+          "estimate_b": 0.7019175373189345,
+          "diff": 0.020124635675264235,
+          "ci_low": 0.006546127107570432,
+          "ci_high": 0.058093937255337645,
+          "se": 0.012749713567174133,
+          "p_value": 0.008995502248875561,
+          "n_samples": 49661,
+          "n_units": 22,
+          "clustered": true,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "ci": 0.95
+        },
+        "f1_1": {
+          "metric": "f1_1",
+          "estimate_a": 0.1701268742791234,
+          "estimate_b": 0.19695557626592108,
+          "diff": 0.02682870198679768,
+          "ci_low": 0.004543552105210189,
+          "ci_high": 0.13251935655128674,
+          "se": 0.03456406750709011,
+          "p_value": 0.009995002498750625,
+          "n_samples": 49661,
+          "n_units": 22,
+          "clustered": true,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "ci": 0.95
+        }
+      },
+      "rf171_dual_vs_rf90": {
+        "macro_f1": {
+          "metric": "macro_f1",
+          "estimate_a": 0.7019175373189345,
+          "estimate_b": 0.708923401564634,
+          "diff": 0.007005864245699489,
+          "ci_low": -0.0024530318378573873,
+          "ci_high": 0.05101133311775694,
+          "se": 0.01471471346772827,
+          "p_value": 0.13193403298350825,
+          "n_samples": 49661,
+          "n_units": 22,
+          "clustered": true,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "ci": 0.95
+        },
+        "f1_1": {
+          "metric": "f1_1",
+          "estimate_a": 0.19695557626592108,
+          "estimate_b": 0.20234291799787008,
+          "diff": 0.005387341731948991,
+          "ci_low": -0.01491682782418761,
+          "ci_high": 0.1339767585008366,
+          "se": 0.04163637227526162,
+          "p_value": 0.5847076461769115,
+          "n_samples": 49661,
+          "n_units": 22,
+          "clustered": true,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "ci": 0.95
+        }
+      },
+      "cnn_cal_vs_hist_gb90": {
+        "macro_f1": {
+          "metric": "macro_f1",
+          "estimate_a": 0.7031057199460465,
+          "estimate_b": 0.7441530694637225,
+          "diff": 0.04104734951767597,
+          "ci_low": -0.06261510439790356,
+          "ci_high": 0.09685553751937859,
+          "se": 0.043401793287180745,
+          "p_value": 0.5157421289355323,
+          "n_samples": 49661,
+          "n_units": 22,
+          "clustered": true,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "ci": 0.95
+        },
+        "f1_1": {
+          "metric": "f1_1",
+          "estimate_a": 0.18787878787878787,
+          "estimate_b": 0.3279611153747762,
+          "diff": 0.1400823274959883,
+          "ci_low": -0.15197645084829184,
+          "ci_high": 0.2981919014307719,
+          "se": 0.12442739852599927,
+          "p_value": 0.44377811094452774,
+          "n_samples": 49661,
+          "n_units": 22,
+          "clustered": true,
+          "n_boot": 2000,
+          "n_valid": 2000,
+          "ci": 0.95
+        }
+      }
+    }
+  }
+}
