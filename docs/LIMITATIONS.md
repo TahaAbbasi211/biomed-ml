@@ -1,6 +1,6 @@
 # Limitations
 
-Back to [README](../README.md) · [EEG Results](EEG.md) · [ECG Results](ECG.md) · Model cards: [EEG](model_card_eeg.md) · [ECG](model_card_ecg.md) · [Heart](model_card_heart.md)
+Back to [README](../README.md) · [EEG Results](EEG.md) · [CHB-MIT Results](CHBMIT.md) · [ECG Results](ECG.md) · Model cards: [EEG](model_card_eeg.md) · [CHB-MIT](model_card_chbmit.md) · [ECG](model_card_ecg.md) · [Heart](model_card_heart.md)
 
 - The Bonn EEG files carry no subject identifiers, so splits are grouped by
   recording, not by person. Recordings from the same person may appear on both
@@ -80,3 +80,31 @@ whereas tuning RF tree depth on small data exhibits a positive selection gap
 shows `0.7462` inner best vs. `0.7388` outer (`gap = +0.0074`, `std = 0.1993`
 across 22 patients). See [nested_bootstrap_ci.png](nested_bootstrap_ci.png) and
 [nested_bootstrap_summary.json](nested_bootstrap_summary.json).
+
+## CHB-MIT continuous scalp EEG caveats
+
+- **Subsampled multi-file cohort (`n = 10` subjects):** Evaluated on `10` distinct
+  pediatric subjects (`chb01`, `chb02`, `chb03`, `chb05`, `chb08`, `chb11`,
+  `chb18`, `chb19`, `chb20`, `chb22`; `chb21` excluded because `SUBJECT-INFO`
+  identifies it as a repeat recording of `chb01`), using `2` seizure-bearing
+  EDF files per patient (`30` files total, `909.28 MB`) extracted into `4,037`
+  4-second windows (`367` ictal positives, `3,670` negatives, `9.09%` positive
+  rate after a `±10.0 s` seizure-boundary guard and `10:1` evenly spaced
+  negative subsampling). False-alarm rates on 24-hour unsubsampled continuous
+  recordings would be much stricter than under a `10:1` subsampled background.
+- **Large inter-patient variability & CNN calibration gap:** On `n = 10`
+  unseen patients under 5-fold patient-wise `StratifiedGroupKFold`, Random
+  Forest achieves `0.5324 ± 0.1608` F1 (pooled OOF F1 `0.4994 [0.3809, 0.6783]`,
+  OOF ROC-AUC `0.8565 [0.7970, 0.9322]`, OOF PR-AUC `0.5545`). Under
+  Leave-One-Patient-Out (`LeaveOneGroupOut`), RF F1 spans from `0.9254` on
+  `chb22` (`0.9231` on `chb11`) down to `0.0909` on `chb18` (`Recall = 0.0476`)
+  and `0.3578` on `chb02` (`FPR = 33.66%`). Meanwhile, the uncalibrated 1D CNN
+  reaches `0.8833 ± 0.0837` fold-mean ROC-AUC but drops to `0.8037 [0.7453, 0.8870]`
+  when pooling OOF predictions across folds (`0.2916` OOF F1), showing
+  substantial probability-scale shift across unseen patients.
+- **Patient leakage hazard:** Ignoring patient boundaries with a naive random
+  5-fold split inflates F1 by `+0.3163` for Random Forest (`0.5324 -> 0.8487`)
+  and `+0.3426` for HistGB (`0.5147 -> 0.8573`). See [CHBMIT.md](CHBMIT.md),
+  [model_card_chbmit.md](model_card_chbmit.md),
+  [chbmit_analysis.png](chbmit_analysis.png), and
+  [chbmit_summary.json](chbmit_summary.json).
