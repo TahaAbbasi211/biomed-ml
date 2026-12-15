@@ -1,0 +1,18 @@
+experiment: chbmit_hist_gb
+dataset:
+  name: chbmit
+  positive_labels: [1]
+features:
+  - name: eeg_multichannel
+    params:
+      fs: 128.0
+      nperseg: 128
+model:
+  name: hist_gb
+  params:
+    class_weight: balanced
+cv:
+  n_splits: 5
+  seed: 42
+  grouped: true
+output_dir: outputs
