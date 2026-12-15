@@ -1,0 +1,22 @@
+# CHB-MIT 18-channel scalp EEG seizure detection with a 1D CNN (patient-wise 5-fold CV).
+experiment: chbmit_cnn
+dataset:
+  name: chbmit
+  positive_labels: [1]
+features:
+  - name: signal_waveform
+    params:
+      normalize: fold
+model:
+  name: cnn1d
+  params:
+    epochs: 15
+    batch_size: 128
+    lr: 0.0015
+    stem_stride: 2
+    patience: 4
+cv:
+  n_splits: 5
+  seed: 42
+  grouped: true
+output_dir: outputs
