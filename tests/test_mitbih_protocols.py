@@ -1,4 +1,5 @@
 from dataclasses import replace
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -90,3 +91,22 @@ def test_missing_records_and_metadata_corruption():
     with pytest.raises(ValueError, match="annotation positions"):
         resolve_split(ds, evaluation(), replace(m, sample_positions=m.sample_positions + 1),
                       X, y, records)
+
+
+def test_every_ecg_yaml_loads_and_has_matching_strict_counterpart():
+    root = Path(__file__).resolve().parents[1] / "configs"
+    count = 0
+    for path in root.glob("ecg_*.yaml"):
+        cfg = pipeline.load_config(path)
+        ds = pipeline.build_dataset(cfg["dataset"])
+        pipeline.make_feature_factory(cfg, ds)()
+        pipeline.make_model_factory(cfg)()
+        if path.stem.endswith("_strict") or "evaluation" not in cfg:
+            continue
+        count += 1
+        strict = pipeline.load_config(path.with_name(path.stem + "_strict.yaml"))
+        assert protocol_records(ds, cfg["evaluation"]) == (CONVENTIONAL, DS1, DS2)
+        assert protocol_records(ds, strict["evaluation"]) == (STRICT, DS1, DS2_STRICT)
+        assert strict == {**cfg, "experiment": cfg["experiment"] + "_strict",
+                          "evaluation": evaluation(), "output_dir": "outputs/part1a"}
+    assert count == len(list(root.glob("ecg_*_strict.yaml"))) == 10

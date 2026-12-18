@@ -7,6 +7,7 @@ from biomed import pipeline
 from biomed.data import SignalBatch
 from biomed.datasets.mitbih import MITBIHDataset, subject_ids_for
 from biomed.evaluation.oof import out_of_fold_proba, out_of_fold_proba_multiclass
+from biomed.models import GroupAwareCalibratedClassifier, TorchCNN1DClassifier
 from biomed.features import (ECGBeatFeatures, ECGRhythmFeatures, ECGBeatRichFeatures,
                              ECGBeatDualRichFeatures, SignalWaveformFeatures)
 from tests.test_mitbih_protocols import cohort, evaluation
@@ -106,3 +107,27 @@ def test_nested_bootstrap_uses_subjects(monkeypatch, tmp_path):
     pipeline.run_experiment(cfg)
     report = json.loads((tmp_path / "nested" / "summary.json").read_text())
     assert report["bootstrap_ci"] == {"clusters": 43}
+
+
+@pytest.mark.parametrize("filename,receiver", [
+    ("ecg_cnn_strict.yaml", TorchCNN1DClassifier),
+    ("ecg_cnn_calibrated_strict.yaml", GroupAwareCalibratedClassifier),
+])
+def test_actual_group_aware_fit_interfaces(monkeypatch, filename, receiver):
+    from pathlib import Path
+
+    X, y, m = cohort()
+    cfg = pipeline.load_config(Path(__file__).resolve().parents[1] / "configs" / filename)
+
+    class ReachedFit(Exception):
+        pass
+
+    def inspect_fit(self, x, target, groups):
+        np.testing.assert_array_equal(groups, m.subject_ids[x[:, 0].astype(int) // 2])
+        assert len(set(groups)) == 22 and len(x) == 88
+        raise ReachedFit
+
+    monkeypatch.setattr(receiver, "fit", inspect_fit)
+    with pytest.raises(ReachedFit):
+        pipeline.run_evaluation(cfg, pipeline.make_model_factory(cfg), X, y,
+                                m.record_ids, MITBIHDataset(), metadata=m)
