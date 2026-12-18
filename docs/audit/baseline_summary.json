@@ -1,0 +1,2776 @@
+{
+  "audit_date": "2026-12-18",
+  "stage": 0,
+  "git": {
+    "commit": "3e2db30451cca589c8b60b469d60f4cf719824f7",
+    "branch": "research/patient-generalization-v2",
+    "initial_tracked_changes": false
+  },
+  "environment": {
+    "python": "3.12.10",
+    "versions": {
+      "torch": "2.15.0+cpu",
+      "biomed": "0.1.0",
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.9.1",
+      "wfdb": "5.16.0",
+      "pandas": "3.1.1",
+      "PyYAML": "6.0.3",
+      "matplotlib": "3.11.2",
+      "joblib": "1.6.0",
+      "pytest": "9.2.0",
+      "pytest-cov": "7.1.0",
+      "coverage": "7.17.3",
+      "streamlit": "1.67.0",
+      "shap": null
+    },
+    "cuda": false,
+    "audit_thread_caps": {
+      "OMP_NUM_THREADS": 3,
+      "OPENBLAS_NUM_THREADS": 1,
+      "MKL_NUM_THREADS": 1
+    }
+  },
+  "datasets": {
+    "heart": {
+      "directory": "data/heart",
+      "files": 1,
+      "bytes": 18839,
+      "extensions": {
+        ".csv": 1
+      },
+      "shape": [
+        303,
+        14
+      ],
+      "missing_raw": 6,
+      "missing_numeric": {
+        "age": 0,
+        "sex": 0,
+        "cp": 0,
+        "trestbps": 0,
+        "chol": 0,
+        "fbs": 0,
+        "restecg": 0,
+        "thalach": 0,
+        "exang": 0,
+        "oldpeak": 0,
+        "slope": 0,
+        "ca": 4,
+        "thal": 2
+      },
+      "duplicate_rows": 0,
+      "duplicate_x": 0,
+      "target": {
+        "0": 164,
+        "1": 139
+      },
+      "subjects": null,
+      "fs": null,
+      "recordings": null,
+      "sha256": "22e12756ee58fc33015f0439de96acca9244c426374ee3086f87066d7c83eed7",
+      "available": true,
+      "assumed_people": 303,
+      "caches": [],
+      "target_missing": 0,
+      "verified_upstream_identity": null,
+      "patient_ids_available": false
+    },
+    "bonn": {
+      "directory": "data/eeg",
+      "files": 501,
+      "bytes": 2753366,
+      "extensions": {
+        ".mat": 500,
+        ".m": 1
+      },
+      "root": "data/eeg/raw",
+      "recordings": 500,
+      "lengths": {
+        "4097": 500
+      },
+      "unique_signals": 500,
+      "subjects": null,
+      "fs_assumed": 173.61,
+      "shape": [
+        11500,
+        178
+      ],
+      "sets": {
+        "F": 100,
+        "N": 100,
+        "O": 100,
+        "S": 100,
+        "Z": 100
+      },
+      "classes": {
+        "1": 2300,
+        "2": 2300,
+        "3": 2300,
+        "4": 2300,
+        "5": 2300
+      },
+      "groups": 500,
+      "duplicate_segments": 0,
+      "nonfinite": 0,
+      "tail_samples": 1500,
+      "available": true,
+      "patient_ids": false,
+      "original_continuous_recordings": null,
+      "missing_sets": [],
+      "caches": [],
+      "class_order": [
+        "S",
+        "F",
+        "N",
+        "O",
+        "Z"
+      ],
+      "segment_len": 178,
+      "verified_upstream_identity": null,
+      "raw_file_sample_rate_verified": null
+    },
+    "mitbih": {
+      "directory": "data/ecg",
+      "files": 152,
+      "bytes": 651548597,
+      "extensions": {
+        ".npz": 8,
+        ".atr": 48,
+        ".dat": 48,
+        ".hea": 48
+      },
+      "raw": {
+        "directory": "data/ecg/mitdb",
+        "files": 144,
+        "bytes": 93857066,
+        "extensions": {
+          ".atr": 48,
+          ".dat": 48,
+          ".hea": 48
+        }
+      },
+      "recordings": 48,
+      "subjects": 47,
+      "excluded": [
+        "102",
+        "104",
+        "107",
+        "217"
+      ],
+      "DS1": {
+        "records": [
+          "101",
+          "106",
+          "108",
+          "109",
+          "112",
+          "114",
+          "115",
+          "116",
+          "118",
+          "119",
+          "122",
+          "124",
+          "201",
+          "203",
+          "205",
+          "207",
+          "208",
+          "209",
+          "215",
+          "220",
+          "223",
+          "230"
+        ],
+        "subjects": 22,
+        "beats": 50969,
+        "classes": {
+          "N": 45824,
+          "S": 943,
+          "V": 3788,
+          "F": 414
+        },
+        "overlapping_neighbors": 7152
+      },
+      "DS2": {
+        "records": [
+          "100",
+          "103",
+          "105",
+          "111",
+          "113",
+          "117",
+          "121",
+          "123",
+          "200",
+          "202",
+          "210",
+          "212",
+          "213",
+          "214",
+          "219",
+          "221",
+          "222",
+          "228",
+          "231",
+          "232",
+          "233",
+          "234"
+        ],
+        "subjects": 22,
+        "beats": 49661,
+        "classes": {
+          "N": 44218,
+          "S": 1836,
+          "V": 3219,
+          "F": 388
+        },
+        "overlapping_neighbors": 5299
+      },
+      "included": {
+        "records": [
+          "100",
+          "101",
+          "103",
+          "105",
+          "106",
+          "108",
+          "109",
+          "111",
+          "112",
+          "113",
+          "114",
+          "115",
+          "116",
+          "117",
+          "118",
+          "119",
+          "121",
+          "122",
+          "123",
+          "124",
+          "200",
+          "201",
+          "202",
+          "203",
+          "205",
+          "207",
+          "208",
+          "209",
+          "210",
+          "212",
+          "213",
+          "214",
+          "215",
+          "219",
+          "220",
+          "221",
+          "222",
+          "223",
+          "228",
+          "230",
+          "231",
+          "232",
+          "233",
+          "234"
+        ],
+        "subjects": 43,
+        "beats": 100630,
+        "classes": {
+          "N": 90042,
+          "S": 2779,
+          "V": 7007,
+          "F": 802
+        },
+        "overlapping_neighbors": 12451
+      },
+      "unseen_DS2": 21,
+      "percent_DS2_202": 4.297134572400878,
+      "missing_triplets": [],
+      "caches": [
+        {
+          "shape": [
+            50969,
+            402
+          ],
+          "classes": {
+            "0": 45824,
+            "1": 943,
+            "2": 3788,
+            "3": 414
+          },
+          "groups": 22,
+          "version": 2,
+          "lead": "MLII",
+          "extra_leads": [
+            "secondary"
+          ],
+          "split": "DS1"
+        },
+        {
+          "shape": [
+            100630,
+            402
+          ],
+          "classes": {
+            "0": 90042,
+            "1": 2779,
+            "2": 7007,
+            "3": 802
+          },
+          "groups": 44,
+          "version": 2,
+          "lead": "MLII",
+          "extra_leads": [
+            "secondary"
+          ],
+          "split": null
+        },
+        {
+          "shape": [
+            50969,
+            202
+          ],
+          "classes": {
+            "0": 45824,
+            "1": 943,
+            "2": 3788,
+            "3": 414
+          },
+          "groups": 22,
+          "version": 1,
+          "lead": "MLII",
+          "extra_leads": null,
+          "split": "DS1"
+        },
+        {
+          "shape": [
+            49661,
+            402
+          ],
+          "classes": {
+            "0": 44218,
+            "1": 1836,
+            "2": 3219,
+            "3": 388
+          },
+          "groups": 22,
+          "version": 2,
+          "lead": "MLII",
+          "extra_leads": [
+            "secondary"
+          ],
+          "split": "DS2"
+        },
+        {
+          "shape": [
+            50969,
+            202
+          ],
+          "classes": {
+            "0": 45824,
+            "1": 943,
+            "2": 3788,
+            "3": 414
+          },
+          "groups": 22,
+          "version": 2,
+          "lead": "MLII",
+          "extra_leads": null,
+          "split": "DS1"
+        },
+        {
+          "shape": [
+            100630,
+            202
+          ],
+          "classes": {
+            "0": 90042,
+            "1": 2779,
+            "2": 7007,
+            "3": 802
+          },
+          "groups": 44,
+          "version": 1,
+          "lead": "MLII",
+          "extra_leads": null,
+          "split": null
+        },
+        {
+          "shape": [
+            49661,
+            202
+          ],
+          "classes": {
+            "0": 44218,
+            "1": 1836,
+            "2": 3219,
+            "3": 388
+          },
+          "groups": 22,
+          "version": 2,
+          "lead": "MLII",
+          "extra_leads": null,
+          "split": "DS2"
+        },
+        {
+          "shape": [
+            100630,
+            202
+          ],
+          "classes": {
+            "0": 90042,
+            "1": 2779,
+            "2": 7007,
+            "3": 802
+          },
+          "groups": 44,
+          "version": 2,
+          "lead": "MLII",
+          "extra_leads": null,
+          "split": null
+        }
+      ],
+      "available": true,
+      "fs": 360,
+      "alias": {
+        "201": "shared_201_202",
+        "202": "shared_201_202"
+      },
+      "order": [
+        "N",
+        "S",
+        "V",
+        "F"
+      ],
+      "unseen_beats": 47527,
+      "strict_test_classes": {
+        "N": 42159,
+        "S": 1781,
+        "V": 3200,
+        "F": 387
+      },
+      "shared_subject_count": 1
+    },
+    "chbmit": {
+      "directory": "data/chbmit",
+      "files": 31,
+      "bytes": 1047913255,
+      "extensions": {
+        ".npz": 1,
+        ".txt": 10,
+        ".edf": 20
+      },
+      "cases": [
+        "chb01",
+        "chb02",
+        "chb03",
+        "chb05",
+        "chb08",
+        "chb11",
+        "chb18",
+        "chb19",
+        "chb20",
+        "chb22"
+      ],
+      "recordings": 20,
+      "subjects": 10,
+      "seizure_free": 0,
+      "hours": 19.26972222222222,
+      "missing_summaries": [],
+      "missing_entries": [],
+      "missing_default": [],
+      "seconds": 69371.0,
+      "events": 21,
+      "ictal_sec": 1452,
+      "whole_windows": 17342,
+      "positive": 367,
+      "eligible_negative": 16860,
+      "negative": 3670,
+      "caches": [
+        {
+          "shape": [
+            4037,
+            18,
+            512
+          ],
+          "classes": {
+            "0": 3670,
+            "1": 367
+          },
+          "groups": 10,
+          "version": 1,
+          "lead": null,
+          "extra_leads": null,
+          "split": null
+        }
+      ],
+      "available": true,
+      "complete": false,
+      "window_sec": 4,
+      "target_fs": 128,
+      "source_fs": 256,
+      "seizure_bearing_files": 20,
+      "selected_channels": 18,
+      "retained_windows": 4037,
+      "absent_seizure_sidecars": 20,
+      "raw_bytes": 909284499,
+      "continuous_metrics": null,
+      "guard_excluded": 115,
+      "adjacent_file_continuity_verified": null
+    }
+  },
+  "models": {
+    "ecg_hist_gb_rich_ds1_cv.joblib": {
+      "bytes": 390523,
+      "sha256": "1ad6a431227382bfe3f7d10c956b98e90ccf77d087b274eb43d6faff2041802c"
+    },
+    "eeg_random_forest.joblib": {
+      "bytes": 1968675,
+      "sha256": "7333cc2b1daa8f53c81927ba582c4f16a7cbbff55bfecf1f58e52f5baafa5c18"
+    }
+  },
+  "remote_metadata": {
+    "chbmit": {
+      "mismatch": [],
+      "unlisted": [],
+      "checked": 30,
+      "records": 686,
+      "sz": 141,
+      "edf": 686,
+      "list_difference": [],
+      "missing": 666,
+      "missing_positive": 121,
+      "absent_cases": [
+        "chb04",
+        "chb06",
+        "chb07",
+        "chb09",
+        "chb10",
+        "chb12",
+        "chb13",
+        "chb14",
+        "chb15",
+        "chb16",
+        "chb17",
+        "chb21",
+        "chb23",
+        "chb24"
+      ],
+      "local_positive": 20,
+      "unaccounted_sz": [],
+      "summary_check": {
+        "entries": 676,
+        "declared_events": 198,
+        "parsed_events": 198,
+        "positive": 141,
+        "missing": [
+          "chb24/chb24_02.edf",
+          "chb24/chb24_05.edf",
+          "chb24/chb24_08.edf",
+          "chb24/chb24_10.edf",
+          "chb24/chb24_12.edf",
+          "chb24/chb24_16.edf",
+          "chb24/chb24_18.edf",
+          "chb24/chb24_19.edf",
+          "chb24/chb24_20.edf",
+          "chb24/chb24_22.edf"
+        ],
+        "unknown": [],
+        "declared_vs_parsed": [],
+        "declared_vs_list": [
+          "chb07/chb07_18.edf",
+          "chb07/chb07_19.edf"
+        ],
+        "declared_vs_sidecars": [],
+        "errors": []
+      },
+      "seizure_free_declared": 535,
+      "unknown_summary_status": 10,
+      "official_page_counts": {
+        "edf": 664,
+        "positive": 129
+      },
+      "seizure_list_only": "chb07_18.edf",
+      "summary_and_sidecar_only": "chb07_19.edf"
+    },
+    "mitdb": {
+      "mismatch": [],
+      "unlisted": [],
+      "checked": 144
+    }
+  },
+  "controls": {
+    "ecg_cache_equal": true,
+    "histgb_internal": {
+      "validation_rows": 5097,
+      "common_records": 22
+    },
+    "DS1_stage_B_meta_training_rows_dependent_on_outer_fit": [
+      38646,
+      40124,
+      41980,
+      41810,
+      41316
+    ],
+    "outer_training_rows": [
+      38646,
+      40124,
+      41980,
+      41810,
+      41316
+    ],
+    "filter_response_before_pulse": {
+      "ecg": 0.3463906351645978,
+      "chb": 0.1049259603023529
+    },
+    "eeg_parser_accepts_nan": true,
+    "flat_stats_nonfinite": 2,
+    "weighted_absent_class": {
+      "classes": [
+        0,
+        2
+      ],
+      "proba": [
+        0.25,
+        0.0,
+        0.75,
+        0.0
+      ]
+    },
+    "duplicate_T8_P8_digital_matches": 20,
+    "chb_cache_equal": true
+  },
+  "checks": {
+    "toy_bootstrap": {
+      "replicates": 200,
+      "f1": {
+        "estimate": 0.75,
+        "ci_low": 0.0,
+        "ci_high": 1.0,
+        "se": 0.23346154350300902,
+        "n_valid": 200
+      },
+      "paired_f1": {
+        "metric": "f1",
+        "estimate_a": 0.75,
+        "estimate_b": 0.8,
+        "diff": 0.050000000000000044,
+        "ci_low": -0.6,
+        "ci_high": 0.42307692307692313,
+        "se": 0.3152975184747044,
+        "p_value": 0.8059701492537313,
+        "n_samples": 8,
+        "n_units": 3,
+        "clustered": true,
+        "n_boot": 200,
+        "n_valid": 200,
+        "ci": 0.95
+      },
+      "auc_valid": 188,
+      "explicit_resampling_agrees": true
+    },
+    "cnn_small_group_overlap": [
+      0,
+      1,
+      2
+    ],
+    "batch_negative_index_len": 0,
+    "wrapped_calibrator_accepts_groups": false,
+    "heart_logreg": {
+      "estimate": 0.9089752588173364,
+      "ci_low": 0.874483970136144,
+      "ci_high": 0.9395052270002591,
+      "se": 0.016638967091361694,
+      "n_valid": 2000
+    },
+    "heart_logreg_nested": {
+      "estimate": 0.9170029829794701,
+      "ci_low": 0.8829524803704536,
+      "ci_high": 0.9457629452052777,
+      "se": 0.015850977047302754,
+      "n_valid": 2000
+    },
+    "heart_paired": {
+      "metric": "roc_auc",
+      "estimate_a": 0.9089752588173364,
+      "estimate_b": 0.9170029829794701,
+      "diff": 0.00802772416213371,
+      "ci_low": 0.00043777282851003175,
+      "ci_high": 0.015586821022079263,
+      "se": 0.0038797192787922785,
+      "p_value": 0.03698150924537731,
+      "n_samples": 303,
+      "n_units": 303,
+      "clustered": false,
+      "n_boot": 2000,
+      "n_valid": 2000,
+      "ci": 0.95
+    },
+    "ecg_bootstrap": {
+      "accuracy": {
+        "estimate": 0.937012947785989,
+        "ci_low": 0.8690003728806136,
+        "ci_high": 0.9812525467145397,
+        "se": 0.029540325723268205,
+        "n_valid": 2000
+      },
+      "macro_f1": {
+        "estimate": 0.7031057199460465,
+        "ci_low": 0.6441739517771536,
+        "ci_high": 0.7961513733514124,
+        "se": 0.042493078723520775,
+        "n_valid": 2000
+      },
+      "f1_0": {
+        "estimate": 0.9665777957769454,
+        "ci_low": 0.9264623163807524,
+        "ci_high": 0.9912790233337773,
+        "se": 0.017111824054718974,
+        "n_valid": 2000
+      },
+      "f1_1": {
+        "estimate": 0.18787878787878787,
+        "ci_low": 0.04552147477853335,
+        "ci_high": 0.4483088590522967,
+        "se": 0.11343938442343435,
+        "n_valid": 2000
+      },
+      "f1_2": {
+        "estimate": 0.9548605761824064,
+        "ci_low": 0.8748435379450007,
+        "ci_high": 0.9828688048461715,
+        "se": 0.028652720776407327,
+        "n_valid": 2000
+      }
+    },
+    "ecg_first_row_changed_features_solo": 27,
+    "ecg_first_row_changed_features_prefix100": 24,
+    "ecg_first_row_changed_features_by_next_rr": 7,
+    "chb_duplicates": 0,
+    "chb_finite": true,
+    "chb_logreg": {
+      "splits": [
+        [
+          "chb08"
+        ],
+        [
+          "chb01",
+          "chb05"
+        ],
+        [
+          "chb02",
+          "chb11",
+          "chb18"
+        ],
+        [
+          "chb19",
+          "chb20"
+        ],
+        [
+          "chb03",
+          "chb22"
+        ]
+      ],
+      "ap": 0.45311275968446163,
+      "equal_patient_f1": 0.4440812050256147,
+      "bootstrap": {
+        "accuracy": {
+          "estimate": 0.7815209313846916,
+          "ci_low": 0.6537298890592957,
+          "ci_high": 0.8897342908581078,
+          "se": 0.06195725701489744,
+          "n_valid": 2000
+        },
+        "precision": {
+          "estimate": 0.24378109452736318,
+          "ci_low": 0.18054730813395903,
+          "ci_high": 0.42463071638159305,
+          "se": 0.06498995013756856,
+          "n_valid": 2000
+        },
+        "recall": {
+          "estimate": 0.667574931880109,
+          "ci_low": 0.4527376475328644,
+          "ci_high": 0.9077201257861633,
+          "se": 0.12078469643655643,
+          "n_valid": 2000
+        },
+        "f1": {
+          "estimate": 0.35714285714285715,
+          "ci_low": 0.28487545846323126,
+          "ci_high": 0.5260479537454897,
+          "se": 0.0615658479888899,
+          "n_valid": 2000
+        },
+        "roc_auc": {
+          "estimate": 0.7738159760633756,
+          "ci_low": 0.6628440356809892,
+          "ci_high": 0.9092742734912975,
+          "se": 0.06654764458278328,
+          "n_valid": 2000
+        }
+      }
+    },
+    "rf_lopo_chb18": {
+      "cm": [
+        [
+          210,
+          0
+        ],
+        [
+          20,
+          1
+        ]
+      ],
+      "auc": 0.7861678004535148,
+      "f1": 0.09090909090909091,
+      "positive_score_median": 0.13666666666666666
+    },
+    "rf_lopo_chb22": {
+      "cm": [
+        [
+          316,
+          4
+        ],
+        [
+          1,
+          31
+        ]
+      ],
+      "auc": 0.998388671875,
+      "f1": 0.9253731343283582,
+      "positive_score_median": 0.7916666666666667
+    }
+  },
+  "fixed_model_ecg": {
+    "fresh_prediction_differences": 0,
+    "iterations": 36,
+    "early_stopping": true,
+    "feature_shape": [
+      100630,
+      90
+    ],
+    "identical_input_rows": 0,
+    "DS2": {
+      "n": 49661,
+      "cm": [
+        [
+          42961,
+          1101,
+          108,
+          48
+        ],
+        [
+          1493,
+          310,
+          33,
+          0
+        ],
+        [
+          29,
+          52,
+          3099,
+          39
+        ],
+        [
+          192,
+          1,
+          32,
+          163
+        ]
+      ],
+      "summary": {
+        "accuracy": 0.937012947785989,
+        "precision_0": 0.9616340235030778,
+        "recall_0": 0.9715726627165407,
+        "f1_0": 0.9665777957769454,
+        "precision_1": 0.21174863387978143,
+        "recall_1": 0.16884531590413943,
+        "f1_1": 0.18787878787878787,
+        "precision_2": 0.9471271393643031,
+        "recall_2": 0.9627213420316869,
+        "f1_2": 0.9548605761824064,
+        "precision_3": 0.652,
+        "recall_3": 0.42010309278350516,
+        "f1_3": 0.5109717868338558,
+        "macro_precision": 0.7068365989157207,
+        "macro_recall": 0.7010464402174558,
+        "macro_f1": 0.7031057199460465
+      },
+      "macro_four": 0.6550722366679989
+    },
+    "without_202": {
+      "n": 47527,
+      "cm": [
+        [
+          41045,
+          988,
+          108,
+          18
+        ],
+        [
+          1488,
+          268,
+          25,
+          0
+        ],
+        [
+          29,
+          51,
+          3081,
+          39
+        ],
+        [
+          192,
+          1,
+          32,
+          162
+        ]
+      ],
+      "summary": {
+        "accuracy": 0.9374881646222147,
+        "precision_0": 0.9600271319642607,
+        "recall_0": 0.973576223344956,
+        "f1_0": 0.9667542072474179,
+        "precision_1": 0.20489296636085627,
+        "recall_1": 0.15047725996631106,
+        "f1_1": 0.17351893816769182,
+        "precision_2": 0.9491682070240296,
+        "recall_2": 0.9628125,
+        "f1_2": 0.9559416692522494,
+        "precision_3": 0.7397260273972602,
+        "recall_3": 0.4186046511627907,
+        "f1_3": 0.5346534653465347,
+        "macro_precision": 0.7046961017830489,
+        "macro_recall": 0.695621994437089,
+        "macro_f1": 0.6987382715557864
+      },
+      "macro_four": 0.6577170700034735
+    },
+    "only_202": {
+      "n": 2134,
+      "cm": [
+        [
+          1916,
+          113,
+          0,
+          30
+        ],
+        [
+          5,
+          42,
+          8,
+          0
+        ],
+        [
+          0,
+          1,
+          18,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "summary": {
+        "accuracy": 0.9264292408622306,
+        "precision_0": 0.9973971889640812,
+        "recall_0": 0.9305488101019913,
+        "f1_0": 0.9628140703517588,
+        "precision_1": 0.2692307692307692,
+        "recall_1": 0.7636363636363637,
+        "f1_1": 0.3981042654028436,
+        "precision_2": 0.6923076923076923,
+        "recall_2": 0.9473684210526315,
+        "f1_2": 0.8,
+        "precision_3": 0.03225806451612903,
+        "recall_3": 1.0,
+        "f1_3": 0.0625,
+        "macro_precision": 0.6529785501675143,
+        "macro_recall": 0.8805178649303288,
+        "macro_f1": 0.7203061119182008
+      },
+      "macro_four": 0.5558545839386506
+    },
+    "delta_without_minus_original": {
+      "accuracy": 0.00047521683622575583,
+      "precision_0": -0.0016068915388171012,
+      "recall_0": 0.002003560628415224,
+      "f1_0": 0.00017641147047253725,
+      "precision_1": -0.006855667518925163,
+      "recall_1": -0.018368055937828365,
+      "f1_1": -0.014359849711096051,
+      "precision_2": 0.0020410676597264477,
+      "recall_2": 9.115796831304923e-05,
+      "f1_2": 0.0010810930698430532,
+      "precision_3": 0.08772602739726021,
+      "recall_3": -0.0014984416207144413,
+      "f1_3": 0.023681678512678883,
+      "macro_precision": -0.002140497132671837,
+      "macro_recall": -0.005424445780366716,
+      "macro_f1": -0.0043674483902601535,
+      "macro_four": 0.0026448333354746056
+    }
+  },
+  "tests": {
+    "command": "python -m pytest -q -rs",
+    "options": "pytest-cov --cov=biomed, JSON and JUnit, isolated cache, temp and COVERAGE_FILE",
+    "passed": 125,
+    "failed": 0,
+    "skipped": 0,
+    "errors": 0,
+    "torch_passed": 4,
+    "standard_passed": 121,
+    "warnings": [
+      "dash/testing/plugin.py:104 PytestRemovedIn10Warning old-style pytest_addhooks"
+    ],
+    "seconds": 245.6,
+    "by_module": {
+      "test_chbmit": 5,
+      "test_compare": 3,
+      "test_ecg_features": 6,
+      "test_ecg_figures": 3,
+      "test_ecg_pipeline": 7,
+      "test_ecg_stage_b": 5,
+      "test_ecg_weights": 4,
+      "test_eeg_interictal": 5,
+      "test_evaluation": 5,
+      "test_evaluation_modes": 14,
+      "test_explain": 7,
+      "test_features": 6,
+      "test_heart": 7,
+      "test_inference": 8,
+      "test_mitbih": 10,
+      "test_mitbih_subset": 3,
+      "test_nested_bootstrap": 6,
+      "test_pipeline": 9,
+      "test_signal_batch": 5,
+      "test_streamlit_app": 3,
+      "test_torch_cnn": 4
+    },
+    "coverage": {
+      "covered_lines": 2483,
+      "num_statements": 2686,
+      "percent_covered": 92.44229337304542,
+      "percent_covered_display": "92",
+      "missing_lines": 203,
+      "excluded_lines": 0,
+      "percent_statements_covered": 92.44229337304542,
+      "percent_statements_covered_display": "92"
+    },
+    "statement_coverage_percent": {
+      "src/biomed/__init__.py": 100.0,
+      "src/biomed/compare.py": 95.49549549549549,
+      "src/biomed/data.py": 87.67123287671232,
+      "src/biomed/datasets/__init__.py": 100.0,
+      "src/biomed/datasets/base.py": 83.33333333333333,
+      "src/biomed/datasets/chbmit.py": 89.88326848249027,
+      "src/biomed/datasets/eeg_bonn.py": 89.83050847457628,
+      "src/biomed/datasets/heart.py": 100.0,
+      "src/biomed/datasets/mitbih.py": 96.96969696969697,
+      "src/biomed/evaluation/__init__.py": 100.0,
+      "src/biomed/evaluation/_split.py": 100.0,
+      "src/biomed/evaluation/bootstrap.py": 84.64285714285714,
+      "src/biomed/evaluation/cv.py": 100.0,
+      "src/biomed/evaluation/holdout.py": 97.43589743589743,
+      "src/biomed/evaluation/metrics.py": 95.45454545454545,
+      "src/biomed/evaluation/nested_cv.py": 90.5982905982906,
+      "src/biomed/evaluation/oof.py": 95.65217391304348,
+      "src/biomed/explain.py": 86.27450980392157,
+      "src/biomed/features/__init__.py": 100.0,
+      "src/biomed/features/band_power.py": 100.0,
+      "src/biomed/features/base.py": 85.71428571428571,
+      "src/biomed/features/combined.py": 86.0,
+      "src/biomed/features/ecg_beat.py": 98.21428571428571,
+      "src/biomed/features/ecg_rich.py": 98.5,
+      "src/biomed/features/eeg_complexity.py": 100.0,
+      "src/biomed/features/eeg_multichannel.py": 97.27272727272727,
+      "src/biomed/features/raw.py": 100.0,
+      "src/biomed/features/signal.py": 90.0,
+      "src/biomed/features/stats_features.py": 100.0,
+      "src/biomed/inference.py": 96.66666666666667,
+      "src/biomed/models/__init__.py": 100.0,
+      "src/biomed/models/calibrated.py": 96.62921348314607,
+      "src/biomed/models/sklearn_models.py": 100.0,
+      "src/biomed/models/torch_cnn.py": 89.2156862745098,
+      "src/biomed/models/weighted.py": 100.0,
+      "src/biomed/pipeline.py": 95.56962025316456,
+      "src/biomed/preprocessing.py": 100.0,
+      "src/biomed/train.py": 58.064516129032256
+    },
+    "branch_coverage": null,
+    "warning_count": 1,
+    "failure_causes": []
+  },
+  "history": {
+    "chbmit_cnn": {
+      "summary_sha256": "def5a4b9f53837145cd01b7e76e801f72bf69b75b8fca7b72a45a013a4425288",
+      "metrics": {
+        "accuracy": 0.6746,
+        "precision": 0.3738,
+        "recall": 0.7744,
+        "f1": 0.38,
+        "roc_auc": 0.8833,
+        "accuracy_std": 0.2562,
+        "precision_std": 0.3553,
+        "recall_std": 0.2699,
+        "f1_std": 0.1817,
+        "roc_auc_std": 0.0837
+      },
+      "folds_csv": true,
+      "reported_n_features": 1
+    },
+    "chbmit_hist_gb": {
+      "summary_sha256": "37241c7697560c75732f58846c52d4e617f0d92ed3a78e5f139501b9cdc5938d",
+      "metrics": {
+        "accuracy": 0.8965,
+        "precision": 0.5849,
+        "recall": 0.5687,
+        "f1": 0.5147,
+        "roc_auc": 0.8472,
+        "accuracy_std": 0.0719,
+        "precision_std": 0.2815,
+        "recall_std": 0.2753,
+        "f1_std": 0.1837,
+        "roc_auc_std": 0.1185
+      },
+      "folds_csv": true,
+      "reported_n_features": 52
+    },
+    "chbmit_logreg": {
+      "summary_sha256": "6d7df814958dfcc974e7e279c0e8b0c561489e9e0517f34f751a4562d1059a99",
+      "metrics": {
+        "accuracy": 0.7854,
+        "precision": 0.3277,
+        "recall": 0.6902,
+        "f1": 0.4116,
+        "roc_auc": 0.809,
+        "accuracy_std": 0.1615,
+        "precision_std": 0.219,
+        "recall_std": 0.268,
+        "f1_std": 0.2065,
+        "roc_auc_std": 0.1771
+      },
+      "folds_csv": true,
+      "reported_n_features": 52
+    },
+    "chbmit_rf": {
+      "summary_sha256": "b05480174208e6de8c714a4b1f6519840ad92331e72b5924b66a113befa36e26",
+      "metrics": {
+        "accuracy": 0.9008,
+        "precision": 0.6806,
+        "recall": 0.5688,
+        "f1": 0.5324,
+        "roc_auc": 0.8685,
+        "accuracy_std": 0.0731,
+        "precision_std": 0.3228,
+        "recall_std": 0.2597,
+        "f1_std": 0.1608,
+        "roc_auc_std": 0.095
+      },
+      "folds_csv": true,
+      "reported_n_features": 52
+    },
+    "ecg_cnn_calibrated_ds1_ds2": {
+      "summary_sha256": "85ea615f7908add3ab6d5883719b7476aa2cab9c9f5a882a69a24f1d1d84413e",
+      "metrics": {
+        "accuracy": 0.9337,
+        "precision_0": 0.9634,
+        "recall_0": 0.9647,
+        "f1_0": 0.964,
+        "precision_1": 0.3092,
+        "recall_1": 0.3491,
+        "f1_1": 0.328,
+        "precision_2": 0.927,
+        "recall_2": 0.9543,
+        "f1_2": 0.9405,
+        "precision_3": 0.0,
+        "recall_3": 0.0,
+        "f1_3": 0.0,
+        "macro_precision": 0.7332,
+        "macro_recall": 0.756,
+        "macro_f1": 0.7442
+      },
+      "folds_csv": true,
+      "reported_n_features": 17
+    },
+    "ecg_cnn_ds1_ds2": {
+      "summary_sha256": "47680ee3310adcc5af05114a897686c0b6112c3e36122c2f7f200b7a6f735db7",
+      "metrics": {
+        "accuracy": 0.9105,
+        "precision_0": 0.9727,
+        "recall_0": 0.9311,
+        "f1_0": 0.9514,
+        "precision_1": 0.2568,
+        "recall_1": 0.4172,
+        "f1_1": 0.3179,
+        "precision_2": 0.9042,
+        "recall_2": 0.9416,
+        "f1_2": 0.9225,
+        "precision_3": 0.2477,
+        "recall_3": 0.6366,
+        "f1_3": 0.3567,
+        "macro_precision": 0.7112,
+        "macro_recall": 0.7633,
+        "macro_f1": 0.7306
+      },
+      "folds_csv": true,
+      "reported_n_features": 17
+    },
+    "ecg_cnn_dual_ds1_ds2": {
+      "summary_sha256": "a4813a1c553797b76fb758c13ee7cd8c1ad34512109500402d6628deab607e67",
+      "metrics": {
+        "accuracy": 0.9256,
+        "precision_0": 0.9583,
+        "recall_0": 0.961,
+        "f1_0": 0.9597,
+        "precision_1": 0.2684,
+        "recall_1": 0.3252,
+        "f1_1": 0.2941,
+        "precision_2": 0.9289,
+        "recall_2": 0.8928,
+        "f1_2": 0.9105,
+        "precision_3": 0.0,
+        "recall_3": 0.0,
+        "f1_3": 0.0,
+        "macro_precision": 0.7185,
+        "macro_recall": 0.7263,
+        "macro_f1": 0.7214
+      },
+      "folds_csv": true,
+      "reported_n_features": 17
+    },
+    "ecg_hist_gb_rich_calibrated_ds1_ds2": {
+      "summary_sha256": "c11dfd932f73683ef264325e68fd9320545516dd4c66fd86ff7b3c08508da863",
+      "metrics": {
+        "accuracy": 0.9269,
+        "precision_0": 0.9581,
+        "recall_0": 0.9631,
+        "f1_0": 0.9606,
+        "precision_1": 0.1824,
+        "recall_1": 0.1999,
+        "f1_1": 0.1907,
+        "precision_2": 0.9612,
+        "recall_2": 0.9556,
+        "f1_2": 0.9584,
+        "precision_3": 0.0,
+        "recall_3": 0.0,
+        "f1_3": 0.0,
+        "macro_precision": 0.7006,
+        "macro_recall": 0.7062,
+        "macro_f1": 0.7033
+      },
+      "folds_csv": true,
+      "reported_n_features": 90
+    },
+    "ecg_hist_gb_rich_ds1_cv": {
+      "summary_sha256": "b00230a830c68f689431520501147aed89171421b864ae89dedff59b560de0d9",
+      "metrics": {
+        "accuracy": 0.9466,
+        "precision_0": 0.9847,
+        "recall_0": 0.9634,
+        "f1_0": 0.9734,
+        "precision_1": 0.4625,
+        "recall_1": 0.4736,
+        "f1_1": 0.4294,
+        "precision_2": 0.8307,
+        "recall_2": 0.926,
+        "f1_2": 0.8658,
+        "precision_3": 0.1492,
+        "recall_3": 0.0249,
+        "f1_3": 0.0427,
+        "macro_precision": 0.7593,
+        "macro_recall": 0.7877,
+        "macro_f1": 0.7562,
+        "accuracy_std": 0.0293,
+        "precision_0_std": 0.0097,
+        "recall_0_std": 0.0403,
+        "f1_0_std": 0.0176,
+        "precision_1_std": 0.3916,
+        "recall_1_std": 0.2484,
+        "f1_1_std": 0.341,
+        "precision_2_std": 0.1216,
+        "recall_2_std": 0.1164,
+        "f1_2_std": 0.0777,
+        "precision_3_std": 0.3336,
+        "recall_3_std": 0.0558,
+        "f1_3_std": 0.0955,
+        "macro_precision_std": 0.1531,
+        "macro_recall_std": 0.0684,
+        "macro_f1_std": 0.1237
+      },
+      "folds_csv": true,
+      "reported_n_features": 90
+    },
+    "ecg_hist_gb_rich_ds1_ds2": {
+      "summary_sha256": "56378c9dac92b643701de51adf8442611a34994c06581ddfd20b830f74a43fc6",
+      "metrics": {
+        "accuracy": 0.937,
+        "precision_0": 0.9616,
+        "recall_0": 0.9716,
+        "f1_0": 0.9666,
+        "precision_1": 0.2117,
+        "recall_1": 0.1688,
+        "f1_1": 0.1879,
+        "precision_2": 0.9471,
+        "recall_2": 0.9627,
+        "f1_2": 0.9549,
+        "precision_3": 0.652,
+        "recall_3": 0.4201,
+        "f1_3": 0.511,
+        "macro_precision": 0.7068,
+        "macro_recall": 0.701,
+        "macro_f1": 0.7031
+      },
+      "folds_csv": true,
+      "reported_n_features": 90
+    },
+    "ecg_logreg_rich_ds1_cv": {
+      "summary_sha256": "f454f9fb3e01e68344b0eaa3e964bc582913ddf32a53005d5bbbcd7676038506",
+      "metrics": {
+        "accuracy": 0.8574,
+        "precision_0": 0.9795,
+        "recall_0": 0.8893,
+        "f1_0": 0.9305,
+        "precision_1": 0.259,
+        "recall_1": 0.3431,
+        "f1_1": 0.2572,
+        "precision_2": 0.8261,
+        "recall_2": 0.6647,
+        "f1_2": 0.7082,
+        "precision_3": 0.0493,
+        "recall_3": 0.3225,
+        "f1_3": 0.0766,
+        "macro_precision": 0.6882,
+        "macro_recall": 0.6324,
+        "macro_f1": 0.6319,
+        "accuracy_std": 0.0821,
+        "precision_0_std": 0.0114,
+        "recall_0_std": 0.0821,
+        "f1_0_std": 0.0438,
+        "precision_1_std": 0.389,
+        "recall_1_std": 0.3097,
+        "f1_1_std": 0.3716,
+        "precision_2_std": 0.1321,
+        "recall_2_std": 0.252,
+        "f1_2_std": 0.162,
+        "precision_3_std": 0.0902,
+        "recall_3_std": 0.3818,
+        "f1_3_std": 0.1334,
+        "macro_precision_std": 0.1504,
+        "macro_recall_std": 0.1782,
+        "macro_f1_std": 0.1735
+      },
+      "folds_csv": true,
+      "reported_n_features": 90
+    },
+    "ecg_logreg_rich_ds1_ds2": {
+      "summary_sha256": "84dfb5e77a7c507829359a66720a85958ba868604d6bb00ac033bcb2c0cfaf4e",
+      "metrics": {
+        "accuracy": 0.8553,
+        "precision_0": 0.9588,
+        "recall_0": 0.8816,
+        "f1_0": 0.9186,
+        "precision_1": 0.0898,
+        "recall_1": 0.1993,
+        "f1_1": 0.1238,
+        "precision_2": 0.9243,
+        "recall_2": 0.9329,
+        "f1_2": 0.9286,
+        "precision_3": 0.0744,
+        "recall_3": 0.3222,
+        "f1_3": 0.1209,
+        "macro_precision": 0.6576,
+        "macro_recall": 0.6713,
+        "macro_f1": 0.657
+      },
+      "folds_csv": true,
+      "reported_n_features": 90
+    },
+    "ecg_rf_ds1_cv": {
+      "summary_sha256": "d2229d2dfa174afea2fb1d261c1a6f230a9692a4d10ee4cadbf2c77daa16099d",
+      "metrics": {
+        "accuracy": 0.899,
+        "precision_0": 0.9803,
+        "recall_0": 0.9128,
+        "f1_0": 0.9446,
+        "precision_1": 0.371,
+        "recall_1": 0.3176,
+        "f1_1": 0.3146,
+        "precision_2": 0.5866,
+        "recall_2": 0.9297,
+        "f1_2": 0.6939,
+        "precision_3": 0.0067,
+        "recall_3": 0.0125,
+        "f1_3": 0.0087,
+        "macro_precision": 0.646,
+        "macro_recall": 0.72,
+        "macro_f1": 0.651,
+        "accuracy_std": 0.0656,
+        "precision_0_std": 0.0165,
+        "recall_0_std": 0.0624,
+        "f1_0_std": 0.0381,
+        "precision_1_std": 0.4463,
+        "recall_1_std": 0.275,
+        "f1_1_std": 0.3533,
+        "precision_2_std": 0.245,
+        "recall_2_std": 0.0531,
+        "f1_2_std": 0.1776,
+        "precision_3_std": 0.0149,
+        "recall_3_std": 0.028,
+        "f1_3_std": 0.0194,
+        "macro_precision_std": 0.1836,
+        "macro_recall_std": 0.1046,
+        "macro_f1_std": 0.1585
+      },
+      "folds_csv": true,
+      "reported_n_features": 57
+    },
+    "ecg_rf_ds1_ds2": {
+      "summary_sha256": "58754260682ea8de79fbb56902d0b02624daeaf615f773f7f957b6c0a49baf87",
+      "metrics": {
+        "accuracy": 0.9275,
+        "precision_0": 0.9587,
+        "recall_0": 0.9657,
+        "f1_0": 0.9622,
+        "precision_1": 0.1808,
+        "recall_1": 0.1607,
+        "f1_1": 0.1701,
+        "precision_2": 0.8781,
+        "recall_2": 0.9509,
+        "f1_2": 0.913,
+        "precision_3": 0.0,
+        "recall_3": 0.0,
+        "f1_3": 0.0,
+        "macro_precision": 0.6725,
+        "macro_recall": 0.6924,
+        "macro_f1": 0.6818
+      },
+      "folds_csv": true,
+      "reported_n_features": 57
+    },
+    "ecg_rf_dual_rich_ds1_ds2": {
+      "summary_sha256": "fa2524f8230c4a8d27b15a3ca07989eca45dabf6649b4d06f7562b49481961d6",
+      "metrics": {
+        "accuracy": 0.945,
+        "precision_0": 0.961,
+        "recall_0": 0.9809,
+        "f1_0": 0.9708,
+        "precision_1": 0.2905,
+        "recall_1": 0.1552,
+        "f1_1": 0.2023,
+        "precision_2": 0.9285,
+        "recall_2": 0.9801,
+        "f1_2": 0.9536,
+        "precision_3": 0.8054,
+        "recall_3": 0.3093,
+        "f1_3": 0.4469,
+        "macro_precision": 0.7267,
+        "macro_recall": 0.7054,
+        "macro_f1": 0.7089
+      },
+      "folds_csv": true,
+      "reported_n_features": 171
+    },
+    "ecg_rf_plain_ds1_ds2": {
+      "summary_sha256": "f2eae8dd29e0a69a514cfc8bc20278d6f1b2f2d4f0a5cb206bbb42bc7ce110b2",
+      "metrics": {
+        "accuracy": 0.8816,
+        "precision_0": 0.9606,
+        "recall_0": 0.9091,
+        "f1_0": 0.9341,
+        "precision_1": 0.1842,
+        "recall_1": 0.158,
+        "f1_1": 0.1701,
+        "precision_2": 0.8566,
+        "recall_2": 0.9627,
+        "f1_2": 0.9065,
+        "precision_3": 0.074,
+        "recall_3": 0.5,
+        "f1_3": 0.1289,
+        "macro_precision": 0.6671,
+        "macro_recall": 0.6766,
+        "macro_f1": 0.6702
+      },
+      "folds_csv": true,
+      "reported_n_features": 57
+    },
+    "ecg_rf_rich_ds1_cv": {
+      "summary_sha256": "7239a3dd305a6fb1d19efb62a5fde08c0ef55a2ab19606fcb0aa4f3dea66ea8e",
+      "metrics": {
+        "accuracy": 0.9339,
+        "precision_0": 0.982,
+        "recall_0": 0.9496,
+        "f1_0": 0.9648,
+        "precision_1": 0.5298,
+        "recall_1": 0.4068,
+        "f1_1": 0.417,
+        "precision_2": 0.7616,
+        "recall_2": 0.9453,
+        "f1_2": 0.8186,
+        "precision_3": 0.2963,
+        "recall_3": 0.1553,
+        "f1_3": 0.1419,
+        "macro_precision": 0.7578,
+        "macro_recall": 0.7672,
+        "macro_f1": 0.7335,
+        "accuracy_std": 0.0437,
+        "precision_0_std": 0.015,
+        "recall_0_std": 0.0532,
+        "f1_0_std": 0.0265,
+        "precision_1_std": 0.443,
+        "recall_1_std": 0.2528,
+        "f1_1_std": 0.3449,
+        "precision_2_std": 0.2354,
+        "recall_2_std": 0.1029,
+        "f1_2_std": 0.1432,
+        "precision_3_std": 0.3984,
+        "recall_3_std": 0.2275,
+        "f1_3_std": 0.1862,
+        "macro_precision_std": 0.1775,
+        "macro_recall_std": 0.066,
+        "macro_f1_std": 0.1339
+      },
+      "folds_csv": true,
+      "reported_n_features": 90
+    },
+    "ecg_rf_rich_ds1_ds2": {
+      "summary_sha256": "a9135f680927e31f6d47a9a09d1c44b5fdbfac2556b225bb66733605cc46044f",
+      "metrics": {
+        "accuracy": 0.9372,
+        "precision_0": 0.9614,
+        "recall_0": 0.9716,
+        "f1_0": 0.9665,
+        "precision_1": 0.2292,
+        "recall_1": 0.1727,
+        "f1_1": 0.197,
+        "precision_2": 0.9144,
+        "recall_2": 0.972,
+        "f1_2": 0.9423,
+        "precision_3": 0.7836,
+        "recall_3": 0.3454,
+        "f1_3": 0.4794,
+        "macro_precision": 0.7017,
+        "macro_recall": 0.7054,
+        "macro_f1": 0.7019
+      },
+      "folds_csv": true,
+      "reported_n_features": 90
+    },
+    "eeg_cnn": {
+      "summary_sha256": "10a62cc4f023c1c2720f63056da34160a654952e9bdc68ee2fa10bc4bb334ac5",
+      "metrics": {
+        "accuracy": 0.9794,
+        "precision": 0.9289,
+        "recall": 0.9752,
+        "f1": 0.9507,
+        "roc_auc": 0.9951,
+        "accuracy_std": 0.0176,
+        "precision_std": 0.0642,
+        "recall_std": 0.0281,
+        "f1_std": 0.0411,
+        "roc_auc_std": 0.0059
+      },
+      "folds_csv": true,
+      "reported_n_features": 1
+    },
+    "eeg_cnn_5class": {
+      "summary_sha256": "3cb11f4d29b1357194edf529e6859bc6c8390015c80d25ba97426a331622981b",
+      "metrics": {
+        "accuracy": 0.7213,
+        "precision_1": 0.9259,
+        "recall_1": 0.9964,
+        "f1_1": 0.9599,
+        "precision_2": 0.754,
+        "recall_2": 0.2904,
+        "f1_2": 0.4193,
+        "precision_3": 0.3555,
+        "recall_3": 0.7484,
+        "f1_3": 0.482,
+        "precision_4": 0.8178,
+        "recall_4": 0.9174,
+        "f1_4": 0.8648,
+        "precision_5": 0.9004,
+        "recall_5": 0.8514,
+        "f1_5": 0.8752,
+        "macro_precision": 0.7507,
+        "macro_recall": 0.7608,
+        "macro_f1": 0.7202
+      },
+      "folds_csv": true,
+      "reported_n_features": 1
+    },
+    "eeg_focal_cnn": {
+      "summary_sha256": "1dca9b884be718afc5b21ba0ba6eb59668b785fa13d84d4cb624f6173077f48c",
+      "metrics": {
+        "accuracy": 0.9585,
+        "precision": 0.9644,
+        "recall": 0.9522,
+        "f1": 0.9582,
+        "roc_auc": 0.993,
+        "accuracy_std": 0.0252,
+        "precision_std": 0.026,
+        "recall_std": 0.0288,
+        "f1_std": 0.0256,
+        "roc_auc_std": 0.0066
+      },
+      "folds_csv": true,
+      "reported_n_features": 1
+    },
+    "eeg_focal_rf": {
+      "summary_sha256": "b25d3993931c6149ebb5c56fa840ebb43051e3a2ca9641774802535dc355aa0b",
+      "metrics": {
+        "accuracy": 0.962,
+        "precision": 0.9593,
+        "recall": 0.9652,
+        "f1": 0.9621,
+        "roc_auc": 0.9941,
+        "accuracy_std": 0.0164,
+        "precision_std": 0.023,
+        "recall_std": 0.0196,
+        "f1_std": 0.0164,
+        "roc_auc_std": 0.0057
+      },
+      "folds_csv": true,
+      "reported_n_features": 21
+    },
+    "eeg_focal_rf_complexity": {
+      "summary_sha256": "a35a950c5344d06bc3dcff1fbc54454a89edd281a784feb977b4da17681095c5",
+      "metrics": {
+        "accuracy": 0.9683,
+        "precision": 0.9682,
+        "recall": 0.9687,
+        "f1": 0.9683,
+        "roc_auc": 0.9955,
+        "accuracy_std": 0.0178,
+        "precision_std": 0.0237,
+        "recall_std": 0.0198,
+        "f1_std": 0.0178,
+        "roc_auc_std": 0.005
+      },
+      "folds_csv": true,
+      "reported_n_features": 28
+    },
+    "eeg_gamma_ablation": {
+      "summary_sha256": "1349fa83cd23b5c82b75114520497b0d95a597df8bf3918702a55e46f11fb26e",
+      "metrics": null,
+      "folds_csv": false,
+      "reported_n_features": null
+    },
+    "eeg_interictal_cnn": {
+      "summary_sha256": "9c8d6278c6f8e63286026acf4e41de12438a35dc24a4508f0b24c48bef8b8601",
+      "metrics": {
+        "accuracy": 0.9735,
+        "precision": 0.9536,
+        "recall": 0.9683,
+        "f1": 0.9606,
+        "roc_auc": 0.9957,
+        "accuracy_std": 0.0095,
+        "precision_std": 0.0269,
+        "recall_std": 0.0139,
+        "f1_std": 0.0137,
+        "roc_auc_std": 0.003
+      },
+      "folds_csv": true,
+      "reported_n_features": 1
+    },
+    "eeg_interictal_logreg": {
+      "summary_sha256": "b9f0b4aeee0509f76d9daf3734081d7ef410ce6cf4aa3e7f840210dd68ebbd3b",
+      "metrics": {
+        "accuracy": 0.9541,
+        "precision": 0.9308,
+        "recall": 0.9326,
+        "f1": 0.9311,
+        "roc_auc": 0.9899,
+        "accuracy_std": 0.0109,
+        "precision_std": 0.027,
+        "recall_std": 0.0366,
+        "f1_std": 0.0168,
+        "roc_auc_std": 0.0051
+      },
+      "folds_csv": true,
+      "reported_n_features": 21
+    },
+    "eeg_interictal_rf": {
+      "summary_sha256": "05bf93be6dbda73393f24d9420aba8df9a000f3148134e6388a8175c7b714a46",
+      "metrics": {
+        "accuracy": 0.9619,
+        "precision": 0.9388,
+        "recall": 0.9491,
+        "f1": 0.9433,
+        "roc_auc": 0.9943,
+        "accuracy_std": 0.0098,
+        "precision_std": 0.0332,
+        "recall_std": 0.0296,
+        "f1_std": 0.0141,
+        "roc_auc_std": 0.003
+      },
+      "folds_csv": true,
+      "reported_n_features": 21
+    },
+    "eeg_interictal_rf_complexity": {
+      "summary_sha256": "f0167c9e7748844fc1024621d63b6d81663bf97fe4cfd79a63af25c6a927b866",
+      "metrics": {
+        "accuracy": 0.9709,
+        "precision": 0.9519,
+        "recall": 0.963,
+        "f1": 0.9568,
+        "roc_auc": 0.9967,
+        "accuracy_std": 0.0102,
+        "precision_std": 0.0378,
+        "recall_std": 0.0205,
+        "f1_std": 0.0141,
+        "roc_auc_std": 0.0021
+      },
+      "folds_csv": true,
+      "reported_n_features": 28
+    },
+    "eeg_interictal_rf_nested": {
+      "summary_sha256": "3345c62a1e88123dd623eb5ee4b9660c0b13f5d9879119913c64efa70c62369d",
+      "metrics": {
+        "accuracy": 0.9706,
+        "precision": 0.949,
+        "recall": 0.9657,
+        "f1": 0.9566,
+        "roc_auc": 0.9962,
+        "inner_best_score": 0.9536,
+        "selection_gap": -0.003,
+        "accuracy_std": 0.0115,
+        "precision_std": 0.0403,
+        "recall_std": 0.0189,
+        "f1_std": 0.0159,
+        "roc_auc_std": 0.0026,
+        "inner_best_score_std": 0.0043,
+        "selection_gap_std": 0.0181
+      },
+      "folds_csv": true,
+      "reported_n_features": 28
+    },
+    "eeg_logreg": {
+      "summary_sha256": "15108e265dc6747195467342dfde2bf2dbb206626a842887642d30f7c01593e0",
+      "metrics": {
+        "accuracy": 0.9673,
+        "precision": 0.894,
+        "recall": 0.9526,
+        "f1": 0.9217,
+        "roc_auc": 0.9915,
+        "accuracy_std": 0.0207,
+        "precision_std": 0.0671,
+        "recall_std": 0.0427,
+        "f1_std": 0.0491,
+        "roc_auc_std": 0.009
+      },
+      "folds_csv": true,
+      "reported_n_features": 21
+    },
+    "eeg_random_forest": {
+      "summary_sha256": "3711d46dda352b80e03a9f3318e5b82324413850d363565386feba27cf3d3412",
+      "metrics": {
+        "accuracy": 0.9748,
+        "precision": 0.9312,
+        "recall": 0.9443,
+        "f1": 0.9376,
+        "roc_auc": 0.9951,
+        "accuracy_std": 0.0192,
+        "precision_std": 0.053,
+        "recall_std": 0.0448,
+        "f1_std": 0.0475,
+        "roc_auc_std": 0.006
+      },
+      "folds_csv": true,
+      "reported_n_features": 21
+    },
+    "eeg_rf_5class": {
+      "summary_sha256": "56535a85bc5fb31e62a591f34c66775e84381d57e4702bfaeb3a7169bd3a9578",
+      "metrics": {
+        "accuracy": 0.7543,
+        "precision_1": 0.9092,
+        "recall_1": 0.9982,
+        "f1_1": 0.9516,
+        "precision_2": 0.7763,
+        "recall_2": 0.5497,
+        "f1_2": 0.6436,
+        "precision_3": 0.5,
+        "recall_3": 0.6118,
+        "f1_3": 0.5503,
+        "precision_4": 0.686,
+        "recall_4": 0.7696,
+        "f1_4": 0.7254,
+        "precision_5": 0.7782,
+        "recall_5": 0.8261,
+        "f1_5": 0.8014,
+        "macro_precision": 0.73,
+        "macro_recall": 0.7511,
+        "macro_f1": 0.7345
+      },
+      "folds_csv": true,
+      "reported_n_features": 21
+    },
+    "heart_logreg": {
+      "summary_sha256": "554dd988c1788a7475904efe2ecafd1af11ed47d7820a6b8e33824e44029c9e0",
+      "metrics": {
+        "accuracy": 0.8415,
+        "precision": 0.8498,
+        "recall": 0.7979,
+        "f1": 0.8206,
+        "roc_auc": 0.9139,
+        "accuracy_std": 0.0451,
+        "precision_std": 0.0645,
+        "recall_std": 0.0851,
+        "f1_std": 0.0554,
+        "roc_auc_std": 0.024
+      },
+      "folds_csv": true,
+      "reported_n_features": 13
+    },
+    "heart_logreg_nested": {
+      "summary_sha256": "f03d7241e31706ea854d20ce46fca2eb8a8710d0bdb0f09074c553b3c9185fa8",
+      "metrics": {
+        "accuracy": 0.8547,
+        "precision": 0.8575,
+        "recall": 0.8196,
+        "f1": 0.8364,
+        "roc_auc": 0.9201,
+        "inner_best_score": 0.9126,
+        "selection_gap": -0.0075,
+        "accuracy_std": 0.0413,
+        "precision_std": 0.0391,
+        "recall_std": 0.0858,
+        "f1_std": 0.0509,
+        "roc_auc_std": 0.025,
+        "inner_best_score_std": 0.0065,
+        "selection_gap_std": 0.0306
+      },
+      "folds_csv": true,
+      "reported_n_features": 13
+    },
+    "heart_rf": {
+      "summary_sha256": "d1c3d663426dd0bbc868dcd0174dcb5d5087f4ca5483bed494900ddd14406977",
+      "metrics": {
+        "accuracy": 0.8449,
+        "precision": 0.8421,
+        "recall": 0.8201,
+        "f1": 0.8292,
+        "roc_auc": 0.9134,
+        "accuracy_std": 0.0246,
+        "precision_std": 0.0529,
+        "recall_std": 0.0438,
+        "f1_std": 0.0239,
+        "roc_auc_std": 0.0249
+      },
+      "folds_csv": true,
+      "reported_n_features": 13
+    },
+    "heart_rf_nested": {
+      "summary_sha256": "aed16975fe7f5b6ffbd9685b563d4cbaba12d38e1f0427096ef600b6c265455b",
+      "metrics": {
+        "accuracy": 0.8252,
+        "precision": 0.8155,
+        "recall": 0.8056,
+        "f1": 0.809,
+        "roc_auc": 0.9071,
+        "inner_best_score": 0.9126,
+        "selection_gap": 0.0055,
+        "accuracy_std": 0.0242,
+        "precision_std": 0.0579,
+        "recall_std": 0.0334,
+        "f1_std": 0.0236,
+        "roc_auc_std": 0.025,
+        "inner_best_score_std": 0.0104,
+        "selection_gap_std": 0.0323
+      },
+      "folds_csv": true,
+      "reported_n_features": 13
+    }
+  },
+  "benchmarks": {
+    "heart_logreg": {
+      "status": "Reproduced",
+      "config": "configs/heart_logreg.yaml",
+      "config_sha256": "da620406e4d3cc70502a54214fe6046ea2ce013ee61044669bc52ec1f7c49470",
+      "seconds": 0.304507900000317,
+      "historical_output": "outputs/heart_logreg/summary.json",
+      "sources": [
+        "README.md#L96",
+        "docs/model_card_heart.md#L59",
+        "docs/nested_bootstrap_summary.json"
+      ],
+      "reported": {
+        "accuracy": 0.8415,
+        "precision": 0.8498,
+        "recall": 0.7979,
+        "f1": 0.8206,
+        "roc_auc": 0.9139,
+        "accuracy_std": 0.0451,
+        "precision_std": 0.0645,
+        "recall_std": 0.0851,
+        "f1_std": 0.0554,
+        "roc_auc_std": 0.024
+      },
+      "reproduced": {
+        "accuracy": 0.8415,
+        "precision": 0.8498,
+        "recall": 0.7979,
+        "f1": 0.8206,
+        "roc_auc": 0.9139,
+        "accuracy_std": 0.0451,
+        "precision_std": 0.0645,
+        "recall_std": 0.0851,
+        "f1_std": 0.0554,
+        "roc_auc_std": 0.024
+      },
+      "delta_at_4dp": {
+        "accuracy": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "roc_auc": 0.0,
+        "accuracy_std": 0.0,
+        "precision_std": 0.0,
+        "recall_std": 0.0,
+        "f1_std": 0.0,
+        "roc_auc_std": 0.0
+      },
+      "fold_table_equal": true
+    },
+    "heart_logreg_nested": {
+      "status": "Reproduced",
+      "config": "configs/heart_logreg_nested.yaml",
+      "config_sha256": "a21784dfff9f13847acc73ca075be521ae53437e23c90b9474b0783a552b7d4f",
+      "seconds": 4.323974100001578,
+      "historical_output": "outputs/heart_logreg_nested/summary.json",
+      "sources": [
+        "README.md#L156",
+        "docs/model_card_heart.md#L71",
+        "docs/nested_bootstrap_summary.json"
+      ],
+      "reported": {
+        "accuracy": 0.8547,
+        "precision": 0.8575,
+        "recall": 0.8196,
+        "f1": 0.8364,
+        "roc_auc": 0.9201,
+        "inner_best_score": 0.9126,
+        "selection_gap": -0.0075,
+        "accuracy_std": 0.0413,
+        "precision_std": 0.0391,
+        "recall_std": 0.0858,
+        "f1_std": 0.0509,
+        "roc_auc_std": 0.025,
+        "inner_best_score_std": 0.0065,
+        "selection_gap_std": 0.0306
+      },
+      "reproduced": {
+        "accuracy": 0.8547,
+        "precision": 0.8575,
+        "recall": 0.8196,
+        "f1": 0.8364,
+        "roc_auc": 0.9201,
+        "inner_best_score": 0.9126,
+        "selection_gap": -0.0075,
+        "accuracy_std": 0.0413,
+        "precision_std": 0.0391,
+        "recall_std": 0.0858,
+        "f1_std": 0.0509,
+        "roc_auc_std": 0.025,
+        "inner_best_score_std": 0.0065,
+        "selection_gap_std": 0.0306
+      },
+      "delta_at_4dp": {
+        "accuracy": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "roc_auc": 0.0,
+        "inner_best_score": 0.0,
+        "selection_gap": 0.0,
+        "accuracy_std": 0.0,
+        "precision_std": 0.0,
+        "recall_std": 0.0,
+        "f1_std": 0.0,
+        "roc_auc_std": 0.0,
+        "inner_best_score_std": 0.0,
+        "selection_gap_std": 0.0
+      },
+      "fold_table_equal": true
+    },
+    "eeg_rf": {
+      "status": "Reproduced",
+      "config": "configs/eeg_rf.yaml",
+      "config_sha256": "12d24c07bfc41cfc65bfe68e5e65380a91ec93640adc6d088aafa6cbb8ecba8a",
+      "seconds": 12.714764000000287,
+      "historical_output": "outputs/eeg_random_forest/summary.json",
+      "sources": [
+        "README.md#L27",
+        "docs/model_card_eeg.md#L93",
+        "docs/EEG.md#L19"
+      ],
+      "reported": {
+        "accuracy": 0.9748,
+        "precision": 0.9312,
+        "recall": 0.9443,
+        "f1": 0.9376,
+        "roc_auc": 0.9951,
+        "accuracy_std": 0.0192,
+        "precision_std": 0.053,
+        "recall_std": 0.0448,
+        "f1_std": 0.0475,
+        "roc_auc_std": 0.006
+      },
+      "reproduced": {
+        "accuracy": 0.9748,
+        "precision": 0.9312,
+        "recall": 0.9443,
+        "f1": 0.9376,
+        "roc_auc": 0.9951,
+        "accuracy_std": 0.0192,
+        "precision_std": 0.053,
+        "recall_std": 0.0448,
+        "f1_std": 0.0475,
+        "roc_auc_std": 0.006
+      },
+      "delta_at_4dp": {
+        "accuracy": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "roc_auc": 0.0,
+        "accuracy_std": 0.0,
+        "precision_std": 0.0,
+        "recall_std": 0.0,
+        "f1_std": 0.0,
+        "roc_auc_std": 0.0
+      },
+      "fold_table_equal": true
+    },
+    "chbmit_logreg": {
+      "status": "Reproduced",
+      "config": "configs/chbmit_logreg.yaml",
+      "config_sha256": "3a0fb41a3627d713a83d0e17aadb5484ee18268a556c713015c6fc4167ac6ae6",
+      "seconds": 21.79653700000017,
+      "historical_output": "outputs/chbmit_logreg/summary.json",
+      "sources": [
+        "README.md#L64",
+        "docs/model_card_chbmit.md#L99",
+        "docs/chbmit_summary.json"
+      ],
+      "reported": {
+        "accuracy": 0.7854,
+        "precision": 0.3277,
+        "recall": 0.6902,
+        "f1": 0.4116,
+        "roc_auc": 0.809,
+        "accuracy_std": 0.1615,
+        "precision_std": 0.219,
+        "recall_std": 0.268,
+        "f1_std": 0.2065,
+        "roc_auc_std": 0.1771
+      },
+      "reproduced": {
+        "accuracy": 0.7854,
+        "precision": 0.3277,
+        "recall": 0.6902,
+        "f1": 0.4116,
+        "roc_auc": 0.809,
+        "accuracy_std": 0.1615,
+        "precision_std": 0.219,
+        "recall_std": 0.268,
+        "f1_std": 0.2065,
+        "roc_auc_std": 0.1771
+      },
+      "delta_at_4dp": {
+        "accuracy": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "roc_auc": 0.0,
+        "accuracy_std": 0.0,
+        "precision_std": 0.0,
+        "recall_std": 0.0,
+        "f1_std": 0.0,
+        "roc_auc_std": 0.0
+      },
+      "fold_table_equal": true
+    },
+    "ecg_hist_gb_rich": {
+      "status": "Reproduced",
+      "config": "configs/ecg_hist_gb_rich.yaml",
+      "config_sha256": "ef7026ca4c6cef799901eda0e232841a09e6521d21d33fb39d5d89771b9ebab8",
+      "seconds": 33.52372660000037,
+      "historical_output": "outputs/ecg_hist_gb_rich_ds1_ds2/summary.json",
+      "sources": [
+        "README.md#L82",
+        "docs/model_card_ecg.md#L111",
+        "docs/ECG.md#L80",
+        "docs/nested_bootstrap_summary.json"
+      ],
+      "reported": {
+        "accuracy": 0.937,
+        "precision_0": 0.9616,
+        "recall_0": 0.9716,
+        "f1_0": 0.9666,
+        "precision_1": 0.2117,
+        "recall_1": 0.1688,
+        "f1_1": 0.1879,
+        "precision_2": 0.9471,
+        "recall_2": 0.9627,
+        "f1_2": 0.9549,
+        "precision_3": 0.652,
+        "recall_3": 0.4201,
+        "f1_3": 0.511,
+        "macro_precision": 0.7068,
+        "macro_recall": 0.701,
+        "macro_f1": 0.7031
+      },
+      "reproduced": {
+        "accuracy": 0.937012947785989,
+        "precision_0": 0.9616340235030778,
+        "recall_0": 0.9715726627165407,
+        "f1_0": 0.9665777957769454,
+        "precision_1": 0.21174863387978143,
+        "recall_1": 0.16884531590413943,
+        "f1_1": 0.18787878787878787,
+        "precision_2": 0.9471271393643031,
+        "recall_2": 0.9627213420316869,
+        "f1_2": 0.9548605761824064,
+        "precision_3": 0.652,
+        "recall_3": 0.42010309278350516,
+        "f1_3": 0.5109717868338558,
+        "macro_precision": 0.7068365989157207,
+        "macro_recall": 0.7010464402174558,
+        "macro_f1": 0.7031057199460465
+      },
+      "delta_at_4dp": {
+        "accuracy": 0.0,
+        "precision_0": 0.0,
+        "recall_0": 0.0,
+        "f1_0": 0.0,
+        "precision_1": 0.0,
+        "recall_1": 0.0,
+        "f1_1": 0.0,
+        "precision_2": 0.0,
+        "recall_2": 0.0,
+        "f1_2": 0.0,
+        "precision_3": 0.0,
+        "recall_3": 0.0,
+        "f1_3": 0.0,
+        "macro_precision": 0.0,
+        "macro_recall": 0.0,
+        "macro_f1": 0.0
+      },
+      "fold_table_equal": null
+    }
+  },
+  "reported_secondary": {
+    "heart_paired": {
+      "metric": "roc_auc",
+      "estimate_a": 0.9089752588173364,
+      "estimate_b": 0.9170029829794701,
+      "diff": 0.00802772416213371,
+      "ci_low": 0.00043777282851003175,
+      "ci_high": 0.015586821022079263,
+      "se": 0.0038797192787922785,
+      "p_value": 0.03698150924537731,
+      "n_samples": 303,
+      "n_units": 303,
+      "clustered": false,
+      "n_boot": 2000,
+      "n_valid": 2000,
+      "ci": 0.95
+    },
+    "chb_logreg_oof": {
+      "n_samples": 4037,
+      "n_units": 10,
+      "clustered": true,
+      "n_boot": 2000,
+      "ci": 0.95,
+      "metrics": {
+        "accuracy": {
+          "estimate": 0.7815209313846916,
+          "ci_low": 0.6537298890592957,
+          "ci_high": 0.8897342908581078,
+          "se": 0.06195725701489744,
+          "n_valid": 2000
+        },
+        "precision": {
+          "estimate": 0.24378109452736318,
+          "ci_low": 0.18054730813395903,
+          "ci_high": 0.42463071638159305,
+          "se": 0.06498995013756856,
+          "n_valid": 2000
+        },
+        "recall": {
+          "estimate": 0.667574931880109,
+          "ci_low": 0.4527376475328644,
+          "ci_high": 0.9077201257861633,
+          "se": 0.12078469643655643,
+          "n_valid": 2000
+        },
+        "f1": {
+          "estimate": 0.35714285714285715,
+          "ci_low": 0.28487545846323126,
+          "ci_high": 0.5260479537454897,
+          "se": 0.0615658479888899,
+          "n_valid": 2000
+        },
+        "roc_auc": {
+          "estimate": 0.7738159760633756,
+          "ci_low": 0.6628440356809892,
+          "ci_high": 0.9092742734912975,
+          "se": 0.06654764458278328,
+          "n_valid": 2000
+        }
+      }
+    },
+    "histgb_ds2": {
+      "n_samples": 49661,
+      "n_units": 22,
+      "clustered": true,
+      "n_boot": 2000,
+      "ci": 0.95,
+      "metrics": {
+        "accuracy": {
+          "estimate": 0.937012947785989,
+          "ci_low": 0.8690003728806136,
+          "ci_high": 0.9812525467145397,
+          "se": 0.029540325723268205,
+          "n_valid": 2000
+        },
+        "macro_f1": {
+          "estimate": 0.7031057199460465,
+          "ci_low": 0.6441739517771536,
+          "ci_high": 0.7961513733514124,
+          "se": 0.042493078723520775,
+          "n_valid": 2000
+        },
+        "f1_0": {
+          "estimate": 0.9665777957769454,
+          "ci_low": 0.9264623163807524,
+          "ci_high": 0.9912790233337773,
+          "se": 0.017111824054718974,
+          "n_valid": 2000
+        },
+        "f1_1": {
+          "estimate": 0.18787878787878787,
+          "ci_low": 0.04552147477853335,
+          "ci_high": 0.4483088590522967,
+          "se": 0.11343938442343435,
+          "n_valid": 2000
+        },
+        "f1_2": {
+          "estimate": 0.9548605761824064,
+          "ci_low": 0.8748435379450007,
+          "ci_high": 0.9828688048461715,
+          "se": 0.028652720776407327,
+          "n_valid": 2000
+        }
+      }
+    },
+    "rf_lopo": {
+      "summary": {
+        "accuracy": 0.9122,
+        "accuracy_std": 0.0882,
+        "precision": 0.8052,
+        "precision_std": 0.2817,
+        "recall": 0.5642,
+        "recall_std": 0.3587,
+        "f1": 0.5368,
+        "f1_std": 0.2788,
+        "fpr": 0.053,
+        "fpr_std": 0.1119,
+        "roc_auc": 0.9161,
+        "roc_auc_std": 0.0966
+      },
+      "per_patient": [
+        {
+          "patient": "chb01",
+          "n_samples": 187,
+          "n_pos": 17,
+          "n_neg": 170,
+          "accuracy": 0.9572,
+          "precision": 1.0,
+          "recall": 0.5294,
+          "f1": 0.6923,
+          "fpr": 0.0,
+          "roc_auc": 0.995
+        },
+        {
+          "patient": "chb02",
+          "n_samples": 451,
+          "n_pos": 41,
+          "n_neg": 410,
+          "accuracy": 0.6896,
+          "precision": 0.2203,
+          "recall": 0.9512,
+          "f1": 0.3578,
+          "fpr": 0.3366,
+          "roc_auc": 0.9615
+        },
+        {
+          "patient": "chb03",
+          "n_samples": 330,
+          "n_pos": 30,
+          "n_neg": 300,
+          "accuracy": 0.9303,
+          "precision": 0.8182,
+          "recall": 0.3,
+          "f1": 0.439,
+          "fpr": 0.0067,
+          "roc_auc": 0.8814
+        },
+        {
+          "patient": "chb05",
+          "n_samples": 627,
+          "n_pos": 57,
+          "n_neg": 570,
+          "accuracy": 0.8469,
+          "precision": 0.3691,
+          "recall": 0.9649,
+          "f1": 0.534,
+          "fpr": 0.1649,
+          "roc_auc": 0.971
+        },
+        {
+          "patient": "chb08",
+          "n_samples": 1001,
+          "n_pos": 91,
+          "n_neg": 910,
+          "accuracy": 0.9271,
+          "precision": 0.8,
+          "recall": 0.2637,
+          "f1": 0.3967,
+          "fpr": 0.0066,
+          "roc_auc": 0.7344
+        },
+        {
+          "patient": "chb11",
+          "n_samples": 154,
+          "n_pos": 14,
+          "n_neg": 140,
+          "accuracy": 0.987,
+          "precision": 1.0,
+          "recall": 0.8571,
+          "f1": 0.9231,
+          "fpr": 0.0,
+          "roc_auc": 0.9995
+        },
+        {
+          "patient": "chb18",
+          "n_samples": 231,
+          "n_pos": 21,
+          "n_neg": 210,
+          "accuracy": 0.9134,
+          "precision": 1.0,
+          "recall": 0.0476,
+          "f1": 0.0909,
+          "fpr": 0.0,
+          "roc_auc": 0.7862
+        },
+        {
+          "patient": "chb19",
+          "n_samples": 418,
+          "n_pos": 38,
+          "n_neg": 380,
+          "accuracy": 0.9617,
+          "precision": 0.9583,
+          "recall": 0.6053,
+          "f1": 0.7419,
+          "fpr": 0.0026,
+          "roc_auc": 0.9792
+        },
+        {
+          "patient": "chb20",
+          "n_samples": 286,
+          "n_pos": 26,
+          "n_neg": 260,
+          "accuracy": 0.9231,
+          "precision": 1.0,
+          "recall": 0.1538,
+          "f1": 0.2667,
+          "fpr": 0.0,
+          "roc_auc": 0.854
+        },
+        {
+          "patient": "chb22",
+          "n_samples": 352,
+          "n_pos": 32,
+          "n_neg": 320,
+          "accuracy": 0.9858,
+          "precision": 0.8857,
+          "recall": 0.9688,
+          "f1": 0.9254,
+          "fpr": 0.0125,
+          "roc_auc": 0.9984
+        }
+      ]
+    }
+  },
+  "issue_counts": {
+    "total": 37,
+    "by_category": {
+      "Confirmed bug": 8,
+      "Methodological limitation": 13,
+      "Potential risk": 8,
+      "Future improvement": 3,
+      "Documentation inconsistency": 5
+    },
+    "by_severity": {
+      "CRITICAL": 1,
+      "HIGH": 11,
+      "MEDIUM": 23,
+      "LOW": 2,
+      "INFORMATIONAL": 0
+    },
+    "confirmed": 26,
+    "confirmed_by_severity": {
+      "CRITICAL": 1,
+      "HIGH": 8,
+      "MEDIUM": 15,
+      "LOW": 2,
+      "INFORMATIONAL": 0
+    },
+    "confirmed_definition": [
+      "Confirmed bug",
+      "Documentation inconsistency",
+      "Methodological limitation"
+    ],
+    "confirmed_bugs": 8
+  },
+  "issues": {
+    "SCI-001": {
+      "severity": "CRITICAL",
+      "category": "Confirmed bug",
+      "file": "src/biomed/datasets/mitbih.py",
+      "lines": "33-39,58,208-219",
+      "finding": "MITBIHDataset.load emits record IDs as split IDs. DS1 201 and DS2 202 share a person.",
+      "priority": "P0"
+    },
+    "SCI-002": {
+      "severity": "HIGH",
+      "category": "Confirmed bug",
+      "file": "scripts/tune_ecg_class_s.py",
+      "lines": "131-188,312-358",
+      "finding": "analyze_oof_model re-splits a single OOF matrix. Training scores of the second stage depend on outer test labels through base fits.",
+      "priority": "P0"
+    },
+    "SCI-003": {
+      "severity": "HIGH",
+      "category": "Methodological limitation",
+      "file": "src/biomed/datasets/chbmit.py",
+      "lines": "21-34,293-332,371-385",
+      "finding": "DEFAULT_COHORT_FILES selects only seizure files. _extract_file_windows uses labels to thin negatives across every split and drops timestamps.",
+      "priority": "P0"
+    },
+    "SCI-004": {
+      "severity": "HIGH",
+      "category": "Confirmed bug",
+      "file": "src/biomed/datasets/chbmit.py",
+      "lines": "170-191,370-374",
+      "finding": "load maps an absent summary entry to an empty event list. parse_summary ignores declared counts.",
+      "priority": "P0"
+    },
+    "SCI-005": {
+      "severity": "HIGH",
+      "category": "Potential risk",
+      "file": "src/biomed/datasets/chbmit.py",
+      "lines": "21-35,225-249,385",
+      "finding": "_discover_patient_files scans all case folders and load uses folder IDs. No chb01/chb21 canonicalization.",
+      "priority": "P0"
+    },
+    "SCI-006": {
+      "severity": "HIGH",
+      "category": "Methodological limitation",
+      "file": "src/biomed/datasets/mitbih.py",
+      "lines": "44-46,141-177",
+      "finding": "_beats_of_record filters the entire signal and needs reference annotations, a post-R segment and the next RR.",
+      "priority": "P1"
+    },
+    "SCI-007": {
+      "severity": "HIGH",
+      "category": "Methodological limitation",
+      "file": "src/biomed/datasets/chbmit.py",
+      "lines": "258-291",
+      "finding": "_preprocess_signal applies forward-backward filtering before windowing.",
+      "priority": "P1"
+    },
+    "SCI-008": {
+      "severity": "MEDIUM",
+      "category": "Methodological limitation",
+      "file": "src/biomed/models/sklearn_models.py",
+      "lines": "22-24",
+      "finding": "MODELS hist_gb retains automatic row validation. The stored ECG estimator stopped at 36 iterations.",
+      "priority": "P1"
+    },
+    "SCI-009": {
+      "severity": "MEDIUM",
+      "category": "Methodological limitation",
+      "file": "src/biomed/features/signal.py",
+      "lines": "79-101",
+      "finding": "SignalWaveformFeatures.fit uses outer training data before CNN validation or internal calibration splits.",
+      "priority": "P1"
+    },
+    "SCI-010": {
+      "severity": "MEDIUM",
+      "category": "Confirmed bug",
+      "file": "src/biomed/models/torch_cnn.py",
+      "lines": "40-76,133-134",
+      "finding": "_make_val_split falls through to row shuffling for fewer than four groups when n is at least eight.",
+      "priority": "P1"
+    },
+    "SCI-011": {
+      "severity": "MEDIUM",
+      "category": "Confirmed bug",
+      "file": "src/biomed/pipeline.py",
+      "lines": "80-91",
+      "finding": "make_model_builder can wrap a grouped calibrator in an sklearn pipeline. fit_model only checks the top-level flag.",
+      "priority": "P1"
+    },
+    "SCI-012": {
+      "severity": "MEDIUM",
+      "category": "Methodological limitation",
+      "file": "src/biomed/datasets/eeg_bonn.py",
+      "lines": "61-91",
+      "finding": "BonnEEGDataset.load groups by excerpt stem. Person and session identity are unavailable.",
+      "priority": "P1"
+    },
+    "SCI-013": {
+      "severity": "HIGH",
+      "category": "Methodological limitation",
+      "file": "app/streamlit_app.py",
+      "lines": "114-125,163-189,219-224",
+      "finding": "Uploaded beats share one synthetic group and can use constant RR without the training filter. EEG averages all window scores at 0.5.",
+      "priority": "P1"
+    },
+    "STAT-001": {
+      "severity": "MEDIUM",
+      "category": "Methodological limitation",
+      "file": "src/biomed/evaluation/bootstrap.py",
+      "lines": "255-314,374-449",
+      "finding": "bootstrap_metric_ci and paired_bootstrap_diff resample fixed predictions. Cluster draws pool rows.",
+      "priority": "P1"
+    },
+    "STAT-002": {
+      "severity": "MEDIUM",
+      "category": "Methodological limitation",
+      "file": "src/biomed/evaluation/bootstrap.py",
+      "lines": "427-442",
+      "finding": "paired_bootstrap_diff doubles the smaller uncentered bootstrap sign tail with a plus-one adjustment.",
+      "priority": "P1"
+    },
+    "STAT-003": {
+      "severity": "MEDIUM",
+      "category": "Methodological limitation",
+      "file": "src/biomed/evaluation/bootstrap.py",
+      "lines": "88-113,265-273,380-390",
+      "finding": "_metrics_from_cm_batch fills unsupported class scores with zero. AUC drops single-class draws.",
+      "priority": "P2"
+    },
+    "STAT-004": {
+      "severity": "MEDIUM",
+      "category": "Methodological limitation",
+      "file": "src/biomed/explain.py",
+      "lines": "73-115,158-202",
+      "finding": "permutation_importance_multi and cv_permutation_importance shuffle individual rows across groups.",
+      "priority": "P2"
+    },
+    "STAT-005": {
+      "severity": "HIGH",
+      "category": "Methodological limitation",
+      "file": "docs/ECG.md",
+      "lines": "52-68,72-92,101-109",
+      "finding": "The text acknowledges prior DS2 influence on fixing F weight zero. Many candidates share the holdout.",
+      "priority": "P0"
+    },
+    "STAT-006": {
+      "severity": "MEDIUM",
+      "category": "Methodological limitation",
+      "file": "src/biomed/evaluation/metrics.py",
+      "lines": "28-43",
+      "finding": "compute_metrics averages configured labels only. Four ECG configs also suppress F in predict.",
+      "priority": "P1"
+    },
+    "ENG-001": {
+      "severity": "HIGH",
+      "category": "Potential risk",
+      "file": "src/biomed/train.py",
+      "lines": "12-33,41-46",
+      "finding": "train_final_model fits every loaded row and does not apply holdout masks or nested choices. Output names are reused.",
+      "priority": "P0"
+    },
+    "ENG-002": {
+      "severity": "MEDIUM",
+      "category": "Potential risk",
+      "file": "src/biomed/datasets/mitbih.py",
+      "lines": "184-218",
+      "finding": "load builds cache keys without raw content, root identity or annotation hashes. Sibling roots share the cache directory.",
+      "priority": "P1"
+    },
+    "ENG-003": {
+      "severity": "HIGH",
+      "category": "Future improvement",
+      "file": "src/biomed/features/eeg_multichannel.py",
+      "lines": "160-187",
+      "finding": "MultiChannelEEGFeatures.transform casts the entire tensor to float64 before chunking. CHB loader accumulates all windows.",
+      "priority": "P1"
+    },
+    "ENG-004": {
+      "severity": "MEDIUM",
+      "category": "Confirmed bug",
+      "file": "src/biomed/pipeline.py",
+      "lines": "174-188,223-233",
+      "finding": "run_experiment counts placeholder feature names before stateful fitting.",
+      "priority": "P2"
+    },
+    "ENG-005": {
+      "severity": "MEDIUM",
+      "category": "Confirmed bug",
+      "file": "src/biomed/models/weighted.py",
+      "lines": "21-35",
+      "finding": "WeightedDecisionClassifier exposes compact classes_ but padded probability columns.",
+      "priority": "P1"
+    },
+    "ENG-006": {
+      "severity": "LOW",
+      "category": "Confirmed bug",
+      "file": "src/biomed/data.py",
+      "lines": "77-87",
+      "finding": "SignalBatch.__getitem__ converts index -1 to an empty slice.",
+      "priority": "P2"
+    },
+    "ENG-007": {
+      "severity": "MEDIUM",
+      "category": "Potential risk",
+      "file": "src/biomed/inference.py",
+      "lines": "7-30,48-94",
+      "finding": "parse_signal accepts nonfinite floats. Both parsers materialize entire text and have no project-level resource limits.",
+      "priority": "P1"
+    },
+    "ENG-008": {
+      "severity": "MEDIUM",
+      "category": "Potential risk",
+      "file": "src/biomed/pipeline.py",
+      "lines": "37-46,108-124,219-257",
+      "finding": "load_config lacks a full schema and run_experiment overwrites named results without full run context.",
+      "priority": "P1"
+    },
+    "ENG-009": {
+      "severity": "MEDIUM",
+      "category": "Potential risk",
+      "file": "pyproject.toml",
+      "lines": "5-15",
+      "finding": "Project metadata lists only extras and omits core runtime requirements.",
+      "priority": "P2"
+    },
+    "ENG-010": {
+      "severity": "MEDIUM",
+      "category": "Potential risk",
+      "file": "src/biomed/datasets/chbmit.py",
+      "lines": "51-83,113-136,158-166",
+      "finding": "_match_channels chooses the first duplicate. read_edf skips unit checks and tolerates a zero digital range.",
+      "priority": "P1"
+    },
+    "ENG-011": {
+      "severity": "MEDIUM",
+      "category": "Potential risk",
+      "file": "src/biomed/datasets/mitbih.py",
+      "lines": "86-106,125-153",
+      "finding": "_resolve_channels silently falls back while _lead_names preserves requested names. FS is constant.",
+      "priority": "P2"
+    },
+    "DOC-001": {
+      "severity": "HIGH",
+      "category": "Documentation inconsistency",
+      "file": "docs/model_card_ecg.md",
+      "lines": "7-9,25-35,83-86,103-114,158-164",
+      "finding": "The card calls DS2 strictly unseen despite the 201/202 alias.",
+      "priority": "P0"
+    },
+    "DOC-002": {
+      "severity": "MEDIUM",
+      "category": "Documentation inconsistency",
+      "file": "docs/CHBMIT.md",
+      "lines": "21-32,54-66,115",
+      "finding": "The text implies two patients per fold, an unconditional guard and causal features without distinguishing upstream filtering.",
+      "priority": "P1"
+    },
+    "DOC-003": {
+      "severity": "MEDIUM",
+      "category": "Documentation inconsistency",
+      "file": "app/streamlit_app.py",
+      "lines": "20-25",
+      "finding": "EEG_CLASS_NAMES labels Bonn F as tumor and N as healthy. The study distinguishes seizure focus and contralateral recordings.",
+      "priority": "P1"
+    },
+    "DOC-004": {
+      "severity": "MEDIUM",
+      "category": "Documentation inconsistency",
+      "file": "scripts/select_ecg_weights.py",
+      "lines": "36-40",
+      "finding": "The rationale asserts the opposite decision chronology to docs/ECG.md. Stage B tables also attach fixed weights to varying fold rules.",
+      "priority": "P1"
+    },
+    "DOC-005": {
+      "severity": "LOW",
+      "category": "Documentation inconsistency",
+      "file": "src/biomed/models/calibrated.py",
+      "lines": "82-87,108-119,145-149",
+      "finding": "The sigmoid description specifies log odds but implementation uses log probabilities.",
+      "priority": "P2"
+    },
+    "TEST-001": {
+      "severity": "MEDIUM",
+      "category": "Future improvement",
+      "file": "tests/test_mitbih_subset.py",
+      "lines": "10-33",
+      "finding": "Tests replace real split lists and do not enforce subject identity across the benchmark.",
+      "priority": "P0"
+    },
+    "TEST-002": {
+      "severity": "MEDIUM",
+      "category": "Future improvement",
+      "file": ".github/workflows/tests.yml",
+      "lines": "8-21",
+      "finding": "The single Ubuntu job omits dl, explain and coverage extras and has no Windows matrix.",
+      "priority": "P2"
+    }
+  },
+  "pending_experiments": [
+    "Strict subject-disjoint ECG matrix and recalibration",
+    "Fully nested Stage B with regenerated inner scores",
+    "Continuous annotated CHB coverage and alarm evaluation",
+    "Streaming replay and delay ablations",
+    "Repeated group splits and retraining uncertainty",
+    "Independent external datasets",
+    "Full CNN benchmarks and accelerator validation"
+  ],
+  "limitations": [
+    "Bonn and Cleveland subject identity cannot be verified locally",
+    "No full CNN re-training",
+    "No continuous event scores",
+    "No clean install or external validation"
+  ],
+  "integrity": {
+    "tracked_diff": false,
+    "original_raw_sha256_verified": {
+      "mitbih": 144,
+      "chbmit": 30
+    }
+  },
+  "references": [
+    "https://physionet.org/physiobank/database/html/mitdbdir/intro.htm",
+    "https://physionet.org/content/chbmit/1.0.0/",
+    "https://physionet.org/files/mitdb/1.0.0/SHA256SUMS.txt",
+    "https://physionet.org/files/chbmit/1.0.0/SHA256SUMS.txt",
+    "https://physionet.org/files/chbmit/1.0.0/RECORDS",
+    "https://physionet.org/files/chbmit/1.0.0/RECORDS-WITH-SEIZURES",
+    "https://physionet.org/files/chbmit/1.0.0/chb07/chb07-summary.txt",
+    "https://physionet.org/files/chbmit/1.0.0/chb24/chb24-summary.txt"
+  ],
+  "publication_note": "Historical baseline at the specified commit. Host details, scratch artifacts, cache filenames and individual recording inventories are omitted."
+}

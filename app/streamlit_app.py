@@ -146,8 +146,10 @@ with tab_ecg:
         st.caption(
             f"Input: {beat_len}-sample MLII beat windows around the R peak at "
             f"{ECG_FS} Hz plus pre/post R-R intervals (AAMI classes N, S, V, F; "
-            "model trained on MIT-BIH DS1 only)."
+            "conventional DS2 has 21 subjects unseen in DS1 and one shared subject)."
         )
+        if "provenance" not in ecg_bundle:
+            st.caption("Legacy demo bundle. Training membership is unverified.")
 
         ecg_source = st.radio(
             "ECG beat source",
@@ -201,7 +203,7 @@ with tab_ecg:
             else:
                 X_ecg, y_ecg, g_ecg = get_local_ecg_ds2_data()
                 ecg_cls = st.selectbox(
-                    "AAMI class (DS2 unseen patients)",
+                    "AAMI class (conventional DS2, 22 records)",
                     list(ECG_CLASS_NAMES),
                     format_func=lambda c: ECG_CLASS_NAMES[c],
                     key="ecg_class",
@@ -216,7 +218,10 @@ with tab_ecg:
                 rec_positions = np.where(rec_mask)[0]
                 pos_in_rec = int(np.where(rec_positions == orig_idx)[0][0])
 
-                # Predict with full record context so patient median template & R-R match evaluation.
+                if rec_id == "202":
+                    st.warning("Record 202 shares a subject with DS1 record 201. "
+                               "It is excluded from DS2_STRICT.")
+                # Preserve recording-specific templates and R-R context.
                 rec_proba = predict_proba(
                     ecg_bundle, X_ecg[rec_mask], groups=g_ecg[rec_mask]
                 )
@@ -258,7 +263,7 @@ with tab_ecg:
                 )
                 st.caption(
                     f"True class: {ecg_meta['true_label']} | "
-                    f"DS2 patient record: {ecg_meta['record_id']} | "
+                    f"DS2 record: {ecg_meta['record_id']} | "
                     f"Pre/Post R-R: {prev_ms:.0f} / {next_ms:.0f} ms "
                     f"(~{hr_bpm:.0f} bpm)"
                 )

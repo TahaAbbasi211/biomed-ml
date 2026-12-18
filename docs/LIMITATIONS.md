@@ -26,22 +26,24 @@ Back to [README](../README.md) · [EEG Results](EEG.md) · [CHB-MIT Results](CHB
 | Logistic regression | Gamma capped (30–40 Hz) | 21 | 0.9217 ± 0.0507 | 0.9913 ± 0.0093 |
 | Logistic regression | No gamma (0.5–30 Hz) | 19 | 0.9189 ± 0.0526 | 0.9910 ± 0.0096 |
 
-- Class S (supraventricular) remains the hardest class across unseen patients:
-  the 57-feature RF baseline scores `F1 = 0.1701` on DS2, the 90-feature models
+- Class S (supraventricular) remains difficult on conventional DS2.
+  The 57-feature RF baseline scores `F1 = 0.1701` on DS2, the 90-feature models
   reach `0.1879–0.1970`, and the Hybrid 1D CNN nearly doubles it to `0.3179`
   (recall `0.4172`, precision `0.2568`), which is still far from clinically
   usable.
 - **Offline record-level normalization assumption:** `ECGBeatFeatures`,
   `ECGRhythmFeatures`, `ECGBeatRichFeatures`, and
   `SignalWaveformFeatures(include_group_residual=True)` compute per-record
-  median R-R intervals, centered local R-R windows, and/or per-patient median
-  beat templates across all beats of each recording. Because DS1 and DS2 are
-  patient-disjoint there is zero inter-patient leakage, but the features assume
-  offline access to a patient's full recording rather than causal streaming.
+  median R-R intervals, centered local R-R windows, and/or per-record median
+  templates. These require offline recording context. Conventional DS2 shares
+  a subject with DS1. [DS2_STRICT](ECG_STRICT.md) excludes record 202.
+  Historical class F weight design was informed by DS2 results. The strict
+  subset is internal. Model selection, calibration and early stopping remain
+  under review for Part 1B.
 - The final EEG demo model is trained on all Bonn data, so its score on that
   dataset says nothing about performance; use the cross-validation table above.
-  (By contrast, `models/ecg_hist_gb_rich_ds1_cv.joblib` is trained strictly on
-  DS1 so DS2 beats in the app remain unseen.)
+  The historical ECG demo is associated with a DS1 configuration. Its bundle
+  lacks a training manifest. DS2 has 22 subjects, 21 unseen in DS1.
 - These benchmark datasets (clean short EEG segments, single-lead MIT-BIH beats,
   303-patient Cleveland cohort) are much simpler than prospective clinical
   deployment; nothing here is clinically validated.

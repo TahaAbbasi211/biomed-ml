@@ -8,3 +8,9 @@ __pycache__/
 *.egg-info/
 outputs/
 .coverage
+.pytest_cache/
+
+# Local audit originals. Publication copies live under docs/audit/.
+/baseline.log
+/docs/RESEARCH_AUDIT.md
+/docs/baseline_summary.json

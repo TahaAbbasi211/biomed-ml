@@ -14,10 +14,14 @@ classification, and UCI Cleveland heart disease prediction.
 
 ## Results summary
 
-All benchmarks use group-aware or patient-disjoint splits (never trained demo
-models). Full benchmark tables, protocol details, and figures live in
+Benchmarks use dataset-specific splits. Conventional MIT-BIH evaluation
+shares one subject across training and testing. Protocol details appear in
 [docs/EEG.md](docs/EEG.md), [docs/CHBMIT.md](docs/CHBMIT.md),
 [docs/ECG.md](docs/ECG.md), and the model cards.
+
+The [baseline audit](docs/audit/RESEARCH_AUDIT.md) documents the original
+implementation. The [research roadmap](IMPLEMENTATION_PROGRESS.md) tracks
+subsequent corrections and outstanding questions.
 
 ### Seizure vs. non-seizure EEG (Bonn, 5-fold `StratifiedGroupKFold`, seed 42)
 
@@ -73,7 +77,15 @@ Leave-One-Patient-Out RF spans from `chb22` (`F1 = 0.9254`) down to `chb18`
 [CHB-MIT analysis](docs/chbmit_analysis.png), and
 [docs/chbmit_summary.json](docs/chbmit_summary.json).
 
-### ECG arrhythmia classification (MIT-BIH `DS1 -> DS2`, 22 unseen patients)
+### ECG arrhythmia classification (MIT-BIH, conventional DS1 → DS2)
+
+DS2 has 22 records from 22 subjects. Only 21 are unseen in DS1 because
+records 201 and 202 belong to one person. Historical DS2 scores below
+include record 202. [Strict evaluation](docs/ECG_STRICT.md) keeps DS1
+fixed and excludes 202 from testing. HistGB achieves 0.6987 N/S/V macro-F1
+on 47,527 beats from 21 unseen subjects. Earlier class F weight design
+involved DS2 exposure. Calibration, model selection and internal stopping
+remain under review in Part 1B.
 
 | Model & Features | Config | Accuracy | Macro-F1 (N, S, V) | F1 N (44,218) | F1 S (1,836) | F1 V (3,219) |
 |---|---|---:|---:|---:|---:|---:|
@@ -98,8 +110,8 @@ DS1 5-fold CV comparison, and DS1 weight selection (`docs/ecg_weights_ds1.json`,
 
 ## Explainability
 
-Permutation importance is computed strictly on held-out data (validation folds
-for EEG and Heart; unseen `DS2` patients for the DS1-trained ECG model):
+Permutation importance uses validation folds for EEG and Heart and
+conventional DS2 recordings for the ECG demo.
 
 - **EEG (RF, 5-fold grouped CV):** `line_length` (`0.2142 ± 0.1165` F1 drop) and
   `std` (`0.0296 ± 0.0276`) dominate 5-set seizure detection; on the harder
@@ -116,7 +128,7 @@ for EEG and Heart; unseen `DS2` patients for the DS1-trained ECG model):
   permutation importance —
   [CHB-MIT analysis](docs/chbmit_analysis.png),
   [CHB-MIT model card](docs/model_card_chbmit.md).
-- **ECG (HistGB 90-rich, DS1 -> unseen DS2):** `prev_rr_rel` (`0.0368 ± 0.0009`),
+- **ECG (HistGB 90-rich, DS1 -> conventional DS2):** `prev_rr_rel` (`0.0368 ± 0.0009`),
   `tmpl_corr` (`0.0128 ± 0.0014`), and `prev_rr` (`0.0122 ± 0.0011`) drive
   overall `[N, S, V]` macro-F1; for the weakest **Class S**, `prev_rr_rel`
   (`0.1084 ± 0.0033` F1 drop) and `prev_rr` (`0.0350 ± 0.0034`) dominate —
@@ -140,7 +152,7 @@ uncertainty across all three datasets ([docs/nested_bootstrap_ci.png](docs/neste
 - **Clustering dramatically changes uncertainty widths:** Naive row bootstrap
   gives `0.0123` width for Bonn `S vs {F, N}` RF(28) F1 vs. **`0.0410` (`3.33×`)**
   when clustered by recording (`95% CI [0.9337, 0.9747]`). On MIT-BIH DS2
-  (`HistGB 90 rich`, `49,661` beats from `22` unseen patients), patient clustering
+  (`HistGB 90 rich`, `49,661` beats from `22` subjects including one shared with DS1), patient clustering
   widens `Macro-F1` 95% CI by **`11.77×`** (`0.6442–0.7962` vs. naive
   `0.6967–0.7096`) and `Class S F1` by **`11.21×`** (`0.0455–0.4483` vs. naive
   `0.1701–0.2061`).
@@ -148,7 +160,7 @@ uncertainty across all three datasets ([docs/nested_bootstrap_ci.png](docs/neste
   on Bonn `S vs {F, N}` improves RF F1 by `+0.0134` (`[+0.0061, +0.0219]`,
   `p = 0.0010`), and adding the 90 physiological ECG features lifts DS2 `ecg_rf`
   by `+0.0201` Macro-F1 (`p = 0.0090`) and `+0.0268` Class S F1 (`p = 0.0100`).
-  On `22` unseen DS2 patients, `Hybrid 1D CNN calibrated` (`0.7442 [0.6792, 0.7871]`
+  On `22` conventional DS2 subjects, `Hybrid 1D CNN calibrated` (`0.7442 [0.6792, 0.7871]`
   Macro-F1; `0.3280 [0.1581, 0.4270]` Class S F1) vs. `HistGB` (`p = 0.4438` on
   Class S) stays inconclusive because `n = 22` patients is small.
 - **Nested CV tuning:** On UCI Heart (`configs/heart_logreg_nested.yaml`),
@@ -191,9 +203,10 @@ streamlit run app/streamlit_app.py
 python -m pytest -q
 ```
 
-Results are written to `outputs/<experiment>/`. Trained demo bundles live in
-`models/` (`eeg_random_forest.joblib` and DS1-only
-`ecg_hist_gb_rich_ds1_cv.joblib`, built with scikit-learn 1.9.1); the app also
+Training refuses to overwrite an existing bundle. Skip the training commands
+when using the supplied demos. Standard outputs live in `outputs/<experiment>/`.
+The historical `models/eeg_random_forest.joblib` and
+`models/ecg_hist_gb_rich_ds1_cv.joblib` lack verified training manifests. The app also
 supports file upload without local raw datasets.
 
 ## Extending the framework

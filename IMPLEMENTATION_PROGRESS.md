@@ -1,0 +1,182 @@
+# Implementation progress
+
+**Baseline date** 2026-12-18 · **Branch** research/patient-generalization-v2 · **Commit** 3e2db30451cca589c8b60b469d60f4cf719824f7
+
+[Research audit](docs/audit/RESEARCH_AUDIT.md) · [Baseline and issue index](docs/audit/baseline_summary.json)
+
+Parts 0 and 1A are complete. Part 1 remains open for 1B and 1C. Parts 2–12 remain proposed work. Dependencies and resource estimates are planning assumptions. Every stage should retain protocol and dataset versions alongside its results. A historical score is a comparator, never an acceptance target.
+
+## Part 0 — Scientific and engineering audit
+
+**Status** — Completed
+
+- **Objectives** — Establish a read-only scientific baseline, quantify overlap, validate metrics and locate engineering weaknesses.
+- **Dependencies** — Existing checkout and installed Python environment.
+- **Identified issues** — 37 entries in the linked register, including SCI-001, SCI-002, SCI-003, STAT-005 and ENG-001.
+- **Required datasets** — Local Bonn, MIT-BIH, CHB-MIT subset and Cleveland, plus public metadata.
+- **Compute** — CPU only. Instrumented tests took 245.60 s. No benchmark CNN retraining.
+- **Acceptance** — Test results and coverage captured, five lightweight benchmarks checked, fixed-model sensitivity measured, issue evidence and remaining limits recorded. Source, configurations, datasets, bundles and historical results preserved. The explicit compile test refreshed ignored app bytecode.
+
+## Part 1 — MIT-BIH patient overlap correction
+
+**Status** — In progress. Parts 1B and 1C await review.
+
+- **Objectives** — Separate subject identity, record context and sample position. Define a strict primary protocol and label the historical split. Enforce fit scope throughout export and evaluation.
+- **Dependencies** — Part 0, explicit policy for the 201/202 pair and prospective decisions on metrics and class F.
+- **Identified issues** — SCI-001, SCI-002, SCI-008, SCI-011, STAT-005, STAT-006, ENG-001, DOC-001, TEST-001.
+- **Required datasets** — 48 verified local WFDB triples and documented identity exceptions.
+- **Compute** — CPU, 8–16 GiB, minutes for classical checks. Full CNN comparisons require separate timing.
+- **Acceptance** — Strict mode rejects intersecting subject sets in all folds and calibration steps. Legacy mode exposes one shared subject. Record-level features stay isolated. Group manifests, actual training membership, decision rules, uncertainty units and updated comparisons are reviewable.
+
+### Part 1A — Identity architecture and leakage prevention
+
+**Status** — Completed on 2026-12-18, pending user review
+
+- **Objectives and issues** — Address SCI-001 and ENG-001, correct the ECG claims in DOC-001 and add regression coverage for TEST-001.
+- **Dependencies and data** — Part 0, the PhysioNet identity exception, local MIT-BIH WFDB files and the existing Python environment. No downloads or CNN benchmark training.
+- **Architecture** — Immutable per-column sample metadata preserves record and annotation position. Records 201 and 202 map to `mitbih_201_202`. Grouped splitters, supported model fit interfaces and bootstrap receive subjects. Signal processing and templates receive records. Cache v3 stores positions. Legacy caches remain intact. Export restricts the fit to DS1 and records provenance.
+- **Acceptance** — Reject invalid strict partitions before fitting. Preserve historical DS1 and DS2, expose the shared subject and verify parity of all ten strict YAMLs. Match retained features and labels after a single DS1 model fit. Keep held-out records out of learned preprocessing and export.
+- **Compute and measured results** — CPU only, three-thread bound, 26.006 s for the paired HistGB comparison. DS1 had 50,969 beats from 22 subjects. Conventional DS2 had 49,661 beats from 22 subjects, one shared. DS2_STRICT had 47,527 beats from 21 unseen subjects. N/S/V macro-F1 was 0.703106 and 0.698738 respectively. Every retained feature row matched across 90 columns and every retained prediction agreed. Both confusion matrices matched Part 0. See [protocol details](docs/ECG_STRICT.md) and [measured JSON](docs/ecg_strict_summary.json).
+- **Tests** — The Part 0 baseline was 125 passing tests including four PyTorch tests. The initial Part 1A run passed 166 tests before the final guard and model-interface checks. Final `python -m pytest -q -rs` passed 169 tests in 169.29 s, including 44 new cases, the real MIT-BIH population check and all four existing PyTorch tests. No failures or skips. One Dash plugin deprecation warning. The fit probes confirmed that feature fitting and scaling excluded DS2. All ten strict configurations matched their conventional counterparts apart from the protocol, test set, experiment name and output directory.
+- **Verification** — Ran `python scripts/eval_ecg_strict.py --models hist_gb --seed 42`. The output under `outputs/part1a/` and published JSON agree byte for byte. SHA-256 checks matched all 1,057 files in the pre-run preservation manifest. Git whitespace checks passed. No model export, commit or push.
+- **Files** — Updated `src/biomed/{data,pipeline,train}.py`, `datasets/mitbih.py`, `features/ecg_rich.py` terminology and `evaluation/{_split,cv,holdout,metrics,nested_cv,oof}.py`. Added `evaluation/mitbih.py`, `configs/ecg_*_strict.yaml`, `scripts/eval_ecg_strict.py`, the two linked documents and `tests/test_{subject_identity,mitbih_protocols,group_routing,training_safety,ecg_strict_evaluation}.py`. Updated `scripts/{eval_nested_bootstrap,explain_models,make_ecg_figures,select_ecg_weights,tune_ecg_class_s}.py`, Streamlit labels, README, ECG guide, model card, limitations and this roadmap.
+- **Limits** — The test population changed. The score difference cannot isolate causal bias. Prior DS2 exposure influenced class F weight design. The strict test remains internal, preprocessing remains offline and legacy bundle membership remains unverified.
+
+### Part 1B — Calibration and model selection integrity
+
+**Status** — Not started
+
+- **Objectives and issues** — Review Stage B nested calibration, HistGB stopping, CNN fallback and generic pipeline group routing (SCI-002, SCI-008, SCI-010, SCI-011). Review ENG-005 separately before relying on probability alignment.
+- **Dependencies and data** — Reviewed Part 1A, synthetic groups and DS1. Keep test outcomes away from model selection.
+- **Compute** — CPU for unit checks and classical fits, separate timing for CNN validation.
+- **Acceptance** — Trace inner training, calibration and validation membership. Demonstrate subject isolation or reject insufficient groups. Document any residual selection limitations.
+
+### Part 1C — Comprehensive ECG benchmarking and statistical analysis
+
+**Status** — Not started
+
+- **Objectives and issues** — Compare locked models, clarify F reporting and assess patient-level uncertainty (STAT-005, STAT-006).
+- **Dependencies and data** — Reviewed Parts 1A and 1B, DS1, DS2 and DS2_STRICT. Prespecify endpoints and multiplicity handling.
+- **Compute** — Sequential CPU fits and clustered resampling. Budget CNN runs separately after profiling memory and runtime.
+- **Acceptance** — Publish sample-aligned predictions, protocol manifests, per-class and subject-level results and paired uncertainty with explicit resampling and model-selection limitations.
+
+## Part 2 — CHB-MIT dataset expansion
+
+**Status** — Not started
+
+- **Objectives** — Build a versioned file, subject, montage, chronology and annotation manifest. Add seizure-free exposure incrementally.
+- **Dependencies** — Part 0, identity contract from Part 1, storage plan and annotation reconciliation.
+- **Identified issues** — SCI-003–005, ENG-003, ENG-010, DOC-002.
+- **Required datasets** — CHB-MIT release manifests, summaries, sidecars and approved EDFs including seizure-free files. Resolve chb07, chb24 and chb01/chb21 explicitly.
+- **Compute** — CPU with bounded I/O, 16 GiB pilot, 60–80 GB free for full raw plus compact outputs.
+- **Acceptance** — Counts reconcile with pinned manifests. Every selected file has verified integrity, units, channel mapping, subject, duration and known annotation status. Exclusions and gaps are reported. Unknowns cannot silently become negatives.
+
+## Part 3 — Event-based seizure evaluation
+
+**Status** — Not started
+
+- **Objectives** — Preserve chronological test exposure and implement event matching, missed-event accounting, latency, warning time and false alarm rates.
+- **Dependencies** — Part 2, prespecified alarm rules, time base and eligibility policy.
+- **Identified issues** — SCI-003–005, STAT-001, STAT-003, DOC-002.
+- **Required datasets** — Verified continuous CHB records including seizure-free periods, interval labels and synthetic timelines.
+- **Compute** — CPU, 8–16 GiB, linear passes over indexed scores. Profile longer recordings.
+- **Acceptance** — Golden timelines cover duplicate detections, boundary events, gaps and no-event periods. Every missed event and eligible hour reconciles. No negative thinning on test. Report per-subject and pooled results, clearly identifying offline scores.
+
+## Part 4 — Causal signal processing
+
+**Status** — Not started
+
+- **Objectives** — Define ECG and EEG decision clocks, causal filtering, resampling, beat detection, bounded past context and reset rules.
+- **Dependencies** — Parts 1–3, agreed latency budgets and baseline feature contracts.
+- **Identified issues** — SCI-006, SCI-007, SCI-009, SCI-013, ENG-011, DOC-002.
+- **Required datasets** — Raw MIT-BIH ECG, continuous CHB EEG and synthetic impulses, steps and gap fixtures.
+- **Compute** — CPU replay in bounded chunks, 8–16 GiB. Separate training runs for altered inputs.
+- **Acceptance** — Future perturbations leave already issued predictions unchanged. Arbitrary chunking matches reference replay within tolerance. Warm-up, alignment, actual latency and offline comparisons are documented.
+
+## Part 5 — Cross-patient generalization
+
+**Status** — Not started
+
+- **Objectives** — Quantify heterogeneity, test shift hypotheses and evaluate calibration or adaptation under explicit availability rules.
+- **Dependencies** — Parts 1–4 and a frozen development-only tuning plan.
+- **Identified issues** — SCI-002, SCI-008–012, STAT-004–006, DOC-004.
+- **Required datasets** — Subject-identified CHB and MIT-BIH cohorts. Bonn for excerpt-level controls only.
+- **Compute** — CPU for compact features, hours possible for repeated LOPO. Optional CUDA for CNNs, minibatched validation and profiling first.
+- **Acceptance** — No identity overlap or test-label tuning. Report all patient scores, event support, calibration, failure cases and results for chb18/chb22 under prespecified analyses. Adaptation and zero-shot performance remain distinct.
+
+## Part 6 — Statistical rigor
+
+**Status** — Not started
+
+- **Objectives** — Define primary estimands, clustered uncertainty, paired null tests, multiplicity correction and repeated-fit variability.
+- **Dependencies** — Parts 1–5. Freeze primary hypotheses before comparison.
+- **Identified issues** — STAT-001–006, SCI-002, ENG-005, DOC-005.
+- **Required datasets** — Versioned fold assignments, OOF predictions, event and exposure tables, training data for refits and synthetic clusters.
+- **Compute** — CPU, 8–16 GiB for score resampling. Retraining multiplies model costs by repeats and folds.
+- **Acceptance** — Independent reference tests reproduce point and interval estimates. Missing-class and tie rules, paired alignment, valid draws, pooling, retraining scope and comparison families are explicit.
+
+## Part 7 — External validation
+
+**Status** — Not started
+
+- **Objectives** — Evaluate locked models and preprocessing on independent sites or cohorts with compatible endpoints.
+- **Dependencies** — Parts 1–6, external dataset selection, authorized access, mapping and a frozen analysis plan.
+- **Identified issues** — SCI-012, SCI-013, STAT-005, ENG-001, ENG-010, ENG-011.
+- **Required datasets** — Independent annotated ECG, EEG or heart cohorts with provenance, eligible subjects, measurement times and documented overlap checks. None verified locally.
+- **Compute** — Unknown until cohort selection. Start with CPU inference and a storage inventory. Profile any neural inference.
+- **Acceptance** — Report inclusion, exclusions, harmonization, population shift, missingness and independent estimates with intervals. Separate external evaluation from recalibration or adaptation.
+
+## Part 8 — Software engineering and reproducibility
+
+**Status** — Not started
+
+- **Objectives** — Harden schemas, group routing, cache invalidation, storage bounds, packaging, experiment provenance and CI.
+- **Dependencies** — Validated interfaces from Parts 1–6 and external I/O requirements from Part 7.
+- **Identified issues** — ENG-001–011, SCI-010, SCI-011, TEST-001, TEST-002.
+- **Required datasets** — Synthetic contract fixtures, metadata-only split checks and optional local benchmark snapshots.
+- **Compute** — Windows and Linux CPU runners, 8–16 GiB for tests, temporary isolated build space.
+- **Acceptance** — Clean wheel install and CLI smoke tests pass. Optional CNN and SHAP environments are tested explicitly. Source changes invalidate affected caches. Results are immutable, namespaced, traceable and recoverable from a manifest.
+
+## Part 9 — Streamlit application
+
+**Status** — Not started
+
+- **Objectives** — Match input contracts to training, bound resources, distinguish supported and unsupported inputs and prevent misleading interpretations.
+- **Dependencies** — Parts 1, 4 and 8, approved bundle schema and intended-use boundaries.
+- **Identified issues** — SCI-013, ENG-001, ENG-007, DOC-001, DOC-003.
+- **Required datasets** — Synthetic upload fixtures and authorized local reference examples with verified preprocessing.
+- **Compute** — CPU, 4–8 GiB for bounded smoke tests. Measure concurrency before deployment.
+- **Acceptance** — Verified bundle and input parity, negative tests for malformed and oversized inputs, explicit privacy and context warnings, accurate split labels and no clinical interpretation of uncalibrated scores.
+
+## Part 10 — README and scientific documentation
+
+**Status** — Not started
+
+- **Objectives** — Reconcile published claims, protocol history, figures, model cards and downloadable summaries.
+- **Dependencies** — Parts 1–9 and a frozen evidence inventory.
+- **Identified issues** — DOC-001–005, STAT-001, STAT-002, STAT-005, STAT-006.
+- **Required datasets** — Versioned aggregate results, source descriptions and split manifests.
+- **Compute** — CPU documentation build and figure rendering, typically under 8 GiB.
+- **Acceptance** — Every quantitative claim resolves to a run ID and endpoint. Label definitions, patient counts, availability times, limitations and confidence intervals agree across all formats.
+
+## Part 11 — Research manuscript foundation
+
+**Status** — Not started
+
+- **Objectives** — Draft methods, cohort flow, evaluation plan, results, limitations, reproducibility and data-use statements.
+- **Dependencies** — Parts 6–10 and resolved research questions.
+- **Identified issues** — SCI-001–007, STAT-001–006, DOC-001–005.
+- **Required datasets** — Frozen analysis tables, external evidence, eligibility flow and primary source references.
+- **Compute** — CPU writing and rendering. Budget any additional experiments separately.
+- **Acceptance** — Primary and exploratory analyses are distinguished. Sample units, attrition, uncertainty and failure modes are auditable. Independent review can reconstruct each main table without private data disclosure.
+
+## Part 12 — Final validation and release preparation
+
+**Status** — Not started
+
+- **Objectives** — Verify release artifacts, reproduce key results in a clean environment and document remaining limitations.
+- **Dependencies** — Parts 1–11 and a release candidate chosen after review.
+- **Identified issues** — Entire register, especially SCI-001, SCI-002, ENG-001, ENG-008, TEST-001 and TEST-002.
+- **Required datasets** — Pinned authorized snapshots, synthetic release fixtures, expected metrics and bundle digests.
+- **Compute** — Independent CPU build and benchmark machine, adequate storage for the approved cohort and accelerator access for any claimed neural reproduction.
+- **Acceptance** — All release checks pass with declared tolerances. Critical discrepancies are resolved, residual risks documented, artifacts verified and sensitive files excluded. Publication or distribution requires separate authorization.
