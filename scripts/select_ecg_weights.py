@@ -1,10 +1,8 @@
 """Select ECG per-class decision weights using patient-grouped CV on DS1 only.
 
-The MIT-BIH test partition (DS2) is never loaded or inspected here. Fusion
-beats (class F, label 3) have weight 0.0 fixed upfront as a design choice: in
-DS1 they are < 1% of beats (414 of 50,969) and ~90% come from a single
-patient (record 208), so patient-generalizable F classification is not
-feasible.
+This script loads only DS1. Historical DS2 exposure influenced the decision
+to fix the fusion weight at zero before this search. Record 208 accounts
+for about 90% of the 414 DS1 fusion beats.
 """
 import json
 import sys
@@ -17,7 +15,7 @@ if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
 from biomed.datasets import MITBIHDataset  # noqa: E402
-from biomed.datasets.mitbih import DS1, DS2  # noqa: E402
+from biomed.datasets.mitbih import DS1, DS2, subject_ids_for  # noqa: E402
 from biomed.evaluation import (compute_metrics,  # noqa: E402
                                out_of_fold_proba_multiclass)
 from biomed.features import ECGBeatFeatures  # noqa: E402
@@ -34,7 +32,7 @@ WEIGHT_GRID_V = [0.5, 0.75, 1.0, 1.5, 2.0]
 WEIGHT_F = 0.0
 
 F_WEIGHT_RATIONALE = (
-    "Design choice made before looking at DS2: class F makes up <1% of DS1 "
+    "Prior DS2 exposure influenced this decision. Class F makes up <1% of DS1 "
     "beats (414/50,969) and ~90% of DS1 F beats come from a single patient "
     "(record 208), making patient-generalizable F prediction infeasible."
 )
@@ -118,7 +116,7 @@ def select_ecg_weights(dataset=None, features=None, model_factory=None,
 
     F = features.transform(X, groups)
     proba = out_of_fold_proba_multiclass(
-        model_factory, F, y, groups=groups,
+        model_factory, F, y, groups=subject_ids_for(groups),
         n_splits=n_splits, seed=seed, labels=LABELS,
     )
     best_weights, best_macro_f1, scores = score_weight_grid(y, proba, grid)

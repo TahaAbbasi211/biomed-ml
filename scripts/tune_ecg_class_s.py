@@ -1,8 +1,8 @@
 """Tune ECG Class S decision weights and calibration strictly on MIT-BIH DS1.
 
-The held-out test partition (DS2) is never loaded or inspected here. Fusion
-beats (class F, label 3) keep weight 0.0 fixed upfront (<1% of DS1 beats, ~90%
-from record 208). Evaluates dual-lead vs. single-lead models, group-aware
+This script loads DS1 only. Earlier DS2 exposure informed the fixed zero
+fusion weight. The historical calibration analysis remains under review.
+Evaluates dual-lead vs. single-lead models, group-aware
 probability calibration (temperature and Platt sigmoid scaling), and Class S
 decision-weight optimization on 5-fold patient-grouped DS1 OOF predictions.
 """
@@ -24,7 +24,7 @@ if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
 from biomed.datasets import MITBIHDataset  # noqa: E402
-from biomed.datasets.mitbih import DS1, DS2  # noqa: E402
+from biomed.datasets.mitbih import DS1, DS2, subject_ids_for  # noqa: E402
 from biomed.evaluation import (  # noqa: E402
     compute_metrics,
     out_of_fold_proba_multiclass,
@@ -57,7 +57,7 @@ def _norm_proba(proba, eps=1e-7):
 
 
 def validate_ds1_only(groups):
-    """Ensure only DS1 groups are used and DS2 patients never appear."""
+    """Ensure only DS1 groups are used and DS2 records never appear."""
     if groups is None:
         raise ValueError("Patient groups are required for DS1 Stage B tuning.")
     loaded = sorted(set(map(str, groups)))
@@ -317,8 +317,8 @@ def run_ds1_stage_b_tuning(models=("cnn_single", "cnn_dual", "hist_gb", "rf_dual
                     "cnn1d",
                     {"epochs": 15, "batch_size": 256, "lr": 0.002, "stem_stride": 2, "patience": 4},
                 ),
-                X_single, y, groups=g, n_splits=n_splits, seed=seed, labels=LABELS,
-                feature_factory=lambda: CombinedFeatures([
+                X_single, y, groups=subject_ids_for(g), n_splits=n_splits, seed=seed, labels=LABELS,
+                feature_groups=g, feature_factory=lambda: CombinedFeatures([
                     SignalWaveformFeatures(
                         signal_len=200, center="median", include_group_residual=True, normalize="fold"
                     ),
@@ -331,8 +331,8 @@ def run_ds1_stage_b_tuning(models=("cnn_single", "cnn_dual", "hist_gb", "rf_dual
                     "cnn1d",
                     {"epochs": 15, "batch_size": 256, "lr": 0.002, "stem_stride": 2, "patience": 4},
                 ),
-                X_dual, y, groups=g, n_splits=n_splits, seed=seed, labels=LABELS,
-                feature_factory=lambda: CombinedFeatures([
+                X_dual, y, groups=subject_ids_for(g), n_splits=n_splits, seed=seed, labels=LABELS,
+                feature_groups=g, feature_factory=lambda: CombinedFeatures([
                     SignalWaveformFeatures(
                         signal_len=200, center="median", include_group_residual=True, normalize="fold"
                     ),
@@ -343,19 +343,19 @@ def run_ds1_stage_b_tuning(models=("cnn_single", "cnn_dual", "hist_gb", "rf_dual
             F_rich = ECGBeatRichFeatures().transform(X_single, g)
             p = out_of_fold_proba_multiclass(
                 lambda: build_model("hist_gb", {"class_weight": "balanced"}),
-                F_rich, y, groups=g, n_splits=n_splits, seed=seed, labels=LABELS,
+                F_rich, y, groups=subject_ids_for(g), n_splits=n_splits, seed=seed, labels=LABELS,
             )
         elif name == "rf_dual":
             F_dual = ECGBeatDualRichFeatures().transform(X_dual, g)
             p = out_of_fold_proba_multiclass(
                 lambda: build_model("ecg_rf"),
-                F_dual, y, groups=g, n_splits=n_splits, seed=seed, labels=LABELS,
+                F_dual, y, groups=subject_ids_for(g), n_splits=n_splits, seed=seed, labels=LABELS,
             )
         else:
             raise ValueError(f"Unknown model key '{name}'.")
 
         raw_results[name] = analyze_oof_model(
-            name, y, g, p, n_splits=n_splits, seed=seed
+            name, y, subject_ids_for(g), p, n_splits=n_splits, seed=seed
         )
 
     plot_calibration_and_pr(raw_results, y, out_fig)

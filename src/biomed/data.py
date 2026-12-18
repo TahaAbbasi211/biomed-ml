@@ -1,5 +1,55 @@
 """Data containers for multi-channel biomedical signals and auxiliary features."""
+from dataclasses import dataclass
+
 import numpy as np
+
+
+@dataclass(frozen=True, eq=False)
+class SampleMetadata:
+    """Aligned columns for subject splits and independent recording contexts."""
+
+    subject_ids: np.ndarray
+    record_ids: np.ndarray
+    sample_ids: np.ndarray
+    sample_positions: np.ndarray
+
+    def __post_init__(self):
+        for name in ("subject_ids", "record_ids", "sample_ids", "sample_positions"):
+            col = np.array(getattr(self, name), copy=True)
+            if col.ndim != 1:
+                raise ValueError(f"{name} must be a one-dimensional array")
+            if name == "sample_positions":
+                if col.dtype.kind not in "iu" or np.any(col < 0):
+                    raise ValueError("sample_positions must be nonnegative integers")
+            elif col.dtype.kind != "U" or np.any(col == ""):
+                raise ValueError(f"{name} must contain nonempty strings")
+            col.setflags(write=False)
+            object.__setattr__(self, name, col)
+        if any(len(col) != len(self) for col in
+               (self.record_ids, self.sample_ids, self.sample_positions)):
+            raise ValueError("Sample metadata length mismatch")
+        if len(np.unique(self.sample_ids)) != len(self):
+            raise ValueError("Duplicate sample IDs in metadata")
+
+    def __len__(self):
+        return len(self.subject_ids)
+
+    def __getitem__(self, index):
+        if isinstance(index, (int, np.integer)):
+            index = [index]
+        return SampleMetadata(self.subject_ids[index], self.record_ids[index],
+                              self.sample_ids[index], self.sample_positions[index])
+
+    def validate_alignment(self, X, y, record_ids):
+        if len(X) != len(self) or len(y) != len(self):
+            raise ValueError("Data and sample metadata length mismatch")
+        if not np.array_equal(self.record_ids, record_ids):
+            if np.shape(record_ids) == self.record_ids.shape:
+                mismatch = self.record_ids != np.asarray(record_ids)
+                raise ValueError(f"Record groups mismatch at records "
+                                 f"{np.unique(self.record_ids[mismatch])}, subjects "
+                                 f"{np.unique(self.subject_ids[mismatch])}")
+            raise ValueError("Record groups do not match sample metadata")
 
 
 class SignalBatch:
@@ -76,7 +126,7 @@ class SignalBatch:
 
     def __getitem__(self, idx):
         if isinstance(idx, (int, np.integer)):
-            idx = slice(int(idx), int(idx) + 1)
+            idx = [int(idx)]  # preserve batch axis, including negative indices
         sub_sig = self.signals[idx]
         sub_aux = None if self.aux is None else self.aux[idx]
         return SignalBatch(

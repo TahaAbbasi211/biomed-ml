@@ -13,6 +13,8 @@ from .datasets import (BonnEEGDataset, CHBMITDataset, HeartDiseaseDataset,
                        MITBIHDataset)
 from .evaluation import (bootstrap_metric_ci, cross_validate,
                          holdout_evaluate, nested_cross_validate)
+from .evaluation.holdout import evaluate_partition
+from .evaluation.mitbih import protocol_records, resolve_split, validate_identities
 from .features import (BandPowerFeatures, CombinedFeatures, ECGBeatDualRichFeatures,
                        ECGBeatFeatures, ECGBeatRichFeatures, ECGRhythmFeatures,
                        EEGComplexityFeatures, MultiChannelEEGFeatures, RawFeatures,
@@ -124,8 +126,24 @@ def _resolve_groups(spec, dataset):
     return spec
 
 
+def load_experiment_data(cfg, dataset):
+    """Keep the original group column for features and attach identities if known."""
+    ev = cfg.get("evaluation") or {}
+    if "protocol" in ev and (not isinstance(dataset, MITBIHDataset)
+                             or ev.get("type") != "holdout"):
+        raise ValueError("A named ECG protocol requires a MIT-BIH holdout")
+    if isinstance(dataset, MITBIHDataset):
+        if ev.get("type") == "holdout":
+            protocol_records(dataset, ev)
+        X, y, metadata = dataset.load_with_metadata()
+        return X, y, metadata.record_ids, metadata
+    X, y, groups = dataset.load()
+    return X, y, groups, None
+
+
 def run_evaluation(cfg, factory, F, target, groups, dataset=None,
-                   feature_factory=None, model_builder=None, return_oof=False):
+                   feature_factory=None, model_builder=None, return_oof=False,
+                   metadata=None, return_holdout_details=False):
     """Evaluate with cross validation (default), group holdout, or nested CV."""
     common = dict(task=cfg.get("task", "binary"),
                   labels=cfg.get("labels"),
@@ -133,6 +151,23 @@ def run_evaluation(cfg, factory, F, target, groups, dataset=None,
                   feature_factory=feature_factory)
     ev = cfg.get("evaluation") or {}
     kind = ev.get("type", "cv")
+    is_ecg = isinstance(dataset, MITBIHDataset)
+    if cfg.get("dataset", {}).get("name") == "mitbih" and not is_ecg:
+        raise ValueError("MIT-BIH evaluation requires the dataset and identity metadata")
+    if "protocol" in ev and (not is_ecg or kind != "holdout"):
+        raise ValueError("A named ECG protocol requires a MIT-BIH holdout")
+    if is_ecg and kind == "holdout":
+        split = resolve_split(dataset, ev, metadata, F, target, groups)
+        result = evaluate_partition(
+            factory, F, target, metadata.record_ids, metadata.subject_ids,
+            split.train, split.test, return_details=return_holdout_details, **common)
+        folds = result.folds if return_holdout_details else result
+        folds.attrs["split_audit"] = split.audit
+        return (result, split) if return_holdout_details else folds
+    if is_ecg:
+        validate_identities(dataset, metadata, F, target, groups)
+        common["feature_groups"] = metadata.record_ids
+        groups = metadata.subject_ids
     if kind == "holdout":
         return holdout_evaluate(
             factory, F, target, groups,
@@ -168,12 +203,12 @@ def run_evaluation(cfg, factory, F, target, groups, dataset=None,
 def run_experiment(cfg, save=True):
     """Run one experiment described by a config dict. Returns (folds, summary)."""
     dataset = build_dataset(cfg["dataset"])
-    X, y, groups = dataset.load()
+    X, y, groups, metadata = load_experiment_data(cfg, dataset)
     target = make_target(cfg, y)
 
     fe_factory = make_feature_factory(cfg, dataset)
     fe = fe_factory()
-    if fe.is_stateful:
+    if fe.is_stateful or metadata is not None:
         data_for_eval = X
         eval_feature_factory = fe_factory
         names = getattr(fe, "feature_names", None)
@@ -195,6 +230,7 @@ def run_experiment(cfg, save=True):
         feature_factory=eval_feature_factory,
         model_builder=(make_model_builder(cfg) if ev_type == "nested_cv" else None),
         return_oof=want_oof,
+        metadata=metadata,
     )
     if want_oof:
         folds, oof_data = eval_res
@@ -228,9 +264,12 @@ def run_experiment(cfg, save=True):
             "model": cfg["model"]["name"],
             "decision_weights": cfg["model"].get("decision_weights"),
             "preprocess": cfg.get("preprocess"),
-            "n_samples": int(len(target)),
+            "n_samples": (int(folds.loc[0, "n_train"] + folds.loc[0, "n_test"])
+                          if "split_audit" in folds.attrs else int(len(target))),
             "n_features": int(n_features) if n_features is not None else None,
         }
+        if "split_audit" in folds.attrs:
+            payload["split_audit"] = folds.attrs["split_audit"]
         if cfg["model"].get("params"):
             payload["model_params"] = dict(cfg["model"]["params"])
         if ev_type == "cv" and repeats > 1:
@@ -240,12 +279,13 @@ def run_experiment(cfg, save=True):
                 json.loads(s) for s in folds["selected_params"]
             ]
         if oof_data is not None and ev.get("n_boot"):
-            use_grouped = bool(ev.get("grouped", True) and groups is not None)
+            clusters = metadata.subject_ids if metadata is not None else groups
+            use_grouped = bool(ev.get("grouped", True) and clusters is not None)
             payload["bootstrap_ci"] = bootstrap_metric_ci(
                 target,
                 oof_data["pred"],
                 proba=oof_data["proba"],
-                groups=(groups if use_grouped else None),
+                groups=(clusters if use_grouped else None),
                 task=cfg.get("task", "binary"),
                 labels=cfg.get("labels"),
                 macro_labels=cfg.get("macro_labels"),

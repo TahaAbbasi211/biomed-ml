@@ -14,7 +14,7 @@ if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
 from biomed.datasets import MITBIHDataset  # noqa: E402
-from biomed.datasets.mitbih import DS1, DS2, FS, PRE  # noqa: E402
+from biomed.datasets.mitbih import DS1, DS2, FS, PRE, subject_ids_for  # noqa: E402
 from biomed.evaluation._split import fit_model  # noqa: E402
 from biomed.pipeline import (load_config, make_feature_factory,  # noqa: E402
                              make_model_factory, run_experiment)
@@ -71,7 +71,7 @@ def plot_ecg_confusion_matrices(y_true, preds_by_name, out_path,
         )
         ax.set_title(title)
 
-    fig.suptitle("MIT-BIH DS2 unseen-patient confusion matrices")
+    fig.suptitle("MIT-BIH conventional DS2 (21 unseen subjects, 1 shared)")
     fig.tight_layout()
     out = Path(out_path)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -121,7 +121,7 @@ def plot_ecg_model_comparison(ds1_cv_rows, ds2_rows, out_path):
     )
     _plot_metric_panel(
         axes[1], ds2_rows,
-        "DS1 -> DS2 unseen-patient holdout", with_std=False,
+        "Conventional DS2 (21 unseen, 1 shared)", with_std=False,
     )
 
     fig.suptitle("MIT-BIH ECG model benchmark (AAMI N, S, V)")
@@ -149,7 +149,7 @@ def _fit_and_predict_ds2(cfg_path, dataset, X_tr, y_tr, g_tr, X_te, g_te):
     F_tr = fe.fit_transform(X_tr, y_tr, g_tr)
     F_te = fe.transform(X_te, g_te)
     model = make_model_factory(cfg)()
-    fit_model(model, F_tr, y_tr, g_tr)
+    fit_model(model, F_tr, y_tr, subject_ids_for(g_tr))
     return model.predict(F_te)
 
 

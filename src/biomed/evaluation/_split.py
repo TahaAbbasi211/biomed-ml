@@ -1,5 +1,17 @@
 """Internal split-feature and fitting helpers for leakage-free evaluation."""
 
+import numpy as np
+
+
+def feature_context(groups, feature_groups, n):
+    """Keep legacy grouping unless separate record contexts are supplied."""
+    if feature_groups is None:
+        return groups
+    records = np.asarray(feature_groups)
+    if records.shape != (n,):
+        raise ValueError("Feature groups must have one record ID per row")
+    return records
+
 
 def prepare_split_features(feature_factory, X, y, groups, tr, te):
     """Fit features on the training indices only and transform train/test splits."""

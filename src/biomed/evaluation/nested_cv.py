@@ -6,7 +6,7 @@ import pandas as pd
 from sklearn.model_selection import ParameterGrid, StratifiedGroupKFold, StratifiedKFold
 
 from ..data import SignalBatch
-from ._split import fit_model, prepare_split_features
+from ._split import feature_context, fit_model, prepare_split_features
 from .metrics import compute_metrics
 
 
@@ -48,6 +48,7 @@ def nested_cross_validate(
     scoring=None,
     feature_factory=None,
     return_oof=False,
+    feature_groups=None,
 ):
     """Tune hyperparameters in inner CV loops and evaluate on untouched outer folds.
 
@@ -75,6 +76,7 @@ def nested_cross_validate(
         raise ValueError(f"Length mismatch: X has {len(X_data)} rows, y has {len(y_arr)}.")
 
     groups_arr = None if groups is None else np.asarray(groups)
+    records = feature_context(groups_arr, feature_groups, len(y_arr))
     if groups_arr is not None and len(groups_arr) != len(y_arr):
         raise ValueError(
             f"Length mismatch: groups has {len(groups_arr)} entries, y has {len(y_arr)}."
@@ -114,6 +116,7 @@ def nested_cross_validate(
         X_outer_tr = X_data[tr]
         y_outer_tr = y_arr[tr]
         g_outer_tr = None if groups_arr is None else groups_arr[tr]
+        r_outer_tr = None if records is None else records[tr]
         inner_target = np.zeros(len(y_outer_tr)) if is_batch else X_outer_tr
         inner_seed = int(seed) + 100 + fold
         if use_grouped:
@@ -137,7 +140,7 @@ def nested_cross_validate(
             fold_scores = []
             for itr, iva in inner_indices:
                 X_itr, X_iva = prepare_split_features(
-                    feature_factory, X_outer_tr, y_outer_tr, g_outer_tr, itr, iva
+                    feature_factory, X_outer_tr, y_outer_tr, r_outer_tr, itr, iva
                 )
                 g_itr = None if g_outer_tr is None else g_outer_tr[itr]
                 model = model_builder(cand)
@@ -166,7 +169,7 @@ def nested_cross_validate(
                 best_params = dict(cand)
 
         X_tr_full, X_te_full = prepare_split_features(
-            feature_factory, X_data, y_arr, groups_arr, tr, te
+            feature_factory, X_data, y_arr, records, tr, te
         )
         outer_model = model_builder(best_params)
         fit_model(outer_model, X_tr_full, y_outer_tr, g_outer_tr)

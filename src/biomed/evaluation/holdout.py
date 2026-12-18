@@ -1,10 +1,21 @@
+from dataclasses import dataclass
+
 import numpy as np
 import pandas as pd
 from sklearn.model_selection import GroupShuffleSplit
 
 from ..data import SignalBatch
-from ._split import fit_model, prepare_split_features
+from ._split import fit_model
 from .metrics import compute_metrics
+
+
+@dataclass
+class HoldoutDetails:
+    folds: pd.DataFrame
+    model: object
+    features: object
+    test_features: object
+    predictions: np.ndarray
 
 
 def holdout_evaluate(model_factory, X, y, groups, test_groups=None,
@@ -14,6 +25,7 @@ def holdout_evaluate(model_factory, X, y, groups, test_groups=None,
     """Train once on some groups and test once on other groups.
 
     The split is by group (for example by patient), never by row.
+    Use pipeline.run_evaluation for identity-aware MIT-BIH protocols.
     Give explicit test_groups (train_groups is optional; by default the
     training part is every other group), or give test_size to pick random
     test groups. When feature_factory is provided, features are fitted on the
@@ -46,20 +58,39 @@ def holdout_evaluate(model_factory, X, y, groups, test_groups=None,
     if not set(g[train_mask]).isdisjoint(g[test_mask]):
         raise ValueError("A group is in both the train and the test part")
 
+    return evaluate_partition(model_factory, X, y, groups_arr, groups_arr,
+                              train_mask, test_mask, task, labels, macro_labels,
+                              feature_factory)
+
+
+def fit_partition(model, features, X, y, records, subjects):
+    """Inputs here must already be restricted to the allowed training population."""
+    data = X if features is None else features.fit_transform(X, y, records)
+    fit_model(model, data, y, subjects)
+
+
+def predict_partition(model, features, X, records):
+    """Transform a complete set of independent recordings with a frozen fit."""
+    data = X if features is None else features.transform(X, records)
+    return data, np.asarray(model.predict(data))
+
+
+def evaluate_partition(model_factory, X, y, records, subjects, train_mask, test_mask,
+                       task, labels, macro_labels, feature_factory, return_details=False):
+    """Fit and score validated masks. Optionally retain the fit for paired checks."""
     if task == "multiclass" and labels is None:
         labels = np.unique(y)
-
-    X_tr, X_te = prepare_split_features(
-        feature_factory, X, y, groups_arr, train_mask, test_mask
-    )
+    features = feature_factory() if feature_factory is not None else None
     model = model_factory()
-    fit_model(model, X_tr, y[train_mask], groups_arr[train_mask])
-    pred = model.predict(X_te)
-    proba = model.predict_proba(X_te)
-    if task == "binary":
-        proba = proba[:, 1]
+    fit_partition(model, features, X[train_mask], y[train_mask],
+                  records[train_mask], subjects[train_mask])
+    X_te, pred = predict_partition(model, features, X[test_mask], records[test_mask])
+    proba = model.predict_proba(X_te)[:, 1] if task == "binary" else None
     row = {"fold": 0, "n_train": int(train_mask.sum()),
            "n_test": int(test_mask.sum()),
            **compute_metrics(y[test_mask], pred, proba, task, labels,
                              macro_labels)}
-    return pd.DataFrame([row])
+    folds = pd.DataFrame([row])
+    if return_details:
+        return HoldoutDetails(folds, model, features, X_te, pred)
+    return folds

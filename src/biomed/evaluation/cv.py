@@ -3,18 +3,18 @@ import pandas as pd
 from sklearn.model_selection import StratifiedGroupKFold, StratifiedKFold
 
 from ..data import SignalBatch
-from ._split import fit_model, prepare_split_features
+from ._split import feature_context, fit_model, prepare_split_features
 from .metrics import compute_metrics
 
 
 def cross_validate(model_factory, X, y, groups=None, n_splits=5, seed=42,
                    grouped=True, task="binary", labels=None, macro_labels=None,
-                   repeats=1, feature_factory=None):
+                   repeats=1, feature_factory=None, feature_groups=None):
     """Cross-validate a model and return one row of metrics per fold.
 
-    grouped=True keeps all segments of one recording on the same side of the
-    split (no leakage). grouped=False is a plain stratified split, kept only
-    to show how much leakage inflates the score. If groups is None (one row
+    grouped=True keeps each supplied group together. For MIT-BIH pass subjects
+    as groups and record IDs as feature_groups. A plain stratified split is kept
+    for leakage demonstrations (grouped=False). If groups is None (one row
     per subject) a plain stratified split is used.
     repeats > 1 repeats the CV split with seeds seed, seed + 1, ... and adds a
     'repeat' column to the returned DataFrame.
@@ -26,6 +26,7 @@ def cross_validate(model_factory, X, y, groups=None, n_splits=5, seed=42,
         raise ValueError("repeats must be >= 1")
     grouped = grouped and groups is not None
     groups_arr = None if groups is None else np.asarray(groups)
+    records = feature_context(groups_arr, feature_groups, len(y))
     if task == "multiclass" and labels is None:
         labels = np.unique(y)
 
@@ -46,7 +47,7 @@ def cross_validate(model_factory, X, y, groups=None, n_splits=5, seed=42,
             if grouped:
                 assert set(groups_arr[tr]).isdisjoint(groups_arr[te]), "group leakage!"
             X_tr, X_te = prepare_split_features(
-                feature_factory, X, y, groups_arr, tr, te
+                feature_factory, X, y, records, tr, te
             )
             g_tr = None if groups_arr is None else groups_arr[tr]
             model = model_factory()

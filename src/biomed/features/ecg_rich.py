@@ -1,4 +1,4 @@
-"""Extended ECG rhythm-context and patient-template morphology features."""
+"""Extended ECG rhythm-context and record-template morphology features."""
 import numpy as np
 from scipy.ndimage import median_filter, uniform_filter1d
 
@@ -275,7 +275,7 @@ class ECGRhythmFeatures(BaseFeatureExtractor):
 
 class ECGBeatRichFeatures(BaseFeatureExtractor):
     """90 physiological ECG features combining base beat, local rhythm, and
-    patient-median-template morphology features (including P/QRS/ST-T regions).
+    record-median-template morphology features (including P/QRS/ST-T regions).
     """
 
     def __init__(self, beat_len=200, r_index=90, width_half=40, shape_step=5,
@@ -385,7 +385,7 @@ class ECGBeatDualRichFeatures(BaseFeatureExtractor):
         f1 = np.hstack([base1, rhythm_extra, tmpl1])
         del lead1_input, base1, rhythm_extra, tmpl1
 
-        # Lead 2: morphology, shape, and patient-template features (no R-R duplication)
+        # Lead 2: morphology, shape, and record-template features (no R-R duplication)
         lead2_morph = self._lead1_rich._base._morph(beats2)
         p2p2 = lead2_morph[:, MORPH_NAMES.index("p2p")]
         amp_r2 = lead2_morph[:, MORPH_NAMES.index("amp_r")]
