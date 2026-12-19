@@ -55,7 +55,7 @@ See [docs/EEG.md](docs/EEG.md), [interictal analysis](docs/eeg_interictal_compar
 and [docs/eeg_interictal_summary.json](docs/eeg_interictal_summary.json) for
 all 6 models and the per-set false-positive breakdown (`Z`, `O`, `N`, `F`).
 
-### Continuous scalp EEG (CHB-MIT, 10 unseen patients, 5-fold patient-wise CV)
+### Sampled scalp EEG windows (CHB-MIT, 10 patients, 5-fold patient-wise CV)
 
 Across `10` distinct pediatric CHB-MIT subjects (`4,037` 4-second 18-channel
 windows, `9.09%` ictal rate, `chb21` duplicate of `chb01` excluded), strict
@@ -76,6 +76,13 @@ Leave-One-Patient-Out RF spans from `chb22` (`F1 = 0.9254`) down to `chb18`
 (`F1 = 0.0909`) — see [docs/CHBMIT.md](docs/CHBMIT.md),
 [CHB-MIT analysis](docs/chbmit_analysis.png), and
 [docs/chbmit_summary.json](docs/chbmit_summary.json).
+
+The separate [offline event pilot](docs/CHBMIT_EVENTS.md) scores all complete
+windows across 30 recordings, including ten with no declared seizures.
+It reports misses, false notifications, time in warning, nominal delay and
+patient-level uncertainty over 29.27 hours of discontinuous exposure.
+The [error review](docs/CHBMIT_EVENT_REVIEW.md) examines missed events,
+signal quality flags and the impact of requiring consecutive high scores.
 
 ### ECG arrhythmia classification (MIT-BIH, conventional DS1 → DS2)
 

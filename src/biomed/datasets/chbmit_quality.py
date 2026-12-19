@@ -157,7 +157,7 @@ def window_grid(samples, events):
     return starts, ends, overlap
 
 
-def verify_features(path, archive, row, starts):
+def load_verified_features(path, archive, row, starts):
     """Check immutable bytes, identities, feature shape and all labels before alignment."""
     data = path.read_bytes()
     if hashlib.sha256(data).hexdigest() != archive["shard_sha256"]:
@@ -171,7 +171,12 @@ def verify_features(path, archive, row, starts):
                 or not np.array_equal(shard["start_sample_256hz"], starts)
                 or not np.array_equal(shard["labels"], labels)):
             raise ValueError(f"Feature alignment failure: {path.name}")
-    return labels
+    return features, labels
+
+
+def verify_features(path, archive, row, starts):
+    """Keep the original labels-only QC interface."""
+    return load_verified_features(path, archive, row, starts)[1]
 
 
 def _disputed(root, metadata, sidecars, hashes):

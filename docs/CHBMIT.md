@@ -7,6 +7,9 @@ Back to [README](../README.md) · [CHB-MIT Model Card](model_card_chbmit.md) · 
 The historical results below use sampled windows from seizure-bearing files.
 See the [Part 2 inventory](CHBMIT_INVENTORY.md) for coverage, annotation
 conflicts and the checks required before expanding this cohort.
+The [offline event pilot](CHBMIT_EVENTS.md) uses complete recording grids
+and its own patient-wise evaluation. The sampled results below cannot
+estimate false alarms per monitored hour.
 
 To evaluate true **cross-patient** scalp EEG generalization (in contrast to the
 recording-grouped Bonn intracranial/surface benchmark), we evaluate on a

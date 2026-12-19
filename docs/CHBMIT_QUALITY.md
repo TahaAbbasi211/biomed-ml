@@ -121,6 +121,6 @@ inside an event. Review raw traces and electrode context before attribution.
   gaps total 973,578 seconds across cases. No gap or partial tail contributes
   scored time. The ten timelines are discontinuous.
 - The historical feature pipeline uses zero-phase filtering. This index
-  supports retrospective analysis only. Event matching, alarm thresholds,
-  guard handling in event scoring, latency and false alarm rates remain
-  deferred to Part 3. No prospective or external validation is claimed.
+  supports retrospective analysis only. The [Part 3 event pilot](CHBMIT_EVENTS.md)
+  documents alarm thresholds, guard handling, latency and false alarm rates.
+  No prospective or external validation is claimed.

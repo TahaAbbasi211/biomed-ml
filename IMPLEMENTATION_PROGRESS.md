@@ -4,7 +4,7 @@
 
 [Research audit](docs/audit/RESEARCH_AUDIT.md) · [Baseline and issue index](docs/audit/baseline_summary.json)
 
-Parts 0 through 1C.1 are published on the research branch. Part 2 is complete for the frozen CHB-MIT pilot. Parts 3–12 remain proposed work. Dependencies and resource estimates are planning assumptions. Every stage should retain protocol and dataset versions alongside its results. A historical score is a comparator, never an acceptance target.
+Parts 0 through 1C.1 are published on the research branch. Parts 2 and 3 cover the frozen CHB-MIT pilot. Parts 4–12 remain proposed work. Dependencies and resource estimates are planning assumptions. Every stage should retain protocol and dataset versions alongside its results. A historical score is a comparator, never an acceptance target.
 
 ## Part 0 — Scientific and engineering audit
 
@@ -149,7 +149,7 @@ Parts 0 through 1C.1 are published on the research branch. Part 2 is complete fo
 - **Trace and spectrum review** — Added `src/biomed/datasets/chbmit_artifacts.py`, `scripts/review_chbmit_artifacts.py` and `tests/test_chbmit_artifacts.py`. Compared four exploratory intervals with within-record background across all 18 derivations. The signed digital samples exceeded declared EDF limits in 29 files. The range flags matched the raw endpoint and excursion masks. Hardware saturation remains unconfirmed.
 - **Decision** — Keep every complete window, with quality flags separate from eligibility. Hypothetical deletion would lose 1,216 of 1,452 annotated seconds and all coverage of five seizures. An independent sample mask reproduced the interval result. The final review took 29.15 s and peaked at 290.4 MiB. Raw illustrations and per-subject tables remain local.
 - **Final verification** — The 37 focused quality and artifact tests passed. All 419 local tests passed in 213.73 s with zero skips, no failures and two existing warnings. The pilot meets the inventory and timing criteria below. This completion does not cover the full release or establish clinical artifact labels.
-- **Remaining limitations** — Source annotations are internally consistent within the pilot. Clinical adjudication and broader acquisition remain outside this milestone. The 13 disputed records stay quarantined. Part 3 has not started.
+- **Remaining limitations** — Source annotations are internally consistent within the pilot. Clinical adjudication and broader acquisition remain outside this milestone. The 13 disputed records stay quarantined.
 
 - **Objectives** — Build a versioned file, subject, montage, chronology and annotation manifest. Add seizure-free exposure incrementally.
 - **Dependencies** — Part 0, identity contract from Part 1, storage plan and annotation reconciliation.
@@ -160,7 +160,16 @@ Parts 0 through 1C.1 are published on the research branch. Part 2 is complete fo
 
 ## Part 3 — Event-based seizure evaluation
 
-**Status** — Not started
+**Status** — Complete for the frozen offline pilot.
+
+- **Protocol** — [CHB-MIT event pilot](docs/CHBMIT_EVENTS.md) and [aggregate results](docs/chbmit_events_summary.json). Reused the verified feature reader in `chbmit_quality.py` with its existing labels-only interface preserved. The new `chbmit_events.py` and `seizure_events.py` evaluation modules retain every complete window and score record-local warning intervals against exact annotations.
+- **Evaluation** — `scripts/eval_chbmit_events.py` fits 90 inner and ten outer patient-exclusive logistic pipelines. All 26,346 windows, including 115 guards, received one held-out score. Training excludes guards. The 105,384 scored seconds exclude gaps and partial tails. `scripts/plot_chbmit_events.py` keeps patient-level plots local.
+- **Findings** — Fixed 0.50 detected 15/21 with 563 false notifications and median delay 10 s. All ten inner selections missed the exploratory alarm budget and chose 0.99 by fallback. This detected 10/21 with 68 false notifications and median delay 23.5 s. Patient bootstrap intervals use 2,000 draws. Paired comparisons were added after initial inspection.
+- **Checks** — Runs of 87.68 and 91.61 seconds reproduced all scores and fold decisions. Independent sequential replay reconciled notification boundaries, event matches, misses and exposure. Separate calculations verified paired intervals. The 34 new tests passed in 12.55 seconds. The full suite passed 453 tests in 231.81 seconds with no skips or failures and two existing warnings.
+- **Error review** — [Independent sequential replay](docs/CHBMIT_EVENT_REVIEW.md) and [review counts](docs/chbmit_event_review.json) cover every alarm and miss. Added `chbmit_event_review.py`, `scripts/review_chbmit_events.py` and synthetic controls. A third CPU evaluation took 76.46 s and reproduced all held-out archives and the fold audit byte for byte. The CLI now prints a digest for later verification.
+- **Interpretation** — One nested miss involved a warning already active at onset, three had a high score without a new trigger and seven stayed below threshold. Of 68 false notifications, 46 followed flagged window pairs. Only three patients had a higher flagged rate. One- and three-window replays remain exploratory. No rule was selected from outer results.
+- **Final validation** — All 50 focused cases passed in 11.39 s, including 16 additional replay and integrity tests. All 469 local tests passed in 225.61 s with zero skips, no failures and two existing warnings.
+- **Remaining limitations** — Ten selected patients and retrospective filtering limit interpretation. Changes after this inspection need separate validation. Streaming and external validation remain deferred.
 
 - **Objectives** — Preserve chronological test exposure and implement event matching, missed-event accounting, latency, warning time and false alarm rates.
 - **Dependencies** — Part 2, prespecified alarm rules, time base and eligibility policy.

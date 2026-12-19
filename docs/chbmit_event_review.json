@@ -1,0 +1,163 @@
+{
+  "protocol": "chbmit-offline-error-review-v1",
+  "quality_sha256": "130101f6ef1e1e6ce781bf37139bac3d0c259f4ea580c46245698b39071053f2",
+  "archive_sha256": "a651e40eb200149f93f5046714bf7bed0e23df9d7eb8c3e90faa9c3776779691",
+  "fixed": {
+    "opportunities": {
+      "flagged": 8867,
+      "clear": 17055,
+      "false_flagged": 297,
+      "false_clear": 266
+    },
+    "false_by_flag": {
+      "flat": 3,
+      "rail": 72,
+      "range": 136,
+      "step": 292,
+      "line": 16
+    },
+    "false_within_60s": 15,
+    "misses": {
+      "warning_active_at_onset": 2,
+      "high_without_new_trigger": 3,
+      "below_threshold": 1
+    },
+    "patients_with_both": 10,
+    "higher_when_flagged": 8,
+    "equal_rates": 1,
+    "lower_when_flagged": 1,
+    "patient_mean_excess_per_1000": 14.618151432430482,
+    "timing": {
+      "1": {
+        "records": 30,
+        "hours": 29.273333333333333,
+        "warning_s": 17184.0,
+        "events": 21,
+        "detected": 16,
+        "missed": 5,
+        "alarms": 1527,
+        "duplicates": 16,
+        "false": 1495,
+        "sensitivity": 0.7619047619047619,
+        "false_per_h": 51.07037121384651,
+        "false_per_24h": 1225.688909132316,
+        "time_in_warning": 0.16306080619448873,
+        "mean_latency_s": 10.125,
+        "median_latency_s": 7.0
+      },
+      "2": {
+        "records": 30,
+        "hours": 29.273333333333333,
+        "warning_s": 11076.0,
+        "events": 21,
+        "detected": 15,
+        "missed": 6,
+        "alarms": 587,
+        "duplicates": 9,
+        "false": 563,
+        "sensitivity": 0.7142857142857143,
+        "false_per_h": 19.232521065816442,
+        "false_per_24h": 461.5805055795946,
+        "time_in_warning": 0.10510134365748121,
+        "mean_latency_s": 13.333333333333334,
+        "median_latency_s": 10.0
+      },
+      "3": {
+        "records": 30,
+        "hours": 29.273333333333333,
+        "warning_s": 8728.0,
+        "events": 21,
+        "detected": 16,
+        "missed": 5,
+        "alarms": 332,
+        "duplicates": 4,
+        "false": 312,
+        "sensitivity": 0.7619047619047619,
+        "false_per_h": 10.658164427237532,
+        "false_per_24h": 255.79594625370075,
+        "time_in_warning": 0.08282092158202384,
+        "mean_latency_s": 16.375,
+        "median_latency_s": 14.0
+      }
+    }
+  },
+  "nested": {
+    "opportunities": {
+      "flagged": 8867,
+      "clear": 17055,
+      "false_flagged": 46,
+      "false_clear": 22
+    },
+    "false_by_flag": {
+      "flat": 0,
+      "rail": 23,
+      "range": 30,
+      "step": 46,
+      "line": 0
+    },
+    "false_within_60s": 2,
+    "misses": {
+      "high_without_new_trigger": 3,
+      "warning_active_at_onset": 1,
+      "below_threshold": 7
+    },
+    "patients_with_both": 10,
+    "higher_when_flagged": 3,
+    "equal_rates": 6,
+    "lower_when_flagged": 1,
+    "patient_mean_excess_per_1000": 3.3263115052987677,
+    "timing": {
+      "1": {
+        "records": 30,
+        "hours": 29.273333333333333,
+        "warning_s": 2032.0,
+        "events": 21,
+        "detected": 13,
+        "missed": 8,
+        "alarms": 231,
+        "duplicates": 14,
+        "false": 204,
+        "sensitivity": 0.6190476190476191,
+        "false_per_h": 6.968799817809155,
+        "false_per_24h": 167.25119562741972,
+        "time_in_warning": 0.019281864419646244,
+        "mean_latency_s": 17.923076923076923,
+        "median_latency_s": 17.0
+      },
+      "2": {
+        "records": 30,
+        "hours": 29.273333333333333,
+        "warning_s": 1108.0,
+        "events": 21,
+        "detected": 10,
+        "missed": 11,
+        "alarms": 82,
+        "duplicates": 4,
+        "false": 68,
+        "sensitivity": 0.47619047619047616,
+        "false_per_h": 2.3229332726030516,
+        "false_per_24h": 55.75039854247324,
+        "time_in_warning": 0.010513930008350414,
+        "mean_latency_s": 29.8,
+        "median_latency_s": 23.5
+      },
+      "3": {
+        "records": 30,
+        "hours": 29.273333333333333,
+        "warning_s": 780.0,
+        "events": 21,
+        "detected": 8,
+        "missed": 13,
+        "alarms": 50,
+        "duplicates": 1,
+        "false": 41,
+        "sensitivity": 0.38095238095238093,
+        "false_per_h": 1.4005921202459577,
+        "false_per_24h": 33.614210885902985,
+        "time_in_warning": 0.007401503074470508,
+        "mean_latency_s": 34.375,
+        "median_latency_s": 38.5
+      }
+    }
+  }
+}
