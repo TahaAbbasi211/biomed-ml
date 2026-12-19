@@ -23,6 +23,7 @@ from biomed.evaluation import (  # noqa: E402
     compute_metrics,
 )
 from biomed.evaluation._split import fit_model, prepare_split_features  # noqa: E402
+from biomed.evaluation.probabilities import positive_proba  # noqa: E402
 from biomed.explain import cv_permutation_importance  # noqa: E402
 from biomed.features import (  # noqa: E402
     MultiChannelEEGFeatures,
@@ -53,14 +54,14 @@ def _run_cv_with_oof(model_factory, X, y, groups, n_splits=5, seed=42,
     for tr, te in splits:
         if use_grouped:
             assert set(groups_arr[tr]).isdisjoint(groups_arr[te]), "patient leakage!"
+        model = model_factory()
         X_tr, X_te = prepare_split_features(
-            feature_factory, X, y_arr, groups_arr, tr, te
+            feature_factory, X, y_arr, groups_arr, tr, te, model
         )
         g_tr = None if groups_arr is None else groups_arr[tr]
-        model = model_factory()
         fit_model(model, X_tr, y_arr[tr], g_tr)
         pred = np.asarray(model.predict(X_te), dtype=int)
-        proba = np.asarray(model.predict_proba(X_te)[:, 1], dtype=float)
+        proba = np.asarray(positive_proba(model, X_te), dtype=float)
         oof_pred[te] = pred
         oof_proba[te] = proba
         rows.append(compute_metrics(y_arr[te], pred, proba, task="binary"))
@@ -96,7 +97,7 @@ def _evaluate_lopo(model_factory, F, y_arr, g_arr):
         model = model_factory()
         fit_model(model, F[tr], y_arr[tr], g_arr[tr])
         pred = np.asarray(model.predict(F[te]), dtype=int)
-        proba = np.asarray(model.predict_proba(F[te])[:, 1], dtype=float)
+        proba = np.asarray(positive_proba(model, F[te]), dtype=float)
         y_te = y_arr[te]
         n_pos = int((y_te == 1).sum())
         n_neg = int((y_te == 0).sum())

@@ -71,13 +71,15 @@ All historical DS2 tables and plots below use the original 22 test records.
 - **`logreg`:** `StandardScaler` + `LogisticRegression(max_iter=1000, class_weight="balanced")`.
 - **`hist_gb` balanced (`configs/ecg_hist_gb_rich*.yaml`):**
   `HistGradientBoostingClassifier(class_weight="balanced", random_state=42)`.
-  Historical DS1 demo configuration for `models/ecg_hist_gb_rich_ds1_cv.joblib`.
+  Historical fits use automatic sample-level stopping. The DS1 demo
+  configuration is associated with `models/ecg_hist_gb_rich_ds1_cv.joblib`.
   The legacy bundle lacks verifiable training provenance.
 - **Hybrid 1D CNN (`configs/ecg_cnn.yaml`, `configs/ecg_cnn_dual.yaml`, `configs/ecg_cnn_calibrated.yaml`):**
   `TorchCNN1DClassifier` combining 2- or 4-channel `Conv1d` + `BatchNorm1d` +
   `ReLU` + `MaxPool1d` + `AdaptiveAvgPool1d` with a 2-layer MLP on standardized
-  15 rhythm features (`epochs=15`, `batch_size=256`, `lr=0.002`, group-aware
-  internal early stopping). Stage B calibrated variants wrap classifiers in
+  15 rhythm features (`epochs=15`, `batch_size=256`, `lr=0.002`). Current
+  training isolates subjects during stopping or disables validation explicitly
+  if a safe split is impossible. Stage B calibrated variants wrap classifiers in
   `GroupAwareCalibratedClassifier` (group-aware internal CV sigmoid calibration
   fitted strictly inside DS1) and DS1-tuned `decision_weights`.
 
@@ -89,8 +91,9 @@ All historical DS2 tables and plots below use the original 22 test records.
   22 DS2 records (49,661 beats). Record 202 shares a subject with DS1.
 - **`macro_labels = [0, 1, 2]` (N, S, V):** Fusion beats (F) make up under 1%
   of DS1 (`414 / 50,969`, 0.81%), and ~90% of DS1 F beats (`372 / 414`) come from
-  a single patient (record 208), so patient-generalizable F prediction is not
-  feasible from these counts.
+  a single patient (record 208). This limits evidence for F generalization.
+  The historical zero F weight was influenced by previous DS2 observations.
+  The DS1 search optimized the other weights conditional on this policy.
 
 ## Results
 
@@ -115,6 +118,10 @@ All historical DS2 tables and plots below use the original 22 test records.
 | Hybrid 1D CNN (2ch + 15 RR) | `configs/ecg_cnn.yaml` | 0.9105 | 0.7306 | 0.9514 | 0.3179 | 0.9225 |
 
 ### Stage B DS1 -> DS2 (second lead, calibration, DS1-tuned decision weights)
+
+These are historical conventional results. The archived DS1 tuning analysis
+re-split global OOF scores, creating an outer-fold dependency. The figure
+below predates the [corrected DS1 protocol](ECG_CALIBRATION.md).
 
 | Model & Stage B Addition | Config | Accuracy | Macro-F1 (N, S, V) | F1 N | F1 S | F1 V | DS2 ECE / ECE S |
 |---|---|---:|---:|---:|---:|---:|---|
@@ -165,8 +172,8 @@ historical `HistGradientBoostingClassifier` bundle
   templates. These require offline recording context. Conventional DS2 shares
   a subject with DS1. [DS2_STRICT](ECG_STRICT.md) excludes record 202.
   Historical class F weight design was informed by DS2 results. The strict
-  subset is internal. Model selection, calibration and early stopping remain
-  under review for Part 1B.
+  subset is internal. Part 1B changes development procedures only. No
+  newly calibrated model was tested on either DS2 population in that study.
 - **Class F exclusion:** Due to DS1 rarity (`414 / 50,969` beats, ~90% in
   record 208), class F is excluded from `macro_labels`.
 - **Single lead & annotated R-peaks:** Beats are segmented around ground-truth
@@ -177,8 +184,8 @@ historical `HistGradientBoostingClassifier` bundle
 
 Misclassifying ventricular (`V`) or supraventricular (`S`) beats as normal (`N`),
 or generating excessive false alarms on `N` beats, can cause missed arrhythmias or
-clinician alarm fatigue. Predicted scores are uncalibrated classifier outputs
-and must not be used for medical decisions.
+clinician alarm fatigue. Neither raw nor calibrated research scores have
+clinical validation. Do not use them for medical decisions.
 
 ## Reproduce
 

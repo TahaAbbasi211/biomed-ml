@@ -1,0 +1,30 @@
+# Separate iteration study. Independent outer folds estimate the selection rule.
+experiment: ecg_hist_gb_group_safe_nested
+task: multiclass
+labels: [0, 1, 2, 3]
+macro_labels: [0, 1, 2]
+dataset:
+  name: mitbih
+  params:
+    subset: DS1
+    use_cache: false
+features:
+  - name: ecg_beat_rich
+model:
+  name: hist_gb
+  params:
+    class_weight: balanced
+    early_stopping: false
+    max_iter: 25
+    random_state: 42
+evaluation:
+  type: nested_cv
+  grouped: true
+  seed: 42
+  outer_splits: 5
+  inner_splits: 3
+  scoring: macro_f1
+  param_grid:
+    max_iter: [25, 50, 75, 100, 150]
+output_dir: outputs/part1b
+require_new_output: true

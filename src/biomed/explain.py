@@ -10,7 +10,7 @@ from sklearn.inspection import permutation_importance
 from sklearn.metrics import f1_score, make_scorer
 from sklearn.model_selection import StratifiedGroupKFold, StratifiedKFold
 
-from .evaluation._split import fit_model, prepare_split_features
+from .evaluation._split import feature_context, fit_model, prepare_split_features
 
 
 def make_macro_f1_scorer(macro_labels):
@@ -122,7 +122,7 @@ def permutation_importance_multi(model, X, y, feature_names, scorings,
 def cv_permutation_importance(model_factory, X, y, feature_names, groups=None,
                               n_splits=5, seed=42, grouped=True,
                               scoring="f1", n_repeats=5, random_state=42,
-                              feature_factory=None, n_jobs=1):
+                              feature_factory=None, n_jobs=1, feature_groups=None):
     """Fit models per CV fold and aggregate permutation importance on held-out folds.
 
     Ensures importance is never measured on training samples. When `feature_factory`
@@ -137,6 +137,7 @@ def cv_permutation_importance(model_factory, X, y, feature_names, groups=None,
         )
 
     use_grouped = bool(grouped and groups_arr is not None)
+    records = feature_context(groups_arr, feature_groups, len(y_arr))
     if feature_factory is None:
         X_arr = np.asarray(X, dtype=float)
         if X_arr.ndim != 2:
@@ -171,8 +172,9 @@ def cv_permutation_importance(model_factory, X, y, feature_names, groups=None,
     for fold_idx, (tr, te) in enumerate(splits):
         if use_grouped:
             assert set(groups_arr[tr]).isdisjoint(groups_arr[te]), "group leakage!"
+        model = model_factory()
         X_tr, X_te = prepare_split_features(
-            feature_factory, X_data, y_arr, groups_arr, tr, te
+            feature_factory, X_data, y_arr, records, tr, te, model
         )
         X_te_arr = np.asarray(X_te, dtype=float)
         if X_te_arr.ndim != 2 or X_te_arr.shape[1] != len(names):
@@ -180,7 +182,6 @@ def cv_permutation_importance(model_factory, X, y, feature_names, groups=None,
                 f"feature_names length ({len(names)}) does not match extracted columns ({X_te_arr.shape[1]})."
             )
         g_tr = None if groups_arr is None else groups_arr[tr]
-        model = model_factory()
         fit_model(model, X_tr, y_arr[tr], g_tr)
         res = permutation_importance(
             model,

@@ -5,7 +5,8 @@ import pandas as pd
 from sklearn.model_selection import GroupShuffleSplit
 
 from ..data import SignalBatch
-from ._split import fit_model
+from ._split import check_feature_scope, fit_model
+from .probabilities import positive_proba
 from .metrics import compute_metrics
 
 
@@ -65,6 +66,7 @@ def holdout_evaluate(model_factory, X, y, groups, test_groups=None,
 
 def fit_partition(model, features, X, y, records, subjects):
     """Inputs here must already be restricted to the allowed training population."""
+    check_feature_scope(features, model)
     data = X if features is None else features.fit_transform(X, y, records)
     fit_model(model, data, y, subjects)
 
@@ -85,7 +87,7 @@ def evaluate_partition(model_factory, X, y, records, subjects, train_mask, test_
     fit_partition(model, features, X[train_mask], y[train_mask],
                   records[train_mask], subjects[train_mask])
     X_te, pred = predict_partition(model, features, X[test_mask], records[test_mask])
-    proba = model.predict_proba(X_te)[:, 1] if task == "binary" else None
+    proba = positive_proba(model, X_te) if task == "binary" else None
     row = {"fold": 0, "n_train": int(train_mask.sum()),
            "n_test": int(test_mask.sum()),
            **compute_metrics(y[test_mask], pred, proba, task, labels,

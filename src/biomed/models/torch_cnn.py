@@ -1,5 +1,6 @@
 """Optional PyTorch 1D CNN and Hybrid 1D CNN + aux classifier."""
 import copy
+import warnings
 
 import numpy as np
 from sklearn.base import BaseEstimator, ClassifierMixin
@@ -8,6 +9,8 @@ from sklearn.model_selection import (GroupShuffleSplit, ShuffleSplit,
                                      StratifiedShuffleSplit)
 
 from ..data import SignalBatch
+from ..evaluation._split import validate_groups
+from ..evaluation.probabilities import validate_proba
 
 
 def _import_torch():
@@ -37,43 +40,78 @@ def _unpack_inputs(X):
     raise ValueError(f"Expected SignalBatch, 2D, or 3D array, got {arr.ndim}D.")
 
 
-def _make_val_split(y_idx, groups, val_fraction, seed):
-    n = len(y_idx)
-    if not val_fraction or val_fraction <= 0.0 or n < 8:
-        return np.arange(n), np.empty(0, dtype=int)
+def _make_val_split(y_idx, groups, val_fraction, seed, *, return_info=False, strict=False):
+    """Preserve every training class and never relax a supplied group boundary."""
+    y = np.asarray(y_idx)
+    n = len(y)
+    if not n or y.ndim != 1:
+        raise ValueError("Expected a nonempty target vector")
+    g = None if groups is None else validate_groups(groups, n)
+    fraction = float(val_fraction or 0)
+    if not 0 <= fraction < 1:
+        raise ValueError("val_fraction must be in [0, 1)")
+    full = np.arange(n)
+    classes = np.unique(y)
 
-    if groups is not None:
-        g = np.asarray(groups)
-        unique_g = np.unique(g)
-        if len(unique_g) >= 4:
-            n_splits = max(2, min(len(unique_g), int(round(1.0 / val_fraction))))
-            try:
-                splitter = StratifiedGroupKFold(
-                    n_splits=n_splits, shuffle=True, random_state=seed
-                )
-                candidates = list(splitter.split(np.zeros(n), y_idx, g))
-                full_classes = len(np.unique(y_idx))
-                for tr_i, val_i in candidates:
-                    if len(np.unique(y_idx[tr_i])) == full_classes and len(tr_i) > 1:
-                        return tr_i, val_i
-                return candidates[0]
-            except ValueError:
-                splitter = GroupShuffleSplit(
-                    n_splits=1, test_size=val_fraction, random_state=seed
-                )
-                return next(splitter.split(np.zeros(n), y_idx, g))
+    def finish(tr, va, strategy, reason=None):
+        info = dict(strategy=strategy, fallback_reason=reason,
+                    early_stopping_enabled=bool(len(va)), n_train=len(tr), n_validation=len(va),
+                    n_train_subjects=None, n_validation_subjects=None, subject_overlap=None)
+        if g is not None:
+            a, b = np.unique(g[tr]), np.unique(g[va])
+            if np.intersect1d(a, b).size:
+                raise ValueError("CNN validation subject overlap")
+            info.update(n_train_subjects=len(a), n_validation_subjects=len(b), subject_overlap=[])
+        return (tr, va, info) if return_info else (tr, va)
 
-    counts = np.bincount(y_idx)
-    if len(counts) > 1 and counts.min() >= 2:
-        splitter = StratifiedShuffleSplit(
-            n_splits=1, test_size=val_fraction, random_state=seed
-        )
-        return next(splitter.split(np.zeros(n), y_idx))
+    def disable(reason):
+        if fraction:
+            if strict:
+                raise ValueError(reason)
+            warnings.warn(f"CNN validation disabled: {reason}", UserWarning, stacklevel=2)
+        return finish(full, full[:0], "disabled", reason)
 
-    splitter = ShuffleSplit(
-        n_splits=1, test_size=val_fraction, random_state=seed
-    )
-    return next(splitter.split(np.zeros(n)))
+    def feasible(tr, va):
+        return len(tr) >= 2 and len(va) and len(np.unique(y[tr])) == len(classes)
+
+    if not fraction:
+        return disable("val_fraction is zero")
+    if g is not None:
+        subjects = np.unique(g)
+        if len(subjects) < 2:
+            return disable("only one subject")
+        k = max(2, min(len(subjects), round(1 / fraction)))
+        if min(np.unique(g[y == c]).size for c in classes) >= k:
+            splitter = StratifiedGroupKFold(k, shuffle=True, random_state=seed)
+            for tr, va in splitter.split(full, y, g):
+                if feasible(tr, va):
+                    return finish(tr, va, "StratifiedGroupKFold")
+        reason = "insufficient group support or no feasible stratified fold"
+        # Seeded leave-one-subject-out exhausts all singleton holdouts. If none
+        # preserves every training class, no larger holdout can do so either.
+        for count in dict.fromkeys([min(len(subjects)-1, max(1, round(fraction*len(subjects)))), 1]):
+            if count == 1:
+                for subject in np.random.default_rng(seed).permutation(subjects):
+                    tr, va = full[g != subject], full[g == subject]
+                    if feasible(tr, va):
+                        return finish(tr, va, "leave_one_subject_out", reason)
+            else:
+                splitter = GroupShuffleSplit(n_splits=10, test_size=count, random_state=seed)
+                for tr, va in splitter.split(full, y, g):
+                    if feasible(tr, va):
+                        return finish(tr, va, "GroupShuffleSplit", reason)
+        return disable("no subject holdout preserves all training classes")
+    if n < 8:
+        return disable("too few ungrouped samples")
+    for cls in (StratifiedShuffleSplit, ShuffleSplit):
+        try:
+            candidates = list(cls(n_splits=5, test_size=fraction, random_state=seed).split(full, y))
+        except ValueError:
+            continue
+        for tr, va in candidates:
+            if feasible(tr, va):
+                return finish(tr, va, cls.__name__)
+    return disable("no ungrouped split preserves all training classes")
 
 
 try:
@@ -139,7 +177,8 @@ class TorchCNN1DClassifier(ClassifierMixin, BaseEstimator):
     def __init__(self, epochs=15, batch_size=256, lr=2e-3, weight_decay=1e-4,
                  dropout=0.2, channels=(16, 32, 48), stem_stride=2,
                  aux_hidden=24, class_weight="balanced", val_fraction=0.15,
-                 patience=4, seed=42, device="auto"):
+                 patience=4, seed=42, device="auto",
+                 strict_validation=False, normalize_signal=False):
         self.epochs = epochs
         self.batch_size = batch_size
         self.lr = lr
@@ -153,6 +192,12 @@ class TorchCNN1DClassifier(ClassifierMixin, BaseEstimator):
         self.patience = patience
         self.seed = seed
         self.device = device
+        self.strict_validation = strict_validation
+        self.normalize_signal = normalize_signal
+
+    @property
+    def internal_validation(self):
+        return bool(self.val_fraction)
 
     def _resolve_device(self, torch):
         if self.device == "auto":
@@ -189,8 +234,19 @@ class TorchCNN1DClassifier(ClassifierMixin, BaseEstimator):
         self.classes_, y_idx = np.unique(y_arr, return_inverse=True)
         n_classes = len(self.classes_)
 
-        tr_i, val_i = _make_val_split(y_idx, groups, self.val_fraction, self.seed)
-        if groups is not None and len(val_i) > 0:
+        if len(y_arr) != len(sig) or int(self.epochs) < 1:
+            raise ValueError("Check input length and positive epoch count")
+        tr_i, val_i, self.validation_info_ = _make_val_split(
+            y_idx, groups, self.val_fraction, self.seed, return_info=True,
+            strict=self.strict_validation)
+        self.signal_mean_ = self.signal_std_ = None
+        if self.normalize_signal:
+            train = sig[tr_i]
+            self.signal_mean_ = train.mean(axis=(0, 2), keepdims=True)
+            self.signal_std_ = np.maximum(train.std(axis=(0, 2), keepdims=True), 1e-6)
+            del train
+            sig = (sig - self.signal_mean_) / self.signal_std_
+        if groups is not None:
             g_arr = np.asarray(groups)
             self.train_groups_ = np.unique(g_arr[tr_i])
             self.val_groups_ = np.unique(g_arr[val_i])
@@ -299,6 +355,11 @@ class TorchCNN1DClassifier(ClassifierMixin, BaseEstimator):
 
         if len(val_i) > 0:
             self.net_.load_state_dict(best_state)
+        self.n_epochs_ = epoch
+        self.validation_info_.update(
+            best_epoch=self.best_epoch_ if len(val_i) else None,
+            completed_epochs=epoch, stopped_early=epoch < int(self.epochs),
+            early_stopping_enabled=bool(len(val_i) and self.patience))
         self.net_.cpu()
         self.net_.eval()
         return self
@@ -306,6 +367,8 @@ class TorchCNN1DClassifier(ClassifierMixin, BaseEstimator):
     def predict_proba(self, X):
         torch, _, _, _ = _import_torch()
         sig, aux = _unpack_inputs(X)
+        if getattr(self, "signal_mean_", None) is not None:
+            sig = (sig - self.signal_mean_) / self.signal_std_
         if self.n_aux_ > 0:
             if aux is None:
                 raise ValueError("Expected SignalBatch with aux features at prediction time.")
@@ -325,7 +388,7 @@ class TorchCNN1DClassifier(ClassifierMixin, BaseEstimator):
                 )
                 logits = self.net_(xb, ab)
                 probs.append(torch.softmax(logits, dim=1).numpy())
-        return np.vstack(probs).astype(float)
+        return validate_proba(np.vstack(probs), len(sig), len(self.classes_))
 
     def predict(self, X):
         proba = self.predict_proba(X)

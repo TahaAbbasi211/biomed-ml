@@ -3,6 +3,8 @@ import re
 import joblib
 import numpy as np
 
+from .evaluation.probabilities import model_proba, positive_proba
+
 
 def load_bundle(path):
     return joblib.load(path)
@@ -100,7 +102,7 @@ def predict_proba(bundle, segments, class_index=None, groups=None):
     If class_index is given, returns the 1D array for that class column.
     """
     feats = bundle["features"].transform(segments, groups)
-    proba = bundle["model"].predict_proba(feats)
+    proba = model_proba(bundle["model"], feats, bundle.get("labels"))
     if class_index is not None:
         return proba[:, class_index]
     return proba
@@ -113,5 +115,5 @@ def predict_classes(bundle, segments, groups=None):
 
 
 def predict_positive_proba(bundle, segments):
-    """Model score of the positive class (column 1) for binary classifiers."""
-    return predict_proba(bundle, segments, class_index=1)
+    """Model score of the positive class (label 1) for binary classifiers."""
+    return positive_proba(bundle["model"], bundle["features"].transform(segments))

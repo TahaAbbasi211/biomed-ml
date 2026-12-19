@@ -21,8 +21,9 @@ The historical de Chazal et al. (2004) partition is record-disjoint. DS1
 has 22 subjects. Conventional DS2 has 22 subjects, including one shared
 with DS1 via records 201 and 202. [Strict evaluation](ECG_STRICT.md)
 keeps DS1 and tests 21 unseen subjects after excluding 202. The historical
-figures, Stage B results and DS2 tables below use all 22 test records.
-Calibration, model selection and early stopping remain under review for Part 1B.
+DS2 figures and holdout tables below use all 22 test records.
+[Part 1B](ECG_CALIBRATION.md) reports a separate grouped DS1 calibration
+study and documents patient-safe stopping and iteration selection.
 
 ![Example ECG beats](ecg_beats.png)
 
@@ -34,9 +35,9 @@ Calibration, model selection and early stopping remain under review for Part 1B.
 
 **Why class F is excluded from `macro_labels`:** Fusion beats (F) make up under
 1% of DS1 (`414 / 50,969`, 0.81%), and ~90% of DS1 F beats (`372 / 414`) come
-from a single patient (record 208). Because patient-generalizable F prediction
-is not feasible from these counts, `macro_labels` is set to `[0, 1, 2]` (N, S, V)
-across all MIT-BIH configs.
+from a single patient (record 208). This limits evidence about new patients.
+We keep the historical N/S/V average for comparison. Part 1B reports
+all four classes and the four-class average as well.
 
 ### DS1 patient-grouped cross-validation
 
@@ -57,9 +58,10 @@ from `0.6510 ± 0.1585` to `0.7562 ± 0.1237`:
 The per-class decision weights `[1.0, 1.0, 0.75, 0.0]` (for N, S, V, F) in
 `configs/ecg_rf.yaml` were selected on DS1 using patient-grouped 5-fold CV
 (`StratifiedGroupKFold`, seed 42) via `scripts/select_ecg_weights.py`
-(`docs/ecg_weights_ds1.json`). The script writes to
-`outputs/ecg_weights_ds1.json`, and the generated file was copied to
-`docs/ecg_weights_ds1.json`. While the weight-selection script uses DS1 only,
+(`docs/ecg_weights_ds1.json`). **Correction to the archived JSON** — Its
+`f_weight_rationale` incorrectly dates the zero-weight policy to before DS2
+exposure. New runs write to unique directories under `outputs/part1b/`.
+While the weight-selection script uses DS1 only,
 the decision to fix `F = 0` was originally made earlier after seeing DS2
 behaviour in a previous project, and the current justification
 (`414 / 50,969` F beats in DS1, `372 / 414` from record 208) is based on DS1
@@ -106,15 +108,19 @@ and nearly doubles DS2 Class S F1 (`0.3179`, recall `0.4172`, precision `0.2568`
 
 Every non-paced MIT-BIH record provides `'MLII'` plus a second precordial lead
 (`'V1'` in 38/44 records; `'V2'`, `'V4'`, or `'V5'` in the remaining 6 records).
-`scripts/tune_ecg_class_s.py` evaluates dual-lead extraction (`MITBIHDataset`
-with `extra_leads=["secondary"]`, `ECGBeatDualRichFeatures` with 171 features),
-group-aware probability calibration (`GroupAwareCalibratedClassifier`), and
-DS1-only decision-weight tuning strictly on 5-fold DS1 OOF predictions
-(`docs/ecg_stage_b_ds1.json`) before conventional DS2 scoring.
+The historical study included dual-lead extraction with 171 features,
+calibration and DS1 decision-weight tuning. **Correction to the archived
+`ecg_stage_b_ds1.json` and figure** — Re-splitting one global OOF matrix
+let outer subjects influence the base fits used to train calibration and
+decision rules. Rows called “Nested” below retain the original terminology
+and values for traceability. Treat them as dependent development scores.
+This problem concerns DS1 selection. The conventional DS2 rows are separate
+historical holdout results with the shared subject and design exposure noted
+above. The current `scripts/tune_ecg_class_s.py` rebuilds all inner fits.
 
 ![Stage B calibration and PR curves](ecg_stage_b_calibration_pr.png)
 
-#### DS1 5-fold OOF tuning & calibration summary
+#### Historical DS1 5-fold OOF tuning and calibration with known dependency
 
 | Model | Setting | Accuracy | Macro-F1 (N, S, V) | F1 S | Precision S | Recall S | ECE | ECE S | Brier |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|

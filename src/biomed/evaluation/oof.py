@@ -3,6 +3,7 @@ from sklearn.model_selection import StratifiedGroupKFold, StratifiedKFold
 
 from ..data import SignalBatch
 from ._split import feature_context, fit_model, prepare_split_features
+from .probabilities import model_proba, positive_proba
 
 
 def out_of_fold_proba(model_factory, X, y, groups=None, n_splits=5, seed=42,
@@ -22,13 +23,13 @@ def out_of_fold_proba(model_factory, X, y, groups=None, n_splits=5, seed=42,
     for tr, te in splits:
         if groups_arr is not None:
             assert set(groups_arr[tr]).isdisjoint(groups_arr[te]), "group leakage!"
+        model = model_factory()
         X_tr, X_te = prepare_split_features(
-            feature_factory, X, y, records, tr, te
+            feature_factory, X, y, records, tr, te, model
         )
         g_tr = None if groups_arr is None else groups_arr[tr]
-        model = model_factory()
         fit_model(model, X_tr, y[tr], g_tr)
-        proba[te] = model.predict_proba(X_te)[:, 1]
+        proba[te] = positive_proba(model, X_te)
     return proba
 
 
@@ -51,7 +52,8 @@ def out_of_fold_proba_multiclass(model_factory, X, y, groups=None, n_splits=5,
         labels = list(np.unique(y))
     else:
         labels = list(labels)
-    label_to_col = {c: i for i, c in enumerate(labels)}
+    if not set(y).issubset(labels):
+        raise ValueError("Unknown labels in OOF target")
 
     proba = np.zeros((len(y), len(labels)), dtype=float)
     if groups_arr is None:
@@ -63,14 +65,11 @@ def out_of_fold_proba_multiclass(model_factory, X, y, groups=None, n_splits=5,
     for tr, te in splits:
         if groups_arr is not None:
             assert set(groups_arr[tr]).isdisjoint(groups_arr[te]), "group leakage!"
+        model = model_factory()
         X_tr, X_te = prepare_split_features(
-            feature_factory, X, y, records, tr, te
+            feature_factory, X, y, records, tr, te, model
         )
         g_tr = None if groups_arr is None else groups_arr[tr]
-        model = model_factory()
         fit_model(model, X_tr, y[tr], g_tr)
-        p = model.predict_proba(X_te)
-        for j, cls in enumerate(model.classes_):
-            if cls in label_to_col:
-                proba[te, label_to_col[cls]] = p[:, j]
+        proba[te] = model_proba(model, X_te, labels)
     return proba

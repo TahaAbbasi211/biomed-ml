@@ -4,7 +4,9 @@ This script loads only DS1. Historical DS2 exposure influenced the decision
 to fix the fusion weight at zero before this search. Record 208 accounts
 for about 90% of the 414 DS1 fusion beats.
 """
+from copy import deepcopy
 import json
+from uuid import uuid4
 import sys
 from pathlib import Path
 
@@ -18,8 +20,10 @@ from biomed.datasets import MITBIHDataset  # noqa: E402
 from biomed.datasets.mitbih import DS1, DS2, subject_ids_for  # noqa: E402
 from biomed.evaluation import (compute_metrics,  # noqa: E402
                                out_of_fold_proba_multiclass)
+from biomed.evaluation.probabilities import validate_proba  # noqa: E402
 from biomed.features import ECGBeatFeatures  # noqa: E402
 from biomed.models import build_model  # noqa: E402
+from biomed.models.weighted import UnsupportedDecisionError, weighted_decision_indices  # noqa: E402
 
 LABELS = [0, 1, 2, 3]       # N, S, V, F
 MACRO_LABELS = [0, 1, 2]    # N, S, V (F excluded by design)
@@ -34,7 +38,7 @@ WEIGHT_F = 0.0
 F_WEIGHT_RATIONALE = (
     "Prior DS2 exposure influenced this decision. Class F makes up <1% of DS1 "
     "beats (414/50,969) and ~90% of DS1 F beats come from a single patient "
-    "(record 208), making patient-generalizable F prediction infeasible."
+    "(record 208), limiting evidence for generalization to new subjects."
 )
 
 
@@ -54,17 +58,22 @@ def score_weight_grid(y, proba, grid, labels=LABELS,
     """Evaluate every weight vector in grid on OOF probabilities.
 
     Returns (best_weights, best_macro_f1, scores) maximizing unrounded
-    macro_f1 over macro_labels with strict '>' in grid order.
+    macro_f1 over macro_labels with strict '>' in grid order. Record any
+    unsupported candidates as exclusions, preserving the full population.
     """
     y_arr = np.asarray(y)
-    proba_arr = np.asarray(proba, dtype=float)
+    proba_arr = validate_proba(proba, len(y_arr), len(labels))
     best_weights = None
     best_macro_f1 = -1.0
     scores = []
 
     for weights in grid:
         w = np.asarray(weights, dtype=float)
-        pred = (proba_arr * w).argmax(axis=1)
+        try:
+            pred = np.asarray(labels)[weighted_decision_indices(proba_arr, w)]
+        except UnsupportedDecisionError as exc:
+            scores.append({"weights": w.tolist(), "excluded": True, "reason": str(exc)})
+            continue
         metrics = compute_metrics(
             y_arr, pred, task="multiclass",
             labels=labels, macro_labels=macro_labels,
@@ -82,20 +91,23 @@ def score_weight_grid(y, proba, grid, labels=LABELS,
             "f1_3": round(float(metrics["f1_3"]), 4),
         })
 
+    if best_weights is None:
+        raise UnsupportedDecisionError("No candidate supports every evaluation row")
     return best_weights, best_macro_f1, scores
 
 
 def select_ecg_weights(dataset=None, features=None, model_factory=None,
                        grid=None, n_splits=5, seed=42,
-                       output_path=ROOT / "outputs" / "ecg_weights_ds1.json"):
+                       output_path=None):
     """Select ECG decision weights on DS1 out-of-fold predictions only."""
-    use_default_ds1 = dataset is None
     if dataset is None:
-        dataset = MITBIHDataset(subset="DS1")
+        dataset = MITBIHDataset(subset="DS1", use_cache=False)
     if features is None:
         features = ECGBeatFeatures()
+    model_name = "ecg_rf" if model_factory is None else "custom_factory"
     if model_factory is None:
-        model_factory = lambda: build_model("ecg_rf")  # noqa: E731
+        def model_factory():
+            return build_model("ecg_rf", {"random_state": seed, "n_jobs": 1})
     if grid is None:
         grid = build_weight_grid()
 
@@ -108,23 +120,24 @@ def select_ecg_weights(dataset=None, features=None, model_factory=None,
         raise ValueError(
             f"DS2 records found in weight selection data: {ds2_overlap}"
         )
-    if use_default_ds1 and not set(loaded_groups) <= set(DS1):
+    if not set(loaded_groups) <= set(DS1):
         unexpected = sorted(set(loaded_groups) - set(DS1))
         raise ValueError(
             f"Non-DS1 records found in default DS1 selection: {unexpected}"
         )
 
-    F = features.transform(X, groups)
     proba = out_of_fold_proba_multiclass(
-        model_factory, F, y, groups=subject_ids_for(groups),
+        model_factory, X, y, groups=subject_ids_for(groups),
+        feature_factory=lambda: deepcopy(features), feature_groups=groups,
         n_splits=n_splits, seed=seed, labels=LABELS,
     )
     best_weights, best_macro_f1, scores = score_weight_grid(y, proba, grid)
 
     payload = {
+        "interpretation": "DS1 training objective only. Historical F=0 used prior DS2 evidence.",
         "dataset_subset": "DS1",
         "ds1_groups": loaded_groups,
-        "model": "ecg_rf",
+        "model": model_name,
         "n_splits": int(n_splits),
         "seed": int(seed),
         "labels": LABELS,
@@ -135,18 +148,19 @@ def select_ecg_weights(dataset=None, features=None, model_factory=None,
         "best_macro_f1": round(float(best_macro_f1), 4),
         "scores": scores,
     }
-    out = Path(output_path)
+    out = (Path(output_path) if output_path else ROOT / "outputs" / "part1b"
+           / f"weights_{uuid4().hex}" / "ecg_weights_ds1.json")
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    with out.open("x", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2, allow_nan=False)
+    print("Saved grid search results to", out)
     return payload
 
 
 def main():
     result = select_ecg_weights()
-    out_path = ROOT / "outputs" / "ecg_weights_ds1.json"
     print(f"Selected DS1 OOF weights (seed={result['seed']}): {result['best_weights']}")
     print(f"Best DS1 OOF macro_f1 [N, S, V]: {result['best_macro_f1']:.4f}")
-    print(f"Saved grid search results to {out_path}")
     return 0
 
 

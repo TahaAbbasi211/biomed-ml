@@ -27,8 +27,8 @@ def compute_metrics(y_true, pred, proba=None, task="binary", labels=None,
 
     if labels is None:
         labels = np.unique(np.concatenate([y_true, pred]))
-    labels = [int(l) for l in labels]
-    macro_labels = [int(l) for l in (labels if macro_labels is None else macro_labels)]
+    labels = list(labels)
+    macro_labels = labels if macro_labels is None else list(macro_labels)
 
     p, r, f, _ = precision_recall_fscore_support(
         y_true, pred, labels=labels, zero_division=0)

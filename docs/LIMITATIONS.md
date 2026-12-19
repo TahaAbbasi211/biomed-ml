@@ -38,8 +38,13 @@ Back to [README](../README.md) · [EEG Results](EEG.md) · [CHB-MIT Results](CHB
   templates. These require offline recording context. Conventional DS2 shares
   a subject with DS1. [DS2_STRICT](ECG_STRICT.md) excludes record 202.
   Historical class F weight design was informed by DS2 results. The strict
-  subset is internal. Model selection, calibration and early stopping remain
-  under review for Part 1B.
+  subset is internal. Historical Stage B DS1 calibration and tuning reused
+  dependent global OOF predictions. Historical HistGB stopping split beats,
+  and older CNN training could split beats in small cohorts. See the
+  [new nested DS1 evaluation](ECG_CALIBRATION.md) for the corrected paths.
+  Its 22 subjects support internal comparisons only. Joint fitting of sigmoid
+  calibration and decision weights can overfit the inner scores. The outer
+  folds evaluate that entire training procedure.
 - The final EEG demo model is trained on all Bonn data, so its score on that
   dataset says nothing about performance; use the cross-validation table above.
   The historical ECG demo is associated with a DS1 configuration. Its bundle

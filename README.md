@@ -84,8 +84,9 @@ records 201 and 202 belong to one person. Historical DS2 scores below
 include record 202. [Strict evaluation](docs/ECG_STRICT.md) keeps DS1
 fixed and excludes 202 from testing. HistGB achieves 0.6987 N/S/V macro-F1
 on 47,527 beats from 21 unseen subjects. Earlier class F weight design
-involved DS2 exposure. Calibration, model selection and internal stopping
-remain under review in Part 1B.
+involved DS2 exposure. [Nested DS1 calibration](docs/ECG_CALIBRATION.md)
+uses fresh inner predictions for each outer training population. The
+historical Stage B DS1 tuning scores reused dependent predictions.
 
 | Model & Features | Config | Accuracy | Macro-F1 (N, S, V) | F1 N (44,218) | F1 S (1,836) | F1 V (3,219) |
 |---|---|---:|---:|---:|---:|---:|

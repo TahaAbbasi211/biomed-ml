@@ -4,6 +4,7 @@ from sklearn.model_selection import StratifiedGroupKFold, StratifiedKFold
 
 from ..data import SignalBatch
 from ._split import feature_context, fit_model, prepare_split_features
+from .probabilities import model_proba, positive_proba
 from .metrics import compute_metrics
 
 
@@ -46,16 +47,15 @@ def cross_validate(model_factory, X, y, groups=None, n_splits=5, seed=42,
         for fold, (tr, te) in enumerate(splits):
             if grouped:
                 assert set(groups_arr[tr]).isdisjoint(groups_arr[te]), "group leakage!"
+            model = model_factory()
             X_tr, X_te = prepare_split_features(
-                feature_factory, X, y, records, tr, te
+                feature_factory, X, y, records, tr, te, model
             )
             g_tr = None if groups_arr is None else groups_arr[tr]
-            model = model_factory()
             fit_model(model, X_tr, y[tr], g_tr)
             pred = model.predict(X_te)
-            proba = model.predict_proba(X_te)
-            if task == "binary":
-                proba = proba[:, 1]
+            proba = (positive_proba(model, X_te) if task == "binary"
+                     else model_proba(model, X_te, labels))
             row = {"fold": fold}
             if repeats > 1:
                 row = {"repeat": repeat, "fold": fold}

@@ -84,13 +84,13 @@ def make_model_builder(cfg):
         if override_params:
             merged.update(override_params)
         model = build_model(model_name, merged)
+        if prep_name is not None:
+            model = make_pipeline(PREPROCESSORS[prep_name](), model)
         if cal_cfg:
             model = GroupAwareCalibratedClassifier(model, **dict(cal_cfg))
         if weights is not None:
-            model = WeightedDecisionClassifier(model, weights)
-        if prep_name is None:
-            return model
-        return make_pipeline(PREPROCESSORS[prep_name](), model)
+            model = WeightedDecisionClassifier(model, weights, labels=cfg.get("labels"))
+        return model
 
     return builder
 
@@ -254,7 +254,7 @@ def run_experiment(cfg, save=True):
 
     if save:
         out = Path(cfg.get("output_dir", "outputs")) / cfg["experiment"]
-        out.mkdir(parents=True, exist_ok=True)
+        out.mkdir(parents=True, exist_ok=not cfg.get("require_new_output", False))
         folds.to_csv(out / "folds.csv", index=False)
         payload = {
             "experiment": cfg["experiment"],
@@ -268,6 +268,8 @@ def run_experiment(cfg, save=True):
                           if "split_audit" in folds.attrs else int(len(target))),
             "n_features": int(n_features) if n_features is not None else None,
         }
+        if "selection_audit" in folds.attrs:
+            payload["selection_audit"] = folds.attrs["selection_audit"]
         if "split_audit" in folds.attrs:
             payload["split_audit"] = folds.attrs["split_audit"]
         if cfg["model"].get("params"):

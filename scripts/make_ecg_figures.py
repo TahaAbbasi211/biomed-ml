@@ -15,7 +15,7 @@ if str(ROOT / "src") not in sys.path:
 
 from biomed.datasets import MITBIHDataset  # noqa: E402
 from biomed.datasets.mitbih import DS1, DS2, FS, PRE, subject_ids_for  # noqa: E402
-from biomed.evaluation._split import fit_model  # noqa: E402
+from biomed.evaluation.holdout import fit_partition, predict_partition  # noqa: E402
 from biomed.pipeline import (load_config, make_feature_factory,  # noqa: E402
                              make_model_factory, run_experiment)
 
@@ -146,11 +146,9 @@ def _load_or_run_summary(cfg_path):
 def _fit_and_predict_ds2(cfg_path, dataset, X_tr, y_tr, g_tr, X_te, g_te):
     cfg = load_config(cfg_path)
     fe = make_feature_factory(cfg, dataset)()
-    F_tr = fe.fit_transform(X_tr, y_tr, g_tr)
-    F_te = fe.transform(X_te, g_te)
     model = make_model_factory(cfg)()
-    fit_model(model, F_tr, y_tr, subject_ids_for(g_tr))
-    return model.predict(F_te)
+    fit_partition(model, fe, X_tr, y_tr, g_tr, subject_ids_for(g_tr))
+    return predict_partition(model, fe, X_te, g_te)[1]
 
 
 def main():

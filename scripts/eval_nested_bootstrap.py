@@ -26,6 +26,8 @@ from biomed.evaluation import (  # noqa: E402
     paired_bootstrap_diff,
 )
 from biomed.evaluation._split import fit_model  # noqa: E402
+from biomed.evaluation.holdout import fit_partition, predict_partition  # noqa: E402
+from biomed.evaluation.probabilities import positive_proba  # noqa: E402
 from biomed.features import (  # noqa: E402
     BandPowerFeatures,
     CombinedFeatures,
@@ -66,7 +68,7 @@ def _cv_oof_predictions(model_factory, X, y, groups=None, n_splits=5, seed=42):
         model = model_factory()
         fit_model(model, X_arr[tr], y_arr[tr], None if groups_arr is None else groups_arr[tr])
         pred = np.asarray(model.predict(X_arr[te]), dtype=int)
-        proba = np.asarray(model.predict_proba(X_arr[te])[:, 1], dtype=float)
+        proba = np.asarray(positive_proba(model, X_arr[te]), dtype=float)
         oof_pred[te] = pred
         oof_proba[te] = proba
         rows.append(compute_metrics(y_arr[te], pred, proba, task="binary"))
@@ -316,16 +318,10 @@ def evaluate_eeg_stage_d(X, y, groups, outer_splits=5, inner_splits=3, n_boot=20
 def _fit_predict_ds1_to_ds2(cfg_path, X_ds1, y_ds1, g_ds1, X_ds2, g_ds2):
     cfg = load_config(cfg_path)
     fe = make_feature_factory(cfg)()
-    if fe.is_stateful:
-        F_tr = fe.fit_transform(X_ds1, y_ds1, g_ds1)
-        F_te = fe.transform(X_ds2, g_ds2)
-    else:
-        F_tr = fe.transform(X_ds1, g_ds1)
-        F_te = fe.transform(X_ds2, g_ds2)
     model = make_model_factory(cfg)()
-    fit_model(model, F_tr, y_ds1, subject_ids_for(g_ds1))
-    pred = np.asarray(model.predict(F_te), dtype=int)
-    del F_tr, F_te, model, fe
+    fit_partition(model, fe, X_ds1, y_ds1, g_ds1, subject_ids_for(g_ds1))
+    _, pred = predict_partition(model, fe, X_ds2, g_ds2)
+    del model, fe
     gc.collect()
     return pred
 

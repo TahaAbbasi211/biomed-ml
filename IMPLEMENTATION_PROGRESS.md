@@ -4,7 +4,7 @@
 
 [Research audit](docs/audit/RESEARCH_AUDIT.md) · [Baseline and issue index](docs/audit/baseline_summary.json)
 
-Parts 0 and 1A are complete. Part 1 remains open for 1B and 1C. Parts 2–12 remain proposed work. Dependencies and resource estimates are planning assumptions. Every stage should retain protocol and dataset versions alongside its results. A historical score is a comparator, never an acceptance target.
+Parts 0 and 1A are complete. Part 1B is implemented and awaiting independent review. Part 1C has not started. Parts 2–12 remain proposed work. Dependencies and resource estimates are planning assumptions. Every stage should retain protocol and dataset versions alongside its results. A historical score is a comparator, never an acceptance target.
 
 ## Part 0 — Scientific and engineering audit
 
@@ -19,7 +19,7 @@ Parts 0 and 1A are complete. Part 1 remains open for 1B and 1C. Parts 2–12 rem
 
 ## Part 1 — MIT-BIH patient overlap correction
 
-**Status** — In progress. Parts 1B and 1C await review.
+**Status** — In progress. Part 1B awaits review before Part 1C.
 
 - **Objectives** — Separate subject identity, record context and sample position. Define a strict primary protocol and label the historical split. Enforce fit scope throughout export and evaluation.
 - **Dependencies** — Part 0, explicit policy for the 201/202 pair and prospective decisions on metrics and class F.
@@ -44,12 +44,50 @@ Parts 0 and 1A are complete. Part 1 remains open for 1B and 1C. Parts 2–12 rem
 
 ### Part 1B — Calibration and model selection integrity
 
-**Status** — Not started
+**Status** — Implemented and verified on synthetic fixtures and DS1. Awaiting independent review.
 
-- **Objectives and issues** — Review Stage B nested calibration, HistGB stopping, CNN fallback and generic pipeline group routing (SCI-002, SCI-008, SCI-010, SCI-011). Review ENG-005 separately before relying on probability alignment.
-- **Dependencies and data** — Reviewed Part 1A, synthetic groups and DS1. Keep test outcomes away from model selection.
-- **Compute** — CPU for unit checks and classical fits, separate timing for CNN validation.
-- **Acceptance** — Trace inner training, calibration and validation membership. Demonstrate subject isolation or reject insufficient groups. Document any residual selection limitations.
+- **Dependencies and objective** — Build on Part 1A identities at `14e16faee660f1e7fdbeae873fdcf9fa069c5526`. Isolate every learned operation, preserve record-local features and compare fixed calibration policies within DS1.
+- **Evidence** — [Protocol, results and commands](docs/ECG_CALIBRATION.md) · [Aggregate JSON](docs/ecg_calibration_nested_summary.json). Local beat-level evidence stays under `outputs/part1b/`.
+
+| Finding | Status | Root cause, decision and verification |
+|---|---|---|
+| SCI-002 | FIXED | Re-splitting global OOF scores leaked outer subjects through base fits in 5/5 folds. Fresh three-fold inner predictions within each grouped outer fold gave complete coverage and zero overlap in 45 inner fits and 15 outer refits across the three models. Fixed-split label perturbations preserved learned parameters and predicted probabilities. |
+| SCI-008 | FIXED | Automatic HistGB row stopping shared 22 subjects. Historical configs remain available. Research fits explicitly disable it. The fixed comparison used 25 iterations. Separate staged selection and refit are recorded below. |
+| SCI-010 | FIXED | Small CNN cohorts previously fell back to sample splitting. The three-subject fixture went from three shared subjects to zero. Group holdouts preserve training classes. Infeasible validation disables explicitly or raises. CPU tests check per-clone normalization and deterministic replay. |
+| SCI-011 | FIXED | The outer Pipeline hid group support. The adapter routes training IDs to supported final steps. The factory clones preprocessing within calibration. Spies verify rows, subjects and statistics. Unsupported stateful compositions fail explicitly. |
+| ENG-005 | FIXED | A weighted estimator advertised observed labels for padded columns. Explicit label alignment restored class 2 from 0 to 0.5 and row sums from 0.5 to 1 in the balanced missing-class control. Clone, pipeline, serialization, inference and bootstrap tests cover ordering. |
+| STAT-005 | DOCUMENTED LIMITATION | Past DS2 exposure influenced F suppression. The archived rationale is corrected alongside the historical files. Both positive-F and historical F=0 policies now use DS1-only joint training. Earlier exposure is irreversible. |
+
+**Verification.** Before implementation, 169 tests passed in 372.22 s. Two focused runs passed 38 and 36 cases. An intermediate full suite passed 238 in 221.95 s. The final suite passed 240 in 181.16 s, with no failures or skips and one pre-existing Dash plugin deprecation warning. The 71 new cases comprise 31 probability, 19 CNN and 21 calibration/selection tests. All four prior optional PyTorch tests ran. All 26 ECG configurations constructed and cloned, and both legacy bundles produced valid synthetic probabilities. The before/after timings have different thread and bytecode settings and do not establish a speedup.
+
+**Experiments.** A parallel forest smoke run showed rounding-level replay differences. A slower three-thread attempt was stopped before it finished a full model. Neither supplied reported scores. Single-thread synthetic replay passed in 4.80 s. Complete 5 × 3 DS1 calibration took 863.94 s for 50,969 beats from 22 subjects (peak process working set 479.4 MiB). Raw vs sigmoid vs sigmoid with tuned positive-F N/S/V macro-F1 was 0.7443 / 0.6600 / 0.7179 for HistGB, 0.5820 / 0.5695 / 0.5840 for logistic regression and 0.7253 / 0.6589 / 0.7477 for forest. Sigmoid reduced Brier in all three but the positive-F tuned rules found no true F beats. No DS2 selection or new holdout scoring was performed.
+
+**Iteration selection.** Three grouped folds compared 25, 50, 75, 100 and 150 iterations with early stopping off. The highest mean training-selection objective was 0.783252 at 75. All 22 subjects entered the 75-iteration refit (173.36 s total, 460.7 MiB peak process working set). This study produced no independent performance estimate.
+
+**Preservation.** The 906-file SHA-256 manifest differed only for the three intentionally updated ECG, limitations and model-card documents. All listed datasets, caches, bundles, private audit references, historical results and Part 1A artifacts matched. The exported PNGs matched the inspected local renders byte for byte. Public JSON contains aggregate results only. Git whitespace and documentation link checks passed. No staging, commit or push.
+
+**Files added.** `configs/research_ecg_hist_gb_{ds1_cv,nested}.yaml`, `src/biomed/evaluation/{calibration_cv,probabilities}.py`, `scripts/{eval_ecg_calibration_nested,eval_ecg_iterations,plot_ecg_calibration_nested}.py`, `tests/test_{calibration_integrity,cnn_validation,probability_contract}.py`, `docs/ECG_CALIBRATION.md`, `docs/ecg_calibration_nested_summary.json` and `docs/ecg_nested_{reliability,class_s_pr,calibration_comparison}.png`.
+
+**Files modified.** `src/biomed/{pipeline,inference,explain}.py`, `src/biomed/evaluation/{_split,bootstrap,cv,holdout,metrics,nested_cv,oof}.py`, `src/biomed/models/{weighted,calibrated,torch_cnn}.py`, `scripts/{eval_chbmit,eval_nested_bootstrap,make_ecg_figures,select_ecg_weights,tune_ecg_class_s}.py`, `README.md`, `docs/{ECG,model_card_ecg,LIMITATIONS}.md` and this roadmap. Shared callers changed only to preserve the fit and probability contracts.
+
+**DEFERRED.** Full nested iteration-grid benchmarking, large CNN training, cohort comparisons and statistical inference remain outside this run. The data are offline and internally validated. Before Part 1C, review decision objectives, class F support, candidate lock, patient-level estimands and multiplicity. No model or policy has been selected using DS2 in this stage.
+
+#### Part 1B.1 — Independent review corrections
+
+**Status** — Corrected locally on 2026-12-19, pending publication review. The Part 1B review archive matched the 38 working files before edits.
+
+| Review finding | Status | Reproduction and correction |
+|---|---|---|
+| ECE column identity | FIXED | Perfect predictions for [0, 2] scored 0.5. Mapping columns through explicit labels gives 0.0. The optional class index still identifies a column. Invalid targets, vocabularies and bins are rejected. |
+| Isotonic zero mass | FIXED | Masking after normalization left no mass and produced a division warning. Mask first, then use restricted raw probabilities or uniform observed-class mass when necessary. The reported case returns [1/3, 1/3, 1/3, 0] without warnings. |
+| Unsupported weighted decisions | FIXED | F-only probability with F suppressed previously predicted N. The shared decision helper now raises a descriptive ValueError. The mixed grid records excluded candidates. A fixed unsupported policy fails without discarding beats. Stage B already delegates to the shared selection function. |
+| Iteration metadata | FIXED | Direct logistic regression exposed an ndarray in both nested reports. Convert NumPy values recursively for audit metadata, keeping numerical types, array shape and nulls. Both reports pass strict JSON serialization. Non-finite values still fail strict writing. |
+
+**Verification.** `tests/test_review_corrections.py` added 45 synthetic tests, all passing separately in 72.67 s. The full suite passed 285 tests in 275.59 s, zero failures or skips. JUnit test IDs matched all 240 existing and 45 new cases. The only warnings were the existing Dash deprecation and the intentional two-example rare-class fixture under three-fold stratification. The three-model smoke experiment passed in 6.29 s. All 66 local arrays matched the previous smoke run exactly.
+
+**Impact.** Replayed saved DS1 predictions and calibration inputs without retraining benchmark models. All 90 pooled and fold confusion matrices, calibrated probabilities, weight choices, decisions and metrics agreed. The five stored iteration scores and selected count of 75 are unchanged. No new holdout evaluation, historical artifact rewrite or Part 1C work.
+
+**Numerical limitation.** On the same 10,845-beat DS1 validation fold, reversing training order changed 82 Windows predictions at 1e-4 and zero at 1e-7. The external reviewer observed 28 and zero respectively. No convergence warnings occurred locally. See [the reproducibility note](docs/ECG_CALIBRATION.md#logistic-regression-reproducibility). The cause of the platform difference remains unverified. Historical solver settings are unchanged.
 
 ### Part 1C — Comprehensive ECG benchmarking and statistical analysis
 
