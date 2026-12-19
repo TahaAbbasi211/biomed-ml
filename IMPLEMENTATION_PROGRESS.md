@@ -4,7 +4,7 @@
 
 [Research audit](docs/audit/RESEARCH_AUDIT.md) · [Baseline and issue index](docs/audit/baseline_summary.json)
 
-Parts 0 through 1C.1 are published on the research branch. Parts 2 and 3 cover the frozen CHB-MIT pilot. Part 4 covers causal replay and software timing. Part 5 studies cross-patient generalization. Parts 6–12 remain proposed work. Dependencies and resource estimates are planning assumptions. Every stage should retain protocol and dataset versions alongside its results. A historical score is a comparator, never an acceptance target.
+Parts 0 through 5 are published on the research branch. Part 6 examines statistical validity and training variability on the development cohorts. Parts 7–12 remain proposed work. Dependencies and resource estimates are planning assumptions. Every stage should retain protocol and dataset versions alongside its results. A historical score is a comparator, never an acceptance target.
 
 ## Part 0 — Scientific and engineering audit
 
@@ -228,7 +228,16 @@ Parts 0 through 1C.1 are published on the research branch. Parts 2 and 3 cover t
 
 ## Part 6 — Statistical rigor
 
-**Status** — Not started
+**Status** — Complete for the development cohorts. The [statistical review](docs/STATISTICAL_REVIEW.md) and its [amendment](docs/STATISTICAL_REVIEW_PROTOCOL.md) document limits on inference.
+
+- **Evidence** — [Analysis plan](docs/STATISTICAL_PROTOCOL.md), [statistical report](docs/PATIENT_STATISTICS.md), [aggregate results](docs/patient_statistics_summary.json) and [paired effect plot](docs/patient_effects.png). The eight comparisons were specified after the Part 5 development results were known.
+- **STAT-001 and STAT-003** — 20,000 paired whole-patient draws per modality. Separate patient and pooled effects, explicit support and delete-one ranges. Fifteen EEG and 33 ECG refits assess changes in training composition. Combined retraining intervals remain open.
+- **STAT-002** — Seven exploratory sign-flip tests. The eighth V-weight recall comparison is mechanically monotone, so its p-values are withheld and its Holm slot receives one. The smallest adjusted p-value is .09375. The nominal Bonferroni percentile intervals retain all eight slots. Simulated small cohorts show undercoverage even with independent normal effects.
+- **STAT-004 and STAT-006** — Joint within-record block permutations, per-class results, three- and four-class macro-F1 and a supported-class sensitivity analysis. Historical analyses remain intact.
+- **STAT-005** — No new holdout selection. External confirmation is deferred. SCI-002 and ENG-005 safeguards are retained. The analysis uses fixed Part 5 outputs and checks probability alignment and common clocks.
+- **Results** — One patient accounted for the adaptive tree's entire sensitivity gain over the fixed tree. Lower-gate ECG four-class macro-F1 rose by .0343 pooled versus .0110 per patient. No change to a default or clinical recommendation.
+- **Review** — Rebuilt patient histories and verified membership and outcomes across 48 fits. Calculated deletion influence and variance within and between three training rounds. Simulated 12 scenarios plus a correlated null family, each with 2,000 cohorts. Preserved all original effect estimates, intervals and previous study outputs.
+- **Checks** — The initial 15 focused and 566 full tests passed. Review added 12 regression cases. All 27 focused tests and 578 local tests passed with no skips and two pre-existing warnings in the full suite. Independent calculations verified 16 primary change intervals, seven sign distributions, Holm, all eight deletion analyses and all five refit variance decompositions.
 
 - **Objectives** — Define primary estimands, clustered uncertainty, paired null tests, multiplicity correction and repeated-fit variability.
 - **Dependencies** — Parts 1–5. Freeze primary hypotheses before comparison.

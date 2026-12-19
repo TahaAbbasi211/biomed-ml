@@ -37,6 +37,12 @@ review](docs/GENERALIZATION_REVIEW.md), a causal adaptive tree rule detected
 20/21 seizures with 2.73 false alarms/h. The revised ECG detector improved
 pooled V recall but gains varied by patient. Both are development results.
 
+The [patient-level statistical analysis](docs/PATIENT_STATISTICS.md) separates
+uncertainty in held-out predictions from variation across 48 new fits.
+The [statistical review](docs/STATISTICAL_REVIEW.md) found that one person
+accounted for both additional seizure detections over the fixed tree.
+None of the seven tested effects passed the adjusted .05 threshold.
+
 ### Seizure vs. non-seizure EEG (Bonn, 5-fold `StratifiedGroupKFold`, seed 42)
 
 | Model | Accuracy | F1 | ROC-AUC |
