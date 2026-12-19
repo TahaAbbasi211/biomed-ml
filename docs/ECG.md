@@ -2,6 +2,10 @@
 
 Back to [README](../README.md) · [ECG Model Card](model_card_ecg.md) · [Limitations](LIMITATIONS.md)
 
+The [causal pilot](CAUSAL_SIGNALS.md) evaluates MLII beat localization on
+DS1 separately. The classification results below use reference annotations
+and future context.
+
 ## Results: ECG arrhythmia classification (MIT-BIH)
 
 Single-lead ECG beats from the MIT-BIH Arrhythmia Database (360 Hz, 44

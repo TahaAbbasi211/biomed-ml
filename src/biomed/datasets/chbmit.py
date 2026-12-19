@@ -104,7 +104,7 @@ def iter_edf_channels(path, channels=None):
         yield signal, fs, name
 
 
-def _scaled_channels(path, channels):
+def _edf_layout(path, channels, *, strict=False):
     edf_path = Path(path)
     file_size = edf_path.stat().st_size
     with edf_path.open("rb") as f:
@@ -128,7 +128,7 @@ def _scaled_channels(path, channels):
         off = 0
         raw_labels, off = _split_fields(sig_hdr, off, n_signals, 16)
         off += n_signals * 80  # skip transducer type
-        off += n_signals * 8   # skip physical dimension
+        units, off = _split_fields(sig_hdr, off, n_signals, 8)
         pmin_str, off = _split_fields(sig_hdr, off, n_signals, 8)
         pmax_str, off = _split_fields(sig_hdr, off, n_signals, 8)
         dmin_str, off = _split_fields(sig_hdr, off, n_signals, 8)
@@ -141,6 +141,9 @@ def _scaled_channels(path, channels):
         dig_min = [int(float(x)) for x in dmin_str]
         dig_max = [int(float(x)) for x in dmax_str]
         n_samples_per_rec = [int(x) for x in nsamp_str]
+        if strict and (min(n_samples_per_rec) <= 0 or not np.isfinite(record_duration)
+                       or n_records <= 0 or fixed[192:236].strip().startswith(b"EDF+D")):
+            raise ValueError("Expected complete contiguous EDF records")
 
         sel_idx, matched_names = _match_channels(raw_labels, channels)
         ns_set = {n_samples_per_rec[i] for i in sel_idx}
@@ -153,6 +156,8 @@ def _scaled_channels(path, channels):
 
         total_per_rec = sum(n_samples_per_rec)
         payload_bytes = file_size - header_bytes
+        if strict and payload_bytes != n_records * total_per_rec * 2:
+            raise ValueError("EDF payload size disagrees with the declared record count")
         if n_records < 0:
             n_records = payload_bytes // (total_per_rec * 2)
         if n_records <= 0:
@@ -167,18 +172,47 @@ def _scaled_channels(path, channels):
                         shape=(n_records, total_per_rec))
 
     offsets = np.cumsum([0] + n_samples_per_rec)
+    layout = []
     for out_i, ch_i in enumerate(sel_idx):
         s0, s1 = int(offsets[ch_i]), int(offsets[ch_i + 1])
         dmin = dig_min[ch_i]
         dmax = dig_max[ch_i]
         pmin = phys_min[ch_i]
         pmax = phys_max[ch_i]
+        if strict and (dmax <= dmin or not np.isfinite([pmin, pmax]).all() or pmax <= pmin):
+            raise ValueError("Invalid physical or digital EDF range")
         scale = (pmax - pmin) / (dmax - dmin) if dmax != dmin else 1.0
-        sig = raw[:, s0:s1].reshape(-1).astype(np.float32)
-        sig -= np.float32(dmin)
-        sig *= np.float32(scale)
-        sig += np.float32(pmin)
-        yield sig, fs, matched_names[out_i], len(sel_idx)
+        layout.append((slice(s0, s1), dmin, scale, pmin, units[ch_i]))
+    return raw, fs, matched_names, layout
+
+
+def _physical(raw, spec):
+    section, dmin, scale, pmin, _ = spec
+    sig = raw[:, section].reshape(-1).astype(np.float32)
+    sig -= np.float32(dmin)
+    sig *= np.float32(scale)
+    sig += np.float32(pmin)
+    return sig
+
+
+def _scaled_channels(path, channels):
+    raw, fs, names, layout = _edf_layout(path, channels)
+    for spec, name in zip(layout, names):
+        yield _physical(raw, spec), fs, name, len(layout)
+
+
+def iter_chbmit_blocks(path, records_per_block=1):
+    """Replay bounded EDF blocks in the frozen 18-channel, 256 Hz microvolt layout."""
+    if type(records_per_block) is not int or records_per_block < 1:
+        raise ValueError("Expected a positive EDF block size")
+    raw, fs, names, layout = _edf_layout(path, COMMON_18_CHANNELS, strict=True)
+    if (fs != 256 or tuple(names) != COMMON_18_CHANNELS
+            or any(unit != "uV" or not np.isfinite(scale) or scale <= 0
+                   for _, _, scale, _, unit in layout)):
+        raise ValueError("Expected the CHB-MIT 256 Hz microvolt montage")
+    for i in range(0, len(raw), records_per_block):
+        block = raw[i:i + records_per_block]
+        yield np.stack([_physical(block, spec) for spec in layout])
 
 
 def subject_id(case):

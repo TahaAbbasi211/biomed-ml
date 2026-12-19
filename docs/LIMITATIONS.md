@@ -2,6 +2,12 @@
 
 Back to [README](../README.md) · [EEG Results](EEG.md) · [CHB-MIT Results](CHBMIT.md) · [ECG Results](ECG.md) · Model cards: [EEG](model_card_eeg.md) · [CHB-MIT](model_card_chbmit.md) · [ECG](model_card_ecg.md) · [Heart](model_card_heart.md)
 
+- The [causal pilot](CAUSAL_SIGNALS.md) uses new feature contracts. Its
+  signal replay leaves hardware, transport, clinical alarm performance and
+  prospective validation open. The older bundles still require offline inputs.
+  The [timing and stress review](CAUSAL_REVIEW.md) found missed ventricular
+  beats and score changes with flat channels. Finite input alone cannot
+  establish electrode quality. The detector has no validated abstention rule.
 - The Bonn EEG files carry no subject identifiers, so splits are grouped by
   recording, not by person. Recordings from the same person may appear on both
   sides of a split, so the numbers may be optimistic for completely new

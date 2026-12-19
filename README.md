@@ -23,6 +23,12 @@ The [baseline audit](docs/audit/RESEARCH_AUDIT.md) documents the original
 implementation. The [research roadmap](IMPLEMENTATION_PROGRESS.md) tracks
 subsequent corrections and outstanding questions.
 
+The [causal signal pilot](docs/CAUSAL_SIGNALS.md) adds stateful EEG and ECG
+processors, explicit decision times and replay checks. The [timing and error
+review](docs/CAUSAL_REVIEW.md) reports paced software latency, ECG misses
+and paired EEG results. Low gain and flat channels can impair detection.
+Historical bundles and the Streamlit demo retain their offline preprocessing.
+
 ### Seizure vs. non-seizure EEG (Bonn, 5-fold `StratifiedGroupKFold`, seed 42)
 
 | Model | Accuracy | F1 | ROC-AUC |

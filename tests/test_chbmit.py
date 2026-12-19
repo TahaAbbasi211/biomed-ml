@@ -12,7 +12,7 @@ from biomed.datasets import CHBMITDataset
 from biomed.datasets import chbmit_manifest as inventory
 from biomed.datasets import chbmit_quality as quality
 from biomed.datasets.chbmit_pilot import _extract_records, recording_features
-from biomed.datasets.chbmit import COMMON_18_CHANNELS, parse_summary, read_edf
+from biomed.datasets.chbmit import COMMON_18_CHANNELS, iter_chbmit_blocks, parse_summary, read_edf
 from biomed.features import MultiChannelEEGFeatures
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -74,6 +74,34 @@ def write_synthetic_edf(path, signals, fs=256.0, channel_names=COMMON_18_CHANNEL
         f.write(per_sig)
         f.write(payload.tobytes())
     return path
+
+
+def test_streaming_edf_reorders_and_scales_bounded_blocks(tmp_path):
+    channels = COMMON_18_CHANNELS[::-1]
+    x = np.random.default_rng(42).normal(size=(18, 256 * 5))
+    path = write_synthetic_edf(tmp_path / "source.edf", x, channel_names=channels)
+    blocks = list(iter_chbmit_blocks(path, 2))
+    assert [b.shape[1] for b in blocks] == [512, 512, 256]
+    expected, _, _ = read_edf(path, COMMON_18_CHANNELS)
+    np.testing.assert_array_equal(np.concatenate(blocks, axis=1), expected)
+    with pytest.raises(ValueError):
+        list(iter_chbmit_blocks(path, 0))
+    wrong = write_synthetic_edf(tmp_path / "wrong.edf", x, fs=128)
+    with pytest.raises(ValueError, match="256 Hz"):
+        list(iter_chbmit_blocks(wrong))
+
+
+@pytest.mark.parametrize("offset,value", [
+    (192, b"EDF+D"), (256 + 96 * 18, b"mV      "), (236, b"1       "),
+    (256 + 128 * 18, b"-32768  "),
+])
+def test_streaming_edf_rejects_discontinuity_wrong_units_or_bad_range(tmp_path, offset, value):
+    path = write_synthetic_edf(tmp_path / "source.edf", np.zeros((18, 512)))
+    with path.open("r+b") as f:
+        f.seek(offset)
+        f.write(value)
+    with pytest.raises(ValueError):
+        list(iter_chbmit_blocks(path))
 
 
 def test_read_edf_roundtrip_scaling_and_channel_normalization(tmp_path):

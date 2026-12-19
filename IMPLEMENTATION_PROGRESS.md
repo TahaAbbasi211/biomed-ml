@@ -4,7 +4,7 @@
 
 [Research audit](docs/audit/RESEARCH_AUDIT.md) · [Baseline and issue index](docs/audit/baseline_summary.json)
 
-Parts 0 through 1C.1 are published on the research branch. Parts 2 and 3 cover the frozen CHB-MIT pilot. Parts 4–12 remain proposed work. Dependencies and resource estimates are planning assumptions. Every stage should retain protocol and dataset versions alongside its results. A historical score is a comparator, never an acceptance target.
+Parts 0 through 1C.1 are published on the research branch. Parts 2 and 3 cover the frozen CHB-MIT pilot. Part 4 covers causal replay and software timing. Parts 5–12 remain proposed work. Dependencies and resource estimates are planning assumptions. Every stage should retain protocol and dataset versions alongside its results. A historical score is a comparator, never an acceptance target.
 
 ## Part 0 — Scientific and engineering audit
 
@@ -180,7 +180,16 @@ Parts 0 through 1C.1 are published on the research branch. Parts 2 and 3 cover t
 
 ## Part 4 — Causal signal processing
 
-**Status** — Not started
+**Status** — Complete for the research replay and paced software pilot.
+
+- **Architecture** — [Signal clocks and limitations](docs/CAUSAL_SIGNALS.md) and [aggregate measurements](docs/causal_replay_summary.json). Added `streaming.py`, `streaming_inference.py` and `evaluation/causal_replay.py`. The CHB reader supports bounded EDF blocks. Each stream requires contiguous record-local offsets or an explicit restart. Source rates, lead identities and units are checked.
+- **EEG** — Forward SOS filtering, anti-alias FIR and stateful decimation feed 52 trailing-window features. Refit the original grouped logistic protocol on 26,346 causal rows. Fixed and nested policies detected 14 and 11 of 21 events with 545 and 53 false notifications. The nested rate was 1.81/h. The ten-patient pilot remains exploratory.
+- **ECG** — MLII energy detector and seven past-only descriptors on DS1. Matched 49,306 of 51,021 references with 225 unmatched candidates. Median nominal confirmation delay was 66.67 ms. No annotations entered detection. No DS2 experiments or causal rhythm classification.
+- **Checks** — `scripts/replay_causal.py` took 188.47 s for ECG and 578.86 s for EEG. `scripts/check_causal_prefix.py` verified real-data chunk invariance and suffix perturbation, including 30 unchanged EEG warning decisions. All 32 new tests passed in 15.18 s. All 501 tests passed in 241.48 s with no skips, no failures and two existing warnings.
+- **Review** — [Timing, errors and stress tests](docs/CAUSAL_REVIEW.md) and [aggregate results](docs/causal_review_summary.json). Added `scripts/review_causal.py`, `evaluation/causal_review.py` and `tests/test_causal_review.py`. Independent ECG reconstruction matched every anchor and confirmation. Of 1,715 misses, 1,606 had nearby candidates only below the energy gate. ECG median simulated delivery was 108.46 ms. One EEG alert in a 96 s paced trial returned 14.009 s after onset. All 384 packets met the 250 ms software deadline.
+- **Interpretation** — Paired patient resampling on matched nested predictions gave a mean change of −0.511 false notifications/h (95% interval −1.267 to 0.033). Low gain and flat channels impaired the stress controls. No operating point changed.
+- **Final verification** — All 50 focused cases passed in 6.19 s, including 18 new review tests. The full suite passed 519 cases in 171.74 s with zero failures, no skips and two existing warnings. Separate calculations verified the paired intervals and group delays. Repeated detector audits agreed on all DS1 counts.
+- **Remaining work** — SCI-006, SCI-007 and ENG-011 are addressed for the new paths only. The historical Streamlit interface and bundles remain offline. Electrode quality safeguards, live device latency, streaming CNNs and external validation remain open.
 
 - **Objectives** — Define ECG and EEG decision clocks, causal filtering, resampling, beat detection, bounded past context and reset rules.
 - **Dependencies** — Parts 1–3, agreed latency budgets and baseline feature contracts.

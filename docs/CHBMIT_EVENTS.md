@@ -8,6 +8,9 @@ notifications from 563 to 68 while the number of detected seizures fell
 from 15 to 10. Four of ten patients had no detections with that policy.
 These findings describe a selected, discontinuous, retrospective pilot.
 
+The [causal pilot](CAUSAL_SIGNALS.md) refits the same classifier family
+on forward-filtered signals. The results on this page remain offline.
+
 ## Exposure and eligibility
 
 The frozen cohort includes two seizure-bearing files and one declared-zero
