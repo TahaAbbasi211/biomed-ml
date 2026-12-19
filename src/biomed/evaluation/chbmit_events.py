@@ -98,7 +98,7 @@ def load_pilot(pilot, quality, quality_sha256):
     return records, coverage
 
 
-def _predict(train, test):
+def _predict(train, test, estimator=None):
     subjects = {r.subject for r in train}
     held_out = {r.subject for r in test}
     if not subjects or len(held_out) != 1 or subjects & held_out:
@@ -111,7 +111,12 @@ def _predict(train, test):
         raise ValueError("Training requires both classes and support from every patient")
     with warnings.catch_warnings():
         warnings.simplefilter("error", ConvergenceWarning)
-        model = fit_model(build_model("logreg"), x, y, groups)
+        if estimator is None:
+            model = build_model("logreg")
+        else:
+            from sklearn.base import clone
+            model = clone(estimator)
+        model = fit_model(model, x, y, groups)
     return {r.record: positive_proba(model, r.features) for r in test}
 
 
@@ -127,14 +132,14 @@ def choose_threshold(table):
     return min(table, key=lambda r: (r["false_per_h"], -r["sensitivity"], -r["threshold"]))
 
 
-def _select(train):
+def _select(train, estimator=None):
     """Fit fresh pipelines for all inner folds, reusing scores only across thresholds."""
     validation = []
     rows = {t: [] for t in GRID}
     for subject in sorted({r.subject for r in train}):
         fit = [r for r in train if r.subject != subject]
         test = [r for r in train if r.subject == subject]
-        scores = _predict(fit, test)
+        scores = _predict(fit, test, estimator)
         validation.append({"train": sorted({r.subject for r in fit}), "test": subject})
         for t in GRID:
             rows[t].append(summarize(_evaluate(test, scores, t).values()))
@@ -146,12 +151,12 @@ def _select(train):
             "budget_met": choice["false_per_h"] <= BUDGET}
 
 
-def outer_fold(records, subject):
+def outer_fold(records, subject, estimator=None):
     """Freeze threshold from training patients before scoring any held-out record."""
     train = [r for r in records if r.subject != subject]
     test = [r for r in records if r.subject == subject]
-    selection = _select(train)
-    scores = _predict(train, test)
+    selection = _select(train, estimator)
+    scores = _predict(train, test, estimator)
     policies = {}
     for name, threshold in (("fixed", FIXED), ("nested", selection["threshold"])):
         details = _evaluate(test, scores, threshold)
@@ -161,7 +166,7 @@ def outer_fold(records, subject):
             "selection": selection, "policies": policies}, scores
 
 
-def evaluate_pilot(records, draws=2000, seed=42):
+def evaluate_pilot(records, draws=2000, seed=42, *, estimator=None):
     """Return publication aggregates, private fold audit and complete local OOF scores."""
     subjects = sorted({r.subject for r in records})
     if len(subjects) < 3 or len({r.record for r in records}) != len(records):
@@ -169,14 +174,15 @@ def evaluate_pilot(records, draws=2000, seed=42):
     folds = []
     scores = {}
     for subject in subjects:
-        fold, held_out = outer_fold(records, subject)
+        fold, held_out = outer_fold(records, subject, estimator)
         folds.append(fold)
         scores.update(held_out)
     if set(scores) != {r.record for r in records} or any(
             len(scores[r.record]) != len(r.labels) for r in records):
         raise ValueError("Incomplete OOF timelines")
     report = {
-        "model": "StandardScaler + balanced LogisticRegression(max_iter=1000)",
+        "model": ("StandardScaler + balanced LogisticRegression(max_iter=1000)"
+                  if estimator is None else repr(estimator)),
         "split": "nested leave-one-subject-out", "outer_folds": len(subjects),
         "inner_folds": len(subjects) - 1, "fixed_threshold": FIXED,
         "grid": list(GRID), "inner_patient_mean_false_per_h_budget": BUDGET,

@@ -29,6 +29,14 @@ review](docs/CAUSAL_REVIEW.md) reports paced software latency, ECG misses
 and paired EEG results. Low gain and flat channels can impair detection.
 Historical bundles and the Streamlit demo retain their offline preprocessing.
 
+The [cross-patient study](docs/GENERALIZATION.md) compares causal EEG alerts
+and end-to-end ECG classification on held-out development patients. It
+reports raw signal shifts, patient variability and the trade-offs between
+missed events, false alarms and beat classification. In the [follow-up
+review](docs/GENERALIZATION_REVIEW.md), a causal adaptive tree rule detected
+20/21 seizures with 2.73 false alarms/h. The revised ECG detector improved
+pooled V recall but gains varied by patient. Both are development results.
+
 ### Seizure vs. non-seizure EEG (Bonn, 5-fold `StratifiedGroupKFold`, seed 42)
 
 | Model | Accuracy | F1 | ROC-AUC |

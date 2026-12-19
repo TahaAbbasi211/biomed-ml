@@ -11,14 +11,14 @@ from ..datasets.mitbih import AAMI_MAP, DS1, subject_ids_for
 from ..streaming import EEGStream, ECGStream
 
 
-def replay_eeg(path, record, expected_sha256):
+def replay_eeg(path, record, expected_sha256, *, records_per_block=1):
     """Check immutable file integrity outside the signal path, then read one EDF block at a time."""
     with Path(path).open("rb") as stream:
         if hashlib.file_digest(stream, "sha256").hexdigest() != expected_sha256:
             raise ValueError("EDF digest mismatch")
     processor = EEGStream(record, fs=256, channels=COMMON_18_CHANNELS, unit="uV")
     rows, times = [], []
-    for block in iter_chbmit_blocks(path):
+    for block in iter_chbmit_blocks(path, records_per_block):
         start = perf_counter()
         frames = processor.push(record, processor.next_sample, block)
         elapsed = perf_counter() - start

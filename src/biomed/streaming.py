@@ -113,6 +113,7 @@ class ECGStream(_Stream):
     lookback = 65
     pre = 90
     refractory = 83
+    energy_multiplier = 3.0
     feature_names = ("previous_rr_s", "prior_rr_median_s", "rr_history_count",
                      "anchor_mv", "range_mv", "rms_mv", "max_slope_mv_per_sample")
 
@@ -141,7 +142,7 @@ class ECGStream(_Stream):
         energy = np.concatenate((self._previous, fast))
         self._previous = energy[-2:].copy()
         peaks = np.flatnonzero((energy[:-2] < energy[1:-1]) & (energy[1:-1] >= energy[2:])
-                               & (energy[1:-1] > np.maximum(.001, 3 * slow)))
+                               & (energy[1:-1] > np.maximum(.001, self.energy_multiplier * slow)))
         history = np.concatenate((self._history, x))
         offset = int(start) - len(self._history)
         self._history = history[-(self.pre + self.lookback):].copy()
@@ -160,8 +161,13 @@ class ECGStream(_Stream):
             median = np.median(self._rr) if self._rr else 0.
             features = np.array([rr, median, len(self._rr), wave[-1], np.ptp(wave),
                                  np.sqrt(np.mean(wave ** 2)), np.max(np.abs(np.diff(wave)))])
+            features = self._describe(features, wave)
             frames.append(Frame(self.schema, record, anchor, end, features, not self._rr))
             if self._last is not None:
                 self._rr.append(rr)
             self._last = anchor
         return frames
+
+    def _describe(self, features, wave):
+        """Allow causal descriptors access only to the 91 samples through the anchor."""
+        return features

@@ -4,7 +4,7 @@
 
 [Research audit](docs/audit/RESEARCH_AUDIT.md) · [Baseline and issue index](docs/audit/baseline_summary.json)
 
-Parts 0 through 1C.1 are published on the research branch. Parts 2 and 3 cover the frozen CHB-MIT pilot. Part 4 covers causal replay and software timing. Parts 5–12 remain proposed work. Dependencies and resource estimates are planning assumptions. Every stage should retain protocol and dataset versions alongside its results. A historical score is a comparator, never an acceptance target.
+Parts 0 through 1C.1 are published on the research branch. Parts 2 and 3 cover the frozen CHB-MIT pilot. Part 4 covers causal replay and software timing. Part 5 studies cross-patient generalization. Parts 6–12 remain proposed work. Dependencies and resource estimates are planning assumptions. Every stage should retain protocol and dataset versions alongside its results. A historical score is a comparator, never an acceptance target.
 
 ## Part 0 — Scientific and engineering audit
 
@@ -200,7 +200,24 @@ Parts 0 through 1C.1 are published on the research branch. Parts 2 and 3 cover t
 
 ## Part 5 — Cross-patient generalization
 
-**Status** — Not started
+**Status** — Development study and local review complete. External confirmation remains open.
+
+- **Protocol** — [Prespecified arms](docs/GENERALIZATION_PROTOCOL.md) and [study report](docs/GENERALIZATION.md) on the ten-person CHB-MIT pilot and 22 MIT-BIH DS1 people. No DS2, target-label adaptation or external validation.
+- **Implementation** — Per-record histories, verified causal feature snapshots, nested EEG threshold selection, candidate-level ECG models, detector error accounting, distribution profiles, paired patient resampling and local reports. No historical model replacement.
+- **ECG** — Past morphology raised pooled end-to-end four-class macro-F1 from 0.3653 to 0.4140, with gains in 16 of 22 people. Pooled V recall declined from 51.06% to 49.97%. The separate lower detector gate improved V localization but raised extras from 225 to 683.
+- **EEG** — At 0.50 the tree detected 18/21 events with 212 false alarms versus 14/21 with 545 for the reference. Under nested selection the tree detected only 2/21 with 126 false alarms. Past context detected 13/21 with 77 versus 11/21 with 53 for the reference. No policy generalized at the one-per-hour budget.
+- **Artifacts** — [Aggregate results](docs/generalization_summary.json) come from the one-second EEG replay and DS1. Detailed patient tables, plots, OOF predictions and a 32-second numerical control remain under ignored local outputs. The preparation and evaluation scripts use fresh directories.
+- **Initial verification** — 13 focused tests passed in 10.41 s. The full suite passed 532 tests in 235.14 s with two existing warnings and no skips. All 519 prior test identities remain present. The one-second EEG reference reproduced all ten Part 4 fold audits. The reference ECG detector reproduced all 22 per-record counts.
+
+### Part 5 review
+
+- **Evidence** — [Review protocol](docs/GENERALIZATION_REVIEW_PROTOCOL.md), [results and failure analysis](docs/GENERALIZATION_REVIEW.md) and [aggregate JSON](docs/generalization_review_summary.json). The original study informed the amendments. No holdout or external claims.
+- **EEG** — The new floor blocks silent inner solutions. A separate trailing-quantile rule detected 20/21 events with the tree at 2.73 false alarms/h. Five of ten people exceeded the target. An independent sequential check reproduced the 12 policies and model combinations.
+- **ECG** — Rebuilt histories and refitted 22 DS1 folds. Lowering the gate increased V recall to 62.04%, or 69.24% with a separate V decision weight. The four-class patient-mean intervals for change include zero. Independent replay confirmed 51,045 anchors and both error tables.
+- **Final verification** — 32 focused tests passed in 12.91 s including 19 new review cases. The full suite passed 551 tests in 112.35 s, with no skips and two existing warnings. The original, frozen-model and refitted numerical comparisons are documented.
+- **Remaining limitations** — Alert concentration, poor S and F performance, sensitivity to refitting and reused cohorts. No operating point was promoted. Confirm the frozen interventions on separate subjects.
+
+### Original scope
 
 - **Objectives** — Quantify heterogeneity, test shift hypotheses and evaluate calibration or adaptation under explicit availability rules.
 - **Dependencies** — Parts 1–4 and a frozen development-only tuning plan.
