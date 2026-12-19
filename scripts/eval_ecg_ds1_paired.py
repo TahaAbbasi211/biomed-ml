@@ -12,8 +12,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
 from biomed.evaluation.ecg_paired import paired_ecg_summary  # noqa: E402
+from biomed.evaluation.ecg_holdout import RULE_SOURCE  # noqa: E402
 from scripts.eval_ecg_calibration_nested import write_json  # noqa: E402
-from scripts.plot_ecg_calibration_nested import audit  # noqa: E402
+from scripts.plot_ecg_calibration_nested import audit_snapshots  # noqa: E402
 
 MODELS = ("hist_gb", "logreg", "rf")
 RULES = ("raw", "temperature", "sigmoid", "sigmoid_f1", "sigmoid_f0_historical")
@@ -37,6 +38,9 @@ def verify_protocol(report, published):
             if model[field] != original[field]:
                 raise ValueError(f"Model mismatch for {key} {field}")
         for rule in RULES:
+            expected = original["methods"][rule]["probability_source"]
+            if expected != RULE_SOURCE[rule] or model["methods"][rule].get("probability_source") != expected:
+                raise ValueError(f"Invalid probability source for {key}/{rule}")
             metrics = original["methods"][rule]["pooled"]
             actual = model["methods"][rule]["pooled"]
             if any(actual[k] != v for k, v in metrics.items()):
@@ -50,22 +54,21 @@ def verify_protocol(report, published):
                     raise ValueError(f"Different archived fold for {key} {rule}")
 
 
-def analyse(run):
+def analyse(run, manifest_sha256=None):
     report = json.loads((run / "summary.json").read_text(encoding="utf-8"))
     published = json.loads(ARCHIVE.read_text(encoding="utf-8"))
     verify_protocol(report, published)
     # Reuse the production identity, split, decision and metric audit.
-    audit(run, report)
+    _, snapshots, checked = audit_snapshots(run, report, manifest_sha256)
     predictions = {}
     hashes = {}
     for key in MODELS:
-        path = run / f"{key}.npz"
-        hashes[key] = hashlib.sha256(path.read_bytes()).hexdigest()
-        with np.load(path, allow_pickle=False) as data:
-            if key == MODELS[0]:
-                y, subjects = data["targets"], data["subject_ids"]
-            for rule in RULES:
-                predictions[f"{key}/{rule}"] = data[f"pred_{rule}"]
+        hashes[key] = checked[f"{key}.npz"]
+        data = snapshots[key]
+        if key == MODELS[0]:
+            y, subjects = data["targets"], data["subject_ids"]
+        for rule in RULES:
+            predictions[f"{key}/{rule}"] = data[f"pred_{rule}"]
     pairs = {k: (f"{k}/sigmoid_f1", f"{k}/raw") for k in MODELS}
     result, private = paired_ecg_summary(y, subjects, predictions, pairs)
     result.update(subset="DS1", source="docs/ecg_calibration_nested_summary.json",
@@ -80,8 +83,9 @@ def analyse(run):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run", required=True, type=Path, help="Local Part 1B DS1 run")
+    parser.add_argument("--manifest-sha256", help="Trusted pin printed by the nested run")
     args = parser.parse_args()
-    result, private = analyse(args.run)
+    result, private = analyse(args.run, args.manifest_sha256)
     dest = ROOT / "outputs/part1c" / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     dest.mkdir(parents=True, exist_ok=False)
     write_json(dest / "subjects.json", private)

@@ -20,6 +20,7 @@ from biomed.data import SampleMetadata  # noqa: E402
 from biomed.datasets.mitbih import DS1  # noqa: E402
 from biomed.evaluation.calibration_cv import S_GRID, V_GRID, nested_calibration_cv  # noqa: E402
 from biomed.evaluation.mitbih import validate_identities  # noqa: E402
+from biomed.evaluation.prediction_archive import save_predictions, write_manifest  # noqa: E402
 from biomed.train import config_digest, package_versions  # noqa: E402
 
 
@@ -120,6 +121,7 @@ def main(argv=None):
         if args.smoke:
             specs["hist_gb"]["params"].update(max_iter=3, min_samples_leaf=4)
             specs["rf"]["params"].update(n_estimators=5)
+        hashes = {}
         for key in dict.fromkeys(args.models):
             print("Fitting", key, X.shape, flush=True)
             spec = specs[key]
@@ -138,11 +140,13 @@ def main(argv=None):
                           estimator_params=factory().get_params(deep=True) if key != "logreg"
                           else factory()[-1].get_params(), preprocessing="StandardScaler" if key == "logreg" else None)
             report["models"][key] = result
-            np.savez_compressed(out / f"{key}.npz", **arrays)
+            path = out / f"{key}.npz"
+            hashes[path.name] = save_predictions(path, arrays)
             write_json(out / f"{key}.json", result)
             print(key, result["elapsed_seconds"], "seconds", flush=True)
     report.update(duration_seconds=time.perf_counter()-start, peak_working_set_bytes=peak_bytes())
     write_json(out / "summary.json", report)
+    write_manifest(out, report, hashes)
     print("Completed", out.name, report["duration_seconds"], flush=True)
 
 

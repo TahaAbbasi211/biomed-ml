@@ -5,6 +5,7 @@ from ..data import SampleMetadata
 from ..datasets.mitbih import DS1, DS2, DS2_STRICT, MITBIHDataset, subject_ids_for
 from ..models.calibrated import CalibrationMap
 from ..models.weighted import weighted_decision_indices
+from ._split import validate_groups
 from .calibration_cv import probability_metrics, select_weights
 from .ecg_paired import paired_ecg_summary
 from .mitbih import CONVENTIONAL, PROTOCOLS, STRICT, resolve_split
@@ -82,10 +83,26 @@ def apply_policy(raw, maps, weights):
 
 
 def score_cohort(targets, subjects, mask, probabilities, predictions, *, draws=10000):
-    """Use one membership vector for all methods, including paired subject draws."""
+    """Validate full row alignment before applying a one-dimensional boolean mask."""
+    targets = np.asarray(targets)
+    if targets.ndim != 1 or targets.dtype.kind not in "iu" or not np.isin(targets, range(4)).all():
+        raise ValueError("Expected a vector of N/S/V/F target codes")
+    n = len(targets)
+    mask = np.asarray(mask)
+    if mask.dtype.kind != "b" or mask.shape != (n,) or not mask.any():
+        raise ValueError("Expected a nonempty boolean cohort mask with one entry per beat")
+    subjects = validate_groups(subjects, n)
     expected = {f"{k}/{r}" for k in BASES for r in RULE_SOURCE} | {f"{SELECTED}/raw"}
     if set(predictions) != expected:
         raise ValueError("Expected the complete locked set of 16 decision rules")
+    sources = {f"{k}/{r}" for k in BASES for r in RULE_SOURCE.values()} | {f"{SELECTED}/raw"}
+    if set(probabilities) != sources:
+        raise ValueError("Expected the complete set of locked probability sources")
+    probabilities = {k: validate_proba(v, n, 4) for k, v in probabilities.items()}
+    predictions = {k: np.asarray(v) for k, v in predictions.items()}
+    for key, value in predictions.items():
+        if value.shape != (n,) or value.dtype.kind not in "iu" or not np.isin(value, range(4)).all():
+            raise ValueError(f"Expected one N/S/V/F prediction per beat for {key}")
     y = targets[mask]
     decisions = {k: v[mask] for k, v in predictions.items()}
     paired, private = paired_ecg_summary(y, subjects[mask], decisions, CONTRASTS,

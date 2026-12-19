@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from biomed.datasets.mitbih import DS1, subject_ids_for  # noqa: E402
 from biomed.evaluation.calibration_cv import probability_metrics, split_info  # noqa: E402
+from biomed.evaluation.prediction_archive import archive_hashes, verified_predictions  # noqa: E402
 from biomed.evaluation.probabilities import validate_proba  # noqa: E402
 from biomed.models.weighted import weighted_decision_indices  # noqa: E402
 
@@ -49,14 +50,18 @@ def compare(actual, expected):
         raise ValueError("Mismatched metric")
 
 
-def audit(path, report):
-    """Check all alignment, predicted decisions, folds and pooled metrics before plotting."""
+def audit_snapshots(path, report, manifest_sha256=None):
+    """Audit the bytes once and retain the same read-only rows for downstream work."""
     if report["subset"] != "DS1" or report["class_order"] != list("NSVF"):
         raise ValueError("Expected complete DS1 research results")
+    hashes = archive_hashes(path, report, manifest_sha256)
+    if not report["models"] or not set(report["models"]).issubset(NAMES):
+        raise ValueError("Unknown or empty DS1 model set")
     paired = None
     curves = {}
+    snapshots = {}
     for key, result in report["models"].items():
-        with np.load(path / f"{key}.npz", allow_pickle=False) as data:
+        with verified_predictions(path / f"{key}.npz", hashes) as data:
             y, ids, outer = data["targets"], data["sample_ids"], data["outer_fold"]
             g, records = data["subject_ids"], data["record_ids"]
             if (set(records) != set(DS1) or len(np.unique(ids)) != 50969 or len(ids) != len(y)
@@ -84,9 +89,17 @@ def audit(path, report):
                 for j, inner in enumerate(fold["inner"]):
                     verify_split(inner, g, tr[membership != j], tr[membership == j])
             curves[key] = {}
+            rows = dict(targets=y, subject_ids=g, sample_ids=ids, record_ids=records, outer_fold=outer)
+            snapshots[key] = rows
             for name, info in result["methods"].items():
-                p = validate_proba(data["proba_" + info["probability_source"]], len(y), 4)
+                source = "sigmoid" if name.startswith("sigmoid_f") else name
+                if source not in STYLES or info["probability_source"] != source:
+                    raise ValueError(f"Unexpected probability source for {key}/{name}")
+                p = validate_proba(data["proba_" + source], len(y), 4)
                 pred = data["pred_" + name]
+                if name == "raw":
+                    rows["proba_raw"] = p
+                rows["pred_" + name] = pred
                 compare(probability_metrics(y, p, pred), info["pooled"])
                 for i, fold in enumerate(result["folds"]):
                     mask = outer == i
@@ -98,7 +111,14 @@ def audit(path, report):
                             info["mean_fold"][field])
                 if name in STYLES:
                     curves[key][name] = precision_recall_curve(y == 1, p[:, 1])[:2]
-    return curves
+            for value in rows.values():
+                value.setflags(write=False)
+    return curves, snapshots, hashes
+
+
+def audit(path, report, manifest_sha256=None):
+    """Return curves after the same validation used for DS1 and holdout scoring."""
+    return audit_snapshots(path, report, manifest_sha256)[0]
 
 
 def aggregates(obj):
@@ -187,6 +207,7 @@ def figures(models, curves, out):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run", type=Path, required=True)
+    parser.add_argument("--manifest-sha256", help="Trusted pin printed by the nested run")
     parser.add_argument("--iterations", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
@@ -204,7 +225,7 @@ def main():
     np.testing.assert_allclose(means, study["mean_scores"])
     if study["selected_max_iter"] != study["candidates"][int(np.argmax(means))]:
         raise ValueError("Selected count disagrees with the prespecified objective")
-    curves = audit(args.run, report)
+    curves = audit(args.run, report, args.manifest_sha256)
     figures(report["models"], curves, args.out)
     # Keep pooled calibration bins once per probability source. Full fold
     # tables, including all nonempty bins, remain in the local report.

@@ -4,7 +4,7 @@
 
 [Research audit](docs/audit/RESEARCH_AUDIT.md) · [Baseline and issue index](docs/audit/baseline_summary.json)
 
-Parts 0, 1A, 1B and 1B.1 are published. Part 1C is in progress. Parts 2–12 remain proposed work. Dependencies and resource estimates are planning assumptions. Every stage should retain protocol and dataset versions alongside its results. A historical score is a comparator, never an acceptance target.
+Parts 0, 1A, 1B, 1B.1 and the classical Part 1C benchmark are published. Part 1C.1 addresses the local review findings. Parts 2–12 remain proposed work. Dependencies and resource estimates are planning assumptions. Every stage should retain protocol and dataset versions alongside its results. A historical score is a comparator, never an acceptance target.
 
 ## Part 0 — Scientific and engineering audit
 
@@ -19,7 +19,7 @@ Parts 0, 1A, 1B and 1B.1 are published. Part 1C is in progress. Parts 2–12 rem
 
 ## Part 1 — MIT-BIH patient overlap correction
 
-**Status** — In progress. Part 1C has begun with DS1 uncertainty analysis.
+**Status** — Classical comparisons published. Integrity corrections under local review.
 
 - **Objectives** — Separate subject identity, record context and sample position. Define a strict primary protocol and label the historical split. Enforce fit scope throughout export and evaluation.
 - **Dependencies** — Part 0, explicit policy for the 201/202 pair and prospective decisions on metrics and class F.
@@ -91,7 +91,7 @@ Parts 0, 1A, 1B and 1B.1 are published. Part 1C is in progress. Parts 2–12 rem
 
 ### Part 1C — Comprehensive ECG benchmarking and statistical analysis
 
-**Status** — DS1 analysis and classical holdout comparisons completed locally on 2026-12-19. Pending independent review.
+**Status** — DS1 analysis and classical holdout comparisons published at `f73a632f58d21cc4f0ef53bdeeafb1e1196e7c50` with four open local review findings.
 
 - **Objectives and issues** — Compare locked models, clarify F reporting and assess patient-level uncertainty (STAT-005, STAT-006).
 - **Dependencies and data** — Reviewed Parts 1A and 1B, DS1, DS2 and DS2_STRICT. Prespecify endpoints and multiplicity handling.
@@ -112,6 +112,22 @@ Parts 0, 1A, 1B and 1B.1 are published. Part 1C is in progress. Parts 2–12 rem
 - **Files** — `src/biomed/evaluation/ecg_holdout.py`, `scripts/eval_ecg_locked.py`, `scripts/plot_ecg_locked.py`, `tests/test_ecg_locked.py` and the four linked artifacts. Local predictions, checksums and private subject tables remain under ignored `outputs/part1c/`.
 - **Verification** — 40 focused tests passed. The full suite passed 312 tests in 194.94 s with no skips or failures. The 299 earlier test IDs and 13 new holdout cases were present. The known Dash deprecation and rare-class fixture warnings persisted. A separate calculation reproduced 32 confusion matrices, subject tables, probability metrics and all 12 paired four-class intervals from saved predictions. The aggregate summary matches the run result.
 - **Limits** — The adjusted intervals describe fixed predictions from an internal cohort. No model was selected on DS2. CNN training and uncertainty from repeated fits remain outside the classical protocol. No Part 2 work.
+
+### Part 1C.1 — Prediction integrity and protocol enforcement
+
+**Status** — Implemented locally on 2026-12-19. [Integrity requirements and replay instructions](docs/ECG_INTEGRITY.md).
+
+| Finding | Status | Change and evidence |
+|---|---|---|
+| REV-001 | FIXED for new runs, historical limitation documented | Aggregate checks missed within-fold swaps. Bind NPZ bytes and the summary to a separate manifest. Use pinned historical DS1 digests from both prior paired analyses. The 4,696-decision permutation now fails in both consumers. |
+| REV-002 | FIXED | An alias could divert the probability audit. Enforce each source and use the exact audited arrays for policy fitting and paired analysis. Both consumers rejected a redirected raw source. |
+| REV-003 | FIXED | A matching lock file alone allowed substituted live objects. Verify estimator types, pipeline options, learned state, maps, weights, DS1 alignment, rule sources and contrasts before loading DS2. Synthetic mutations failed before data access. |
+| REV-004 | FIXED | Integer masks could index repeated rows. Require a nonempty one-dimensional boolean mask and validate the full input shapes and labels before indexing. |
+
+- **Changes** — Added `src/biomed/evaluation/prediction_archive.py` and `tests/test_ecg_integrity.py`. Updated the nested generator, calibration plot audit, paired DS1 and holdout scripts and `src/biomed/evaluation/ecg_holdout.py`.
+- **Tests** — The 61 focused cases passed. The full suite passed 346 cases in 214.51 seconds, retaining all 312 prior test IDs and adding 34 regression cases. No failures or skips. The existing Dash deprecation and intentionally rare class warnings persisted.
+- **Replay** — The two DS1 analysis outputs matched the previous run byte for byte. All 66 smoke arrays matched. All three archived calibration figures and the aggregate JSON reproduced. A single fixed-settings classical replication took 170.94 s with a 529.0 MiB peak process working set. All 31 holdout arrays matched, including 16 decision and 10 probability tables. The same 32 confusion matrices and all paired intervals were recovered. There was no new model selection on DS2.
+- **Limitations** — Historical checksums attest continuity since the earlier DS1 analysis. They cannot reconstruct missing generation-time provenance. Keep future manifest digests independently. Learned-state comparisons apply within the fitting process. Earlier exposure, class concentration and limited subject counts still apply. No CNN retraining or Part 2 work.
 
 ## Part 2 — CHB-MIT dataset expansion
 
