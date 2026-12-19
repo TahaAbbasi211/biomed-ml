@@ -43,6 +43,14 @@ The [statistical review](docs/STATISTICAL_REVIEW.md) found that one person
 accounted for both additional seizure detections over the fixed tree.
 None of the seven tested effects passed the adjusted .05 threshold.
 
+The [external pilot](docs/EXTERNAL_VALIDATION.md) evaluated the frozen
+rules on separate acquisitions. The EEG model missed all four Siena
+seizures. INCART four-class ECG macro-F1 was .546 pooled and .423 with
+equal patient weight. These results do not support clinical deployment.
+The [failure analysis](docs/EXTERNAL_REVIEW.md) traced all four misses
+to low raw EEG scores. Of 680 matched INCART beats called F with scores
+of .99 or higher, 640 were incorrect.
+
 ### Seizure vs. non-seizure EEG (Bonn, 5-fold `StratifiedGroupKFold`, seed 42)
 
 | Model | Accuracy | F1 | ROC-AUC |

@@ -4,7 +4,7 @@
 
 [Research audit](docs/audit/RESEARCH_AUDIT.md) · [Baseline and issue index](docs/audit/baseline_summary.json)
 
-Parts 0 through 5 are published on the research branch. Part 6 examines statistical validity and training variability on the development cohorts. Parts 7–12 remain proposed work. Dependencies and resource estimates are planning assumptions. Every stage should retain protocol and dataset versions alongside its results. A historical score is a comparator, never an acceptance target.
+Parts 0 through 7 cover the initial audit through the reviewed external pilot. Parts 8–12 remain proposed work. Dependencies and resource estimates are planning assumptions. Every stage should retain protocol and dataset versions alongside its results. A historical score is a comparator, never an acceptance target.
 
 ## Part 0 — Scientific and engineering audit
 
@@ -248,13 +248,23 @@ Parts 0 through 5 are published on the research branch. Part 6 examines statisti
 
 ## Part 7 — External validation
 
-**Status** — Not started
+**Status** — Complete for the locked independent-site pilot, local replication and diagnostic review. Broader external and clinical validation remain open.
+
+- **Evidence** — [Protocol](docs/EXTERNAL_PROTOCOL.md), [external study](docs/EXTERNAL_VALIDATION.md), [aggregate measurements](docs/external_validation_summary.json). Source-only refits on the CHB-MIT pilot and MIT-BIH DS1. No DS2 selection, external recalibration or change to existing defaults.
+- **EEG** — Four complete Siena recordings yielded 4.16 scored hours. No detected seizures out of four and four false alarms. Verified the physical montage, decision clocks and common exposure. Three declared durations differ from their EDF by 20 s. Larger independent monitoring with event-free recordings remains necessary.
+- **ECG** — One full excerpt from each of 32 INCART Holters. Four-class macro-F1 .5459 pooled and .4233 per person. Excluded five pre-start annotations and retained 13 unsupported beats for detection only. Verified the full-pipeline matrices and bootstrap calculations.
+- **Checks** — All 20 new synthetic controls passed in 12.74 s. The full local suite passed 598 tests in 291.27 s with zero skips, zero failures and two existing warnings. The original 578 test identifiers were preserved. Reconstructed bipolar EEG and calibrated lead II from raw digital samples and independently checked all eight primary intervals.
+- **Review** — [Diagnostic plan](docs/EXTERNAL_REVIEW_PROTOCOL.md), [failure analysis](docs/EXTERNAL_REVIEW.md) and [aggregate results](docs/external_review_summary.json). Source-only refits reproduced all 136 archived arrays, patient histories and scientific results. The reporter now rejects changed archives, incorrect patient assignments, implausible clocks, mismatched labels and inconsistent aggregate metrics.
+- **EEG failures** — No Siena score reached .50 at 63 in-event decisions or 103 decisions with margins of 20 s. Median fully contained event scores fell from .8720 in CHB-MIT OOF to .0451. Reduced amplitude and greater spatial concentration warrant investigation. Four events cannot identify a causal mechanism.
+- **ECG failures** — Among S and F errors on reference beats, classification after matching accounted for 307/314 and 98/106 respectively. A secondary confidence check found 640 incorrect calls among 680 matched F predictions scoring at least .99. Comparable DS1 OOF counts were 44/70. These scores are unsuitable as estimates of individual reliability.
+- **Final checks** — 19 additional review controls. All 39 external tests passed in 10.72 s. All 617 local tests passed in 214.05 s with zero skips, zero failures and two existing warnings. Independent tallying reproduced the event-window counts, class deletion ranges and high-confidence error counts.
+- **Limitations** — Treat both pilots as exposed in any subsequent selection. No shared cross-site identity key exists. Investigate candidate changes on development data and evaluate them on fresh independent cohorts including seizure-free monitoring.
 
 - **Objectives** — Evaluate locked models and preprocessing on independent sites or cohorts with compatible endpoints.
 - **Dependencies** — Parts 1–6, external dataset selection, authorized access, mapping and a frozen analysis plan.
 - **Identified issues** — SCI-012, SCI-013, STAT-005, ENG-001, ENG-010, ENG-011.
-- **Required datasets** — Independent annotated ECG, EEG or heart cohorts with provenance, eligible subjects, measurement times and documented overlap checks. None verified locally.
-- **Compute** — Unknown until cohort selection. Start with CPU inference and a storage inventory. Profile any neural inference.
+- **Required datasets** — Verified Siena and INCART 1.0.0 files with pinned inventories and declared inclusion rules. Subject independence rests on separate recruitment sites and source identifiers.
+- **Compute** — About 0.94 GB of external signals. Single-thread EEG source preparation, fit and replay took 56.50 s. ECG took 113.02 s. Downloads excluded.
 - **Acceptance** — Report inclusion, exclusions, harmonization, population shift, missingness and independent estimates with intervals. Separate external evaluation from recalibration or adaptation.
 
 ## Part 8 — Software engineering and reproducibility
