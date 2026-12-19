@@ -33,7 +33,7 @@ DEFAULT_COHORT_FILES = {
 }
 DEFAULT_PATIENTS = tuple(DEFAULT_COHORT_FILES.keys())
 DEFAULT_ROOT = Path(__file__).resolve().parents[3] / "data" / "chbmit"
-CACHE_VERSION = 1
+CACHE_VERSION = 2  # Reject pre-validation caches with case-based groups or inferred negatives.
 
 
 def _decode_field(raw_bytes):
@@ -89,6 +89,22 @@ def read_edf(path, channels=None):
     Returns `(signals, fs, channel_names)` with `signals` shaped `(n_ch, n_samples)`
     as float32 physical units.
     """
+    names = []
+    for i, (signal, fs, name, count) in enumerate(_scaled_channels(path, channels)):
+        if i == 0:
+            signals = np.empty((count, len(signal)), dtype=np.float32)
+        signals[i] = signal
+        names.append(name)
+    return signals, fs, names
+
+
+def iter_edf_channels(path, channels=None):
+    """Yield one scaled float32 channel at a time from a read-only EDF mapping."""
+    for signal, fs, name, _ in _scaled_channels(path, channels):
+        yield signal, fs, name
+
+
+def _scaled_channels(path, channels):
     edf_path = Path(path)
     file_size = edf_path.stat().st_size
     with edf_path.open("rb") as f:
@@ -147,11 +163,10 @@ def read_edf(path, channels=None):
                 f"Truncated EDF data payload in {edf_path}: expected {need_samples * 2} B, got {payload_bytes} B"
             )
 
-        f.seek(header_bytes)
-        raw = np.fromfile(f, dtype="<i2", count=need_samples).reshape(n_records, total_per_rec)
+        raw = np.memmap(f, mode="r", dtype="<i2", offset=header_bytes,
+                        shape=(n_records, total_per_rec))
 
     offsets = np.cumsum([0] + n_samples_per_rec)
-    out = np.empty((len(sel_idx), n_records * ns_ch), dtype=np.float32)
     for out_i, ch_i in enumerate(sel_idx):
         s0, s1 = int(offsets[ch_i]), int(offsets[ch_i + 1])
         dmin = dig_min[ch_i]
@@ -163,32 +178,57 @@ def read_edf(path, channels=None):
         sig -= np.float32(dmin)
         sig *= np.float32(scale)
         sig += np.float32(pmin)
-        out[out_i] = sig
-    return out, fs, matched_names
+        yield sig, fs, matched_names[out_i], len(sel_idx)
+
+
+def subject_id(case):
+    """Use one subject for the two CHB-MIT cases recorded from the same person."""
+    return "chb01" if case.lower() in {"chb01", "chb21"} else case.lower()
+
+
+def summary_blocks(text):
+    """Index file blocks without letting duplicate annotations overwrite one another."""
+    blocks = {}
+    for block in re.split(r"(?m)^[ \t]*File Name:[ \t]*", text)[1:]:
+        name, _, body = block.partition("\n")
+        name = name.strip()
+        if not name or name in blocks:
+            raise ValueError(f"Missing or duplicate summary filename: {name!r}")
+        blocks[name] = body
+    return blocks
+
+
+def summary_intervals(name, block):
+    """Accept an empty event list only for an explicit, consistent zero count."""
+    if block is None:
+        raise ValueError(f"Missing summary entry for {name}")
+    counts = re.findall(r"(?m)^Number of Seizures in File:\s*(\d+)[ \t]*$", block)
+    lines = [line.strip() for line in block.splitlines() if line.strip().lower().startswith("seizure")]
+    if (
+        len(counts) != 1 or block.count("Number of Seizures") != 1
+        or len(lines) != 2 * int(counts[0])
+    ):
+        raise ValueError(f"Missing or inconsistent seizure count for {name}")
+
+    intervals = []
+    for i in range(0, len(lines), 2):
+        times = []
+        for line, kind in zip(lines[i:i + 2], ("Start", "End")):
+            match = re.fullmatch(rf"Seizure(?:\s+(\d+))?\s+{kind} Time:\s*(\d+) seconds", line)
+            if not match or (match[1] is not None and int(match[1]) != i // 2 + 1):
+                raise ValueError(f"Invalid event order or numbering for {name}")
+            times.append(int(match[2]))
+        start, end = times
+        if start >= end or (intervals and start < intervals[-1][1]):
+            raise ValueError(f"Invalid seizure interval for {name}")
+        intervals.append((start, end))
+    return intervals
 
 
 def parse_summary(path):
-    """Parse a CHB-MIT `chbXX-summary.txt` file into `{edf_filename: [(start_s, end_s), ...]}`."""
-    text = Path(path).read_text(encoding="utf-8", errors="replace")
-    blocks = re.split(r"(?m)(?=^\s*File Name:\s*)", text)
-    seizures = {}
-    for block in blocks:
-        m_fn = re.search(r"File Name:\s*(\S+)", block)
-        if not m_fn:
-            continue
-        fn = m_fn.group(1).strip()
-        starts = [
-            int(x)
-            for x in re.findall(r"Seizure(?:\s+\d+)?\s+Start Time:\s*(\d+)", block)
-        ]
-        ends = [
-            int(x)
-            for x in re.findall(r"Seizure(?:\s+\d+)?\s+End Time:\s*(\d+)", block)
-        ]
-        if len(starts) != len(ends):
-            raise ValueError(f"Mismatched seizure start/end counts for {fn} in {path}")
-        seizures[fn] = [(s, e) for s, e in zip(starts, ends)]
-    return seizures
+    """Read declared counts and ordered event pairs from a CHB-MIT summary."""
+    blocks = summary_blocks(Path(path).read_text(encoding="utf-8"))
+    return {name: summary_intervals(name, block) for name, block in blocks.items()}
 
 
 class CHBMITDataset(BaseDataset):
@@ -241,6 +281,8 @@ class CHBMITDataset(BaseDataset):
             if not pdir.is_dir():
                 raise FileNotFoundError(f"Missing CHB-MIT patient folder: {pdir}")
             summaries = sorted(pdir.glob("*-summary.txt"))
+            if len(summaries) > 1:
+                raise ValueError(f"Ambiguous summary files for {pdir.name}")
             if not summaries:
                 raise FileNotFoundError(f"Missing *-summary.txt in {pdir}")
             edfs = sorted(pdir.glob("*.edf"))
@@ -275,23 +317,9 @@ class CHBMITDataset(BaseDataset):
                 arr = resample_poly(arr, up, down, axis=-1)
         return arr.astype(np.float32)
 
-    def _extract_file_windows(self, edf_path, intervals):
-        sig, fs, _ = read_edf(edf_path, channels=self.channels)
-        proc = self._preprocess_signal(sig, fs)
-        win_len = int(round(self.window_sec * self.target_fs))
-        n_win = proc.shape[1] // win_len
-        if n_win == 0:
-            n_ch = proc.shape[0]
-            return (
-                np.empty((0, n_ch, win_len), dtype=np.float32),
-                np.empty(0, dtype=int),
-            )
-
-        trimmed = proc[:, : n_win * win_len]
-        windows = trimmed.reshape(proc.shape[0], n_win, win_len).transpose(1, 0, 2)
-
-        pos_idx = []
-        neg_idx = []
+    def window_labels(self, n_win, intervals):
+        """Classify full windows before sampling. Guarded windows have code -1."""
+        labels = np.full(n_win, -1, dtype=np.int8)
         min_ictal_overlap = 0.5 * self.window_sec
         for w in range(n_win):
             t0 = w * self.window_sec
@@ -306,9 +334,32 @@ class CHBMITDataset(BaseDataset):
                     in_guard = True
 
             if best_overlap >= min_ictal_overlap:
-                pos_idx.append(w)
+                labels[w] = 1
             elif not in_guard:
-                neg_idx.append(w)
+                labels[w] = 0
+
+        return labels
+
+    def _extract_file_windows(self, edf_path, intervals):
+        sig, fs, _ = read_edf(edf_path, channels=self.channels)
+        if intervals and intervals[-1][1] > sig.shape[1] / fs:
+            raise ValueError(f"Seizure beyond EDF duration for {edf_path.name}")
+        proc = self._preprocess_signal(sig, fs)
+        win_len = int(round(self.window_sec * self.target_fs))
+        n_win = proc.shape[1] // win_len
+        if n_win == 0:
+            n_ch = proc.shape[0]
+            return (
+                np.empty((0, n_ch, win_len), dtype=np.float32),
+                np.empty(0, dtype=int),
+            )
+
+        trimmed = proc[:, : n_win * win_len]
+        windows = trimmed.reshape(proc.shape[0], n_win, win_len).transpose(1, 0, 2)
+
+        labels = self.window_labels(n_win, intervals)
+        pos_idx = np.flatnonzero(labels == 1).tolist()
+        neg_idx = np.flatnonzero(labels == 0).tolist()
 
         if self.max_neg_per_pos is not None and neg_idx:
             if pos_idx:
@@ -333,6 +384,16 @@ class CHBMITDataset(BaseDataset):
 
     def load(self):
         manifest = self._discover_patient_files()
+        # Check selected entries before any cache hit. Other recordings in the
+        # summary may be unavailable or awaiting annotation reconciliation.
+        annotations = {}
+        for case, summary, paths in manifest:
+            blocks = summary_blocks(summary.read_text(encoding="utf-8"))
+            for path in paths:
+                if case.lower() == "chb07" and path.name.lower() in {"chb07_18.edf", "chb07_19.edf"}:
+                    raise ValueError(f"Conflicting release annotation sources for {path.name}")
+                annotations[path] = summary_intervals(path.name, blocks.get(path.name))
+
         file_meta = []
         for pid, sum_path, edfs in manifest:
             for p in [sum_path] + edfs:
@@ -367,10 +428,9 @@ class CHBMITDataset(BaseDataset):
 
         X_parts, y_parts, g_parts = [], [], []
         sig_names = None
-        for pid, sum_path, edfs in manifest:
-            seizure_map = parse_summary(sum_path)
+        for pid, _, edfs in manifest:
             for edf_path in edfs:
-                intervals = seizure_map.get(edf_path.name, [])
+                intervals = annotations[edf_path]
                 X_f, y_f = self._extract_file_windows(edf_path, intervals)
                 if len(y_f) == 0:
                     continue
@@ -382,7 +442,7 @@ class CHBMITDataset(BaseDataset):
                     )
                 X_parts.append(X_f)
                 y_parts.append(y_f)
-                g_parts.append(np.full(len(y_f), pid))
+                g_parts.append(np.full(len(y_f), subject_id(pid)))
 
         if not X_parts:
             raise ValueError(f"No valid EEG windows extracted from {self.root}.")

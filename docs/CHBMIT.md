@@ -1,8 +1,12 @@
-# CHB-MIT Continuous Scalp EEG Seizure Detection (Patient-Wise Split)
+# CHB-MIT sampled EEG window classification (patient-wise split)
 
 Back to [README](../README.md) · [CHB-MIT Model Card](model_card_chbmit.md) · [Bonn EEG Results](EEG.md) · [Limitations](LIMITATIONS.md)
 
 ## Cohort & window extraction
+
+The historical results below use sampled windows from seizure-bearing files.
+See the [Part 2 inventory](CHBMIT_INVENTORY.md) for coverage, annotation
+conflicts and the checks required before expanding this cohort.
 
 To evaluate true **cross-patient** scalp EEG generalization (in contrast to the
 recording-grouped Bonn intracranial/surface benchmark), we evaluate on a
@@ -21,14 +25,16 @@ records it as the same subject as `chb01` recorded 1.5 years later).
 - **Windows & seizure-boundary guard:** Non-overlapping `4.0 s` (`512`-sample)
   windows (`n = 4,037`, `367` ictal / `3,670` non-seizure, `9.09%` positive
   rate). Windows overlapping a seizure interval by at least `2.0 s` are labeled
-  ictal (`1`), windows within `±10.0 s` of any seizure boundary are excluded,
+  ictal (`1`) first. Other windows overlapping a seizure or its 10-second
+  guard on either side are excluded,
   and remaining background windows are evenly subsampled (`np.linspace`) up to
   a `10:1` negative-to-positive ratio per recording.
 
 ## Patient-wise 5-fold CV & clustered 95% confidence intervals
 
-Evaluation uses 5-fold `StratifiedGroupKFold(n_splits=5, shuffle=True, seed=42)`
-grouped by **patient ID** (2 unseen patients per validation fold), plus `2,000`
+Evaluation uses 5-fold `StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=42)`
+grouped by **patient ID** (1, 2, 3, 2 and 2 held-out patients respectively
+in the local seed-42 reconstruction), plus `2,000`
 patient-clustered bootstrap replicates (`seed=42`) on pooled out-of-fold (OOF)
 predictions (`scripts/eval_chbmit.py`, [chbmit_summary.json](chbmit_summary.json)):
 
@@ -51,8 +57,8 @@ Additional 5-fold patient-wise CV precision and recall (`mean ± std`):
 > (`0.2916`) drop sharply relative to fold-wise discrimination. Uncalibrated
 > raw waveform CNN probabilities shift scale across unseen patient folds, whereas
 > tree ensembles (`Random forest` OOF ROC-AUC `0.8565`, OOF PR-AUC `0.5545`)
-> aggregate more consistently across patients using causal spatial-spectral
-> summaries.
+> aggregate more consistently across patients using spatial-spectral
+> summaries. Zero-phase filtering uses future samples in the recording.
 
 ![CHB-MIT patient-wise analysis](chbmit_analysis.png)
 
@@ -60,10 +66,10 @@ Additional 5-fold patient-wise CV precision and recall (`mean ± std`):
 
 Ignoring patient identity with a naive `StratifiedKFold` random split puts
 adjacent 4-second windows from the **same patient** in both training and
-validation folds, wildly inflating metrics because models memorize patient-level
-background morphology:
+validation folds. This makes patient-specific background morphology available
+in both partitions and can inflate scores.
 
-| Model (52 causal features) | Protocol | F1 (`mean ± std`) | ROC-AUC (`mean ± std`) |
+| Model (52 offline features) | Protocol | F1 (`mean ± std`) | ROC-AUC (`mean ± std`) |
 |---|---|---:|---:|
 | Random forest | Patient-wise 5-fold (`StratifiedGroupKFold`) | 0.5324 ± 0.1608 | 0.8685 ± 0.0950 |
 | Random forest | Naive random 5-fold (leaky) | 0.8487 ± 0.0119 | 0.9765 ± 0.0141 |
@@ -112,7 +118,7 @@ While `chb11`, `chb22`, `chb19`, and `chb01` transfer cleanly (`F1 = 0.69–0.93
 
 Running permutation importance (`scoring="roc_auc"`, `n_repeats=5`, `seed=42`)
 strictly across the 5 held-out validation folds of `Random forest` shows which
-causal spatial-spectral features carry signal across unseen patients (panel D of
+offline spatial-spectral features carry signal across unseen patients (panel D of
 [chbmit_analysis.png](chbmit_analysis.png)):
 
 | Rank | Feature | ROC-AUC drop (`mean ± std`) | Interpretation |

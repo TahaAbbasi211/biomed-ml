@@ -1,4 +1,6 @@
+import hashlib
 import importlib.util
+import json
 from pathlib import Path
 
 import numpy as np
@@ -7,6 +9,8 @@ import pytest
 from biomed import pipeline
 from biomed.data import SignalBatch
 from biomed.datasets import CHBMITDataset
+from biomed.datasets import chbmit_manifest as inventory
+from biomed.datasets.chbmit_pilot import _extract_records, recording_features
 from biomed.datasets.chbmit import COMMON_18_CHANNELS, parse_summary, read_edf
 from biomed.features import MultiChannelEEGFeatures
 
@@ -310,3 +314,196 @@ def test_stage_e_configs_are_valid_yaml():
         assert fe.is_stateful is is_stateful
         if not is_stateful:
             assert len(fe.feature_names) == n_feats
+
+
+@pytest.mark.parametrize("body", [
+    "",
+    "Number of Seizures in File: 1\n",
+    "Number of Seizures in File: 0\nSeizure Start Time: 3 seconds\n",
+    "Number of Seizures in File: 0\nNumber of Seizures in File: 0\n",
+    "Number of Seizures in File: 1\nSeizure Start Time: 7 seconds\nSeizure End Time: 4 seconds",
+    "Number of Seizures in File: 2\nSeizure 1 Start Time: 2951 seconds\n"
+    "Seizure 1 End Time: 3030 seconds\nSeizure 2 Start Time: 9196 seconds\n"
+    "Seizure 1 End Time: 9267 seconds",
+    "Number of Seizures in File: 0\nFile Name: case.edf\nNumber of Seizures in File: 0\n",
+])
+def test_summary_rejects_unreconciled_events(tmp_path, body):
+    path = tmp_path / "summary.txt"
+    path.write_text("File Name: case.edf\n" + body)
+    with pytest.raises(ValueError, match="case.edf"):
+        parse_summary(path)
+
+
+def _zero_case(root, case, number="01"):
+    path = root / case / f"{case}_{number}.edf"
+    write_synthetic_edf(path, np.zeros((18, 8 * 256)))
+    summary = path.parent / f"{case}-summary.txt"
+    summary.write_text(f"File Name: {path.name}\nNumber of Seizures in File: 0\n")
+    return path, summary
+
+
+def test_case_identity_precedes_cache_and_unknown_is_not_negative(tmp_path):
+    _zero_case(tmp_path, "chb01")
+    path, summary = _zero_case(tmp_path, "chb21")
+    ds = CHBMITDataset(root=tmp_path)
+    for _ in range(2):
+        _, y, groups = ds.load()
+        assert y.tolist() == [0] * 4
+        assert groups.tolist() == ["chb01"] * 4
+    summary.write_text("File Name: unrelated.edf\nNumber of Seizures in File: 0\n")
+    with pytest.raises(ValueError, match="Missing summary entry"):
+        ds.load()
+    summary.write_text(f"File Name: {path.name}\nNumber of Seizures in File: 1\n"
+                       "Seizure Start Time: 1 seconds\nSeizure End Time: 9 seconds\n")
+    with pytest.raises(ValueError, match="beyond EDF"):
+        ds.load()
+
+
+@pytest.mark.parametrize("number", ["18", "19"])
+def test_chb07_disagreement_blocks_window_generation(tmp_path, number):
+    _zero_case(tmp_path, "chb07", number)
+    with pytest.raises(ValueError, match="Conflicting release"):
+        CHBMITDataset(root=tmp_path).load()
+
+
+@pytest.mark.parametrize("issue", ["duplicate", "unit", "scale", "rate", "channel", "payload"])
+def test_inventory_rejects_invalid_edf(tmp_path, issue):
+    names = [*COMMON_18_CHANNELS, "T8-P8"]
+    signals = np.zeros((len(names), 256))
+    if issue == "duplicate":
+        signals[-1, -1] = 100
+    if issue == "channel":
+        names[0] = "unknown"
+    path = write_synthetic_edf(tmp_path / "rec.edf", signals, channel_names=names,
+                               fs=128 if issue == "rate" else 256)
+    if issue in {"unit", "scale", "payload"}:
+        data = path.read_bytes()
+        if issue == "unit":
+            data = data.replace(b"uV      ", b"mV      ", 1)
+        elif issue == "scale":
+            data = data.replace(b"32767   ", b"-32768  ", 1)
+        else:
+            data = data[:-1]
+        path.write_bytes(data)
+    with pytest.raises(ValueError, match="duplicate|units|scale|frequency|channel|payload"):
+        inventory.inspect_edf(path)
+
+
+def test_pinned_inventory_reconciliation_and_local_integrity(tmp_path, monkeypatch):
+    metadata = tmp_path / "release"
+    metadata.mkdir()
+    root = tmp_path / "data"
+    edf, summary = _zero_case(root, "chb01")
+    first = "chb01/chb01_01.edf"
+    second = "chb01/chb01_02.edf"
+    unknown = "chb01/chb01_03.edf"
+    disputed = "chb01/chb01_04.edf"
+    paths = [first, second, unknown, disputed]
+    twin = edf.with_name("chb01_02.edf")
+    twin.write_bytes(edf.read_bytes().replace(b"00.00.00", b"00.00.12", 1))
+    summary.write_text(summary.read_text() +
+                       "File Name: chb01_02.edf\nNumber of Seizures in File: 1\n"
+                       "Seizure Start Time: 1 seconds\nSeizure End Time: 4 seconds\n"
+                       "File Name: chb01_04.edf\nNumber of Seizures in File: 0\n")
+    entries = {
+        first: edf.read_bytes(), second: twin.read_bytes(), unknown: b"", disputed: b"",
+        "chb01/chb01-summary.txt": summary.read_bytes(),
+        "RECORDS": "\n".join(paths).encode(),
+        "RECORDS-WITH-SEIZURES": f"{second}\n{disputed}".encode(),
+        second + ".seizures": b"",
+    }
+    for key in ("RECORDS", "RECORDS-WITH-SEIZURES"):
+        (metadata / key).write_bytes(entries[key])
+    index = "".join(f"{hashlib.sha256(data).hexdigest()} {key}\n" for key, data in entries.items())
+    (metadata / "SHA256SUMS.txt").write_bytes(index.encode())
+    monkeypatch.setattr(inventory, "CHECKSUM_INDEX_SHA256", hashlib.sha256(index.encode()).hexdigest())
+
+    report = inventory.build_manifest(root, metadata)
+    serialized = json.dumps(report, allow_nan=False)
+    assert "SYNTH_PATIENT" not in serialized and "SYNTH_REC" not in serialized
+    assert report["summary"]["annotations"] == {"zero_declared": 1, "seizure": 1, "unknown": 2}
+    assert report["summary"]["checked_file_seconds"] == 16
+    assert report["summary"]["checked_events"] == 1
+    assert report["recordings"][1]["gap_from_previous_local_s"] == 4
+    assert report["recordings"][2]["intervals_s"] is None
+    assert report["recordings"][3]["intervals_s"] is None
+    edf.write_bytes(edf.read_bytes()[:-1] + b"\x7f")
+    altered = inventory.build_manifest(root, metadata)
+    assert altered["summary"]["local_with_issues"] == 1
+    assert altered["summary"]["checked_file_seconds"] == 8
+    (metadata / "RECORDS").write_bytes(b"")
+    with pytest.raises(ValueError, match="Checksum mismatch"):
+        inventory.build_manifest(root, metadata)
+
+
+@pytest.mark.parametrize("batch_size", [1, 3, 32])
+def test_pilot_batches_match_full_record_without_dropping_guards(tmp_path, batch_size):
+    rng = np.random.default_rng(42)
+    signals = rng.normal(0, 40, size=(18, 256 * 59))
+    path = write_synthetic_edf(tmp_path / "test.edf", signals)
+    intervals = [(18, 27)]
+    result = recording_features(path, intervals, tmp_path, batch_size=batch_size)
+    ds = CHBMITDataset(max_neg_per_pos=None, use_cache=False)
+    windows, labels = ds._extract_file_windows(path, intervals)
+    keep = result["labels"] != -1
+    assert 0 < keep.sum() < len(keep)
+    assert result["labels"][4] == 1  # 2 s ictal overlap takes precedence
+    np.testing.assert_array_equal(result["start_sample_256hz"], np.arange(14) * 1024)
+    np.testing.assert_array_equal(result["labels"][keep], labels)
+    expected = MultiChannelEEGFeatures().transform(windows)
+    np.testing.assert_allclose(result["features"][keep], expected, atol=1e-12, rtol=1e-12)
+    assert [p.name for p in tmp_path.iterdir()] == ["test.edf"]
+
+
+def test_pilot_preserves_background_and_rejects_bad_hash(tmp_path, monkeypatch):
+    monkeypatch.setattr("biomed.datasets.chbmit_pilot.RESERVE_BYTES", 0)
+    path, _ = _zero_case(tmp_path, "chb01")
+    row = {
+        "record": "chb01/chb01_01.edf", "subject": "chb01",
+        "annotation": "zero_declared", "intervals_s": [], "sha256": "wrong",
+    }
+    plan = {"protocol": "test", "release": "test", "records": [row]}
+    output = tmp_path / "shards"
+    with pytest.raises(ValueError, match="Checksum"):
+        _extract_records(plan, tmp_path, tmp_path, output)
+    assert not output.exists()
+    row["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    with pytest.raises(ValueError, match="duplicate pilot identity"):
+        _extract_records({**plan, "records": [row, row]}, tmp_path, tmp_path, output)
+    with pytest.raises(ValueError, match="identity"):
+        _extract_records({**plan, "records": [{**row, "subject": "chb02"}]},
+                         tmp_path, tmp_path, output)
+    report = _extract_records(plan, tmp_path, tmp_path, output)
+    assert report["records"][0]["background"] == 2
+    with np.load(output / "chb01_01.edf.npz", allow_pickle=False) as shard:
+        assert shard["features"].shape == (2, 52)
+        assert shard["labels"].tolist() == [0, 0]
+        assert shard["start_sample_256hz"].tolist() == [0, 1024]
+        assert shard["subject"].item() == "chb01"
+    with pytest.raises(FileExistsError):
+        _extract_records(plan, tmp_path, tmp_path, output)
+
+
+def test_feature_conversion_is_limited_to_one_chunk(monkeypatch):
+    fe = MultiChannelEEGFeatures()
+    data = np.random.default_rng(7).normal(size=(130, 3, 128)).astype(np.float32)
+    expected = fe._transform_chunk(data.astype(np.float64))
+    sizes = []
+    transform = fe._transform_chunk
+
+    def observe(block):
+        sizes.append(len(block))
+        assert block.dtype == np.float64
+        return transform(block)
+
+    monkeypatch.setattr(fe, "_transform_chunk", observe)
+    np.testing.assert_allclose(fe.transform(data), expected, atol=1e-12, rtol=1e-12)
+    assert sizes == [64, 64, 2]
+
+
+def test_pilot_never_caps_seizure_free_hour(tmp_path):
+    ds = CHBMITDataset(root=tmp_path)
+    labels = ds.window_labels(900, [])
+    np.testing.assert_array_equal(labels, np.zeros(900))
+    with pytest.raises(ValueError, match="batch_size"):
+        recording_features(tmp_path / "unused.edf", [], tmp_path, batch_size=65)

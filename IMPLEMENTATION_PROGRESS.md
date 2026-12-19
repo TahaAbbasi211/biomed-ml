@@ -4,7 +4,7 @@
 
 [Research audit](docs/audit/RESEARCH_AUDIT.md) · [Baseline and issue index](docs/audit/baseline_summary.json)
 
-Parts 0, 1A, 1B, 1B.1 and the classical Part 1C benchmark are published. Part 1C.1 addresses the local review findings. Parts 2–12 remain proposed work. Dependencies and resource estimates are planning assumptions. Every stage should retain protocol and dataset versions alongside its results. A historical score is a comparator, never an acceptance target.
+Parts 0 through 1C.1 are published on the research branch. Part 2 is in progress. Parts 3–12 remain proposed work. Dependencies and resource estimates are planning assumptions. Every stage should retain protocol and dataset versions alongside its results. A historical score is a comparator, never an acceptance target.
 
 ## Part 0 — Scientific and engineering audit
 
@@ -115,7 +115,7 @@ Parts 0, 1A, 1B, 1B.1 and the classical Part 1C benchmark are published. Part 1C
 
 ### Part 1C.1 — Prediction integrity and protocol enforcement
 
-**Status** — Implemented locally on 2026-12-19. [Integrity requirements and replay instructions](docs/ECG_INTEGRITY.md).
+**Status** — [Published on the research branch](https://github.com/TahaAbbasi211/biomed-ml/commit/201277e1eb6671665249f0f337ca0185c20b9a8b) on 2026-12-19. [CI](https://github.com/TahaAbbasi211/biomed-ml/actions/runs/50507554601) passed with 339 tests and four skips. [Integrity requirements and replay instructions](docs/ECG_INTEGRITY.md).
 
 | Finding | Status | Change and evidence |
 |---|---|---|
@@ -131,7 +131,18 @@ Parts 0, 1A, 1B, 1B.1 and the classical Part 1C benchmark are published. Part 1C
 
 ## Part 2 — CHB-MIT dataset expansion
 
-**Status** — Not started
+**Status** — In progress. [Release inventory and expansion limits](docs/CHBMIT_INVENTORY.md).
+
+- **First pass** — Reconciled pinned metadata for 686 EDFs, 24 cases and 23 subject keys. Quarantined two disputed chb07 entries, one misnumbered chb09 event pair and ten missing chb24 entries. Twenty local EDFs passed checksum, montage and annotation checks. Their 69,371 seconds include 21 events and no fully seizure-free recordings.
+- **Changes** — Added the offline inventory module and CLI. Strengthened summary validation and cache isolation in the window loader. Group chb21 with chb01 while retaining separate recordings. Corrected the historical benchmark's fold counts, guard precedence and offline processing description.
+- **Verification** — All 22 CHB-MIT tests passed. The full local suite passed 363 tests in 118.31 seconds with all 346 prior test IDs, 17 new cases, no skips and the two existing warnings. Uncached reconstruction matched all 4,037 historical windows, labels, groups and channel names exactly.
+- **Background pilot** — Froze the first eligible declared-zero RECORDS entry per original case before signal acquisition. Added ten verified files (439,049,216 bytes, 36,025 seconds) under ignored `outputs/part2/background-v1/`. The original dataset tree remains unchanged. The pilot has 30 files from ten people and 105,396 seconds of file time excluding gaps.
+- **Low-memory extraction** — Added `scripts/pilot_chbmit.py` and `src/biomed/datasets/chbmit_pilot.py`. Map one EDF, filter whole channels separately, spool to temporary storage and extract features in batches of 32. The shared multichannel transform now converts at most 64 windows at once. Preserve all 26,346 full windows with record-relative sample positions, including 115 guarded windows marked separately. The initial scan and extraction took 86.94 s and peaked at 240.6 MiB on Windows.
+- **Pilot validation** — All 376 local tests passed in 225.43 s with no skips or failures and two existing warnings. The 363 previous test IDs and 13 new tests in `tests/test_chbmit.py` and `tests/test_chbmit_pilot.py` were present. Checked every shard hash, shape, finite feature matrix, record, subject, sample position, label and tail duration independently. In a two-file comparison, all 1,794 common rows matched the published extraction code exactly. See the [pilot protocol and results](docs/CHBMIT_INVENTORY.md#controlled-background-pilot).
+- **Replay** — A second extraction reproduced all 30 archive hashes and all summary fields except elapsed time. All 4,037 historical rows matched the labels, subject groups and 52 features from the original cached windows.
+- **Publication review** — Reproduced all 26,346 feature rows with the previous reader, filter and extractor. Reconstructed the background selection and verified every window label independently. A direct Python call accepted an empty cohort despite the CLI checks. The CLI and extraction entry point now enforce the original pre-acquisition plan digest.
+- **Review verification** — The corrected CLI reproduced all 30 archives byte for byte in 72.92 seconds. All 382 local tests passed in 162.88 seconds with zero skips and the two existing warnings. Six new cases reject empty, partial, reordered and altered plans before extraction.
+- **Open work** — Review signal quality, sidecar event times and disputed records. Broader acquisition, training and event evaluation remain pending. A balanced count of background files per case does not guarantee representative monitoring exposure.
 
 - **Objectives** — Build a versioned file, subject, montage, chronology and annotation manifest. Add seizure-free exposure incrementally.
 - **Dependencies** — Part 0, identity contract from Part 1, storage plan and annotation reconciliation.
