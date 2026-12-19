@@ -10,6 +10,7 @@ from biomed import pipeline
 from biomed.data import SignalBatch
 from biomed.datasets import CHBMITDataset
 from biomed.datasets import chbmit_manifest as inventory
+from biomed.datasets import chbmit_quality as quality
 from biomed.datasets.chbmit_pilot import _extract_records, recording_features
 from biomed.datasets.chbmit import COMMON_18_CHANNELS, parse_summary, read_edf
 from biomed.features import MultiChannelEEGFeatures
@@ -507,3 +508,34 @@ def test_pilot_never_caps_seizure_free_hour(tmp_path):
     np.testing.assert_array_equal(labels, np.zeros(900))
     with pytest.raises(ValueError, match="batch_size"):
         recording_features(tmp_path / "unused.edf", [], tmp_path, batch_size=65)
+
+
+def test_quality_index_retains_flat_windows_and_binds_source_summary(tmp_path, monkeypatch):
+    monkeypatch.setattr("biomed.datasets.chbmit_pilot.RESERVE_BYTES", 0)
+    path, _ = _zero_case(tmp_path, "chb01")
+    row = {
+        "record": "chb01/chb01_01.edf", "subject": "chb01", "intervals_s": [],
+        "annotation": "zero_declared", "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+    }
+    plan = {"protocol": "fixture", "release": "fixture", "records": [row]}
+    (tmp_path / "plan.json").write_text(json.dumps(plan))
+    _extract_records(plan, tmp_path, tmp_path, tmp_path / "features")
+    summary = tmp_path / "features/summary.json"
+    digest = hashlib.sha256(summary.read_bytes()).hexdigest()
+    monkeypatch.setattr(quality, "frozen_plan_json", json.dumps)
+    monkeypatch.setattr(quality, "_release", lambda *_: ({}, [], set(), set()))
+    monkeypatch.setattr(quality, "_disputed", lambda *_: [])
+    output = tmp_path / "index"
+    args = (plan, tmp_path, tmp_path, tmp_path, tmp_path, tmp_path, output)
+    with pytest.raises(ValueError, match="digest"):
+        quality.quality_report(*args, "wrong")
+    assert not output.exists()
+    report = quality.quality_report(*args, digest)
+    assert report["totals"]["flagged_windows"] == report["totals"]["windows"] == 2
+    with np.load(output / "chb01_01.edf.quality.npz", allow_pickle=False) as index:
+        assert index["labels"].tolist() == [0, 0]
+        assert index["flags"].shape == (2, 18)
+        assert np.all(index["flags"] == 1)
+        assert index["case_start_sample"].tolist() == [0, 1024]
+    with pytest.raises(FileExistsError):
+        quality.quality_report(*args, digest)

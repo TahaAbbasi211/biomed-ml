@@ -4,6 +4,9 @@ Part 2 begins with an offline check of the [CHB-MIT 1.0.0 release](https://physi
 The historical [sampled-window benchmark](CHBMIT.md) remains a separate experiment.
 The first inventory predates the [controlled background pilot](#controlled-background-pilot).
 The pilot keeps new recordings separate from the historical data tree.
+The subsequent [signal quality and timing review](CHBMIT_QUALITY.md) verifies
+the positive event sidecars and prepares a local chronological index.
+The [artifact review](CHBMIT_ARTIFACTS.md) records the final pilot policy.
 
 ## Reproduce the inventory
 
@@ -126,8 +129,8 @@ The additional EDFs occupy 439,049,216 bytes. All 30 recordings passed
 checksum, duration, event-bound, montage, sampling, duplicate-channel
 and chronological overlap checks. Within-case gaps range from 2 to
 282,785 seconds. File-time totals exclude gaps. Declared zero means no
-seizures were reported in the supplied annotation sources. Sidecar event
-times and signal quality still require review.
+seizures were reported in the supplied annotation sources. Sidecar timing and raw
+signal checks are documented in the subsequent review.
 
 ### Memory and output contract
 

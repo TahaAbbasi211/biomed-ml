@@ -4,7 +4,7 @@
 
 [Research audit](docs/audit/RESEARCH_AUDIT.md) · [Baseline and issue index](docs/audit/baseline_summary.json)
 
-Parts 0 through 1C.1 are published on the research branch. Part 2 is in progress. Parts 3–12 remain proposed work. Dependencies and resource estimates are planning assumptions. Every stage should retain protocol and dataset versions alongside its results. A historical score is a comparator, never an acceptance target.
+Parts 0 through 1C.1 are published on the research branch. Part 2 is complete for the frozen CHB-MIT pilot. Parts 3–12 remain proposed work. Dependencies and resource estimates are planning assumptions. Every stage should retain protocol and dataset versions alongside its results. A historical score is a comparator, never an acceptance target.
 
 ## Part 0 — Scientific and engineering audit
 
@@ -131,7 +131,7 @@ Parts 0 through 1C.1 are published on the research branch. Part 2 is in progress
 
 ## Part 2 — CHB-MIT dataset expansion
 
-**Status** — In progress. [Release inventory and expansion limits](docs/CHBMIT_INVENTORY.md).
+**Status** — Completed for the frozen 30-recording pilot. [Release inventory](docs/CHBMIT_INVENTORY.md) and [artifact review policy](docs/CHBMIT_ARTIFACTS.md).
 
 - **First pass** — Reconciled pinned metadata for 686 EDFs, 24 cases and 23 subject keys. Quarantined two disputed chb07 entries, one misnumbered chb09 event pair and ten missing chb24 entries. Twenty local EDFs passed checksum, montage and annotation checks. Their 69,371 seconds include 21 events and no fully seizure-free recordings.
 - **Changes** — Added the offline inventory module and CLI. Strengthened summary validation and cache isolation in the window loader. Group chb21 with chb01 while retaining separate recordings. Corrected the historical benchmark's fold counts, guard precedence and offline processing description.
@@ -142,7 +142,14 @@ Parts 0 through 1C.1 are published on the research branch. Part 2 is in progress
 - **Replay** — A second extraction reproduced all 30 archive hashes and all summary fields except elapsed time. All 4,037 historical rows matched the labels, subject groups and 52 features from the original cached windows.
 - **Publication review** — Reproduced all 26,346 feature rows with the previous reader, filter and extractor. Reconstructed the background selection and verified every window label independently. A direct Python call accepted an empty cohort despite the CLI checks. The CLI and extraction entry point now enforce the original pre-acquisition plan digest.
 - **Review verification** — The corrected CLI reproduced all 30 archives byte for byte in 72.92 seconds. All 382 local tests passed in 162.88 seconds with zero skips and the two existing warnings. Six new cases reject empty, partial, reordered and altered plans before extraction.
-- **Open work** — Review signal quality, sidecar event times and disputed records. Broader acquisition, training and event evaluation remain pending. A balanced count of background files per case does not guarantee representative monitoring exposure.
+- **Quality and timing** — [Part 2 signal review](docs/CHBMIT_QUALITY.md) covers 30 pilot recordings. Verified 22 small WFDB sidecars, including two outside the cohort. All 42 pilot event boundaries matched the summaries at 256 Hz. Ten files retain declared-zero status. The 13 disputed or unannotated release records remain quarantined.
+- **Chronological index** — Added `src/biomed/datasets/chbmit_quality.py`, `scripts/quality_chbmit.py` and `scripts/plot_chbmit_quality.py`. Preserved sample positions, exact overlaps, identity and recording resets. The 26,346 full windows cover 105,384 seconds. Exclude 12 seconds of partial tails and 20 between-file gaps from window exposure.
+- **Artifact review** — Five exploratory flags on raw channels identified 7,118 windows for inspection, including 306 of 367 ictal windows. No window was dropped or relabeled. Separate digital-sample calculations reproduced all flags on 474,228 channel-window pairs. A second offline run reproduced the JSON and all 30 archives byte for byte. The first run took 46.81 seconds and peaked at 234.9 MiB on Windows.
+- **Quality tests** — 23 new cases passed in 13.35 seconds in `tests/test_chbmit_quality.py` and `tests/test_chbmit.py`. All 405 local tests passed in 223.71 seconds, retaining the 382 prior cases, with two existing warnings and no skips or failures.
+- **Trace and spectrum review** — Added `src/biomed/datasets/chbmit_artifacts.py`, `scripts/review_chbmit_artifacts.py` and `tests/test_chbmit_artifacts.py`. Compared four exploratory intervals with within-record background across all 18 derivations. The signed digital samples exceeded declared EDF limits in 29 files. The range flags matched the raw endpoint and excursion masks. Hardware saturation remains unconfirmed.
+- **Decision** — Keep every complete window, with quality flags separate from eligibility. Hypothetical deletion would lose 1,216 of 1,452 annotated seconds and all coverage of five seizures. An independent sample mask reproduced the interval result. The final review took 29.15 s and peaked at 290.4 MiB. Raw illustrations and per-subject tables remain local.
+- **Final verification** — The 37 focused quality and artifact tests passed. All 419 local tests passed in 213.73 s with zero skips, no failures and two existing warnings. The pilot meets the inventory and timing criteria below. This completion does not cover the full release or establish clinical artifact labels.
+- **Remaining limitations** — Source annotations are internally consistent within the pilot. Clinical adjudication and broader acquisition remain outside this milestone. The 13 disputed records stay quarantined. Part 3 has not started.
 
 - **Objectives** — Build a versioned file, subject, montage, chronology and annotation manifest. Add seizure-free exposure incrementally.
 - **Dependencies** — Part 0, identity contract from Part 1, storage plan and annotation reconciliation.
