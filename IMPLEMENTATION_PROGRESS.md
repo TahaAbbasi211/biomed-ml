@@ -4,7 +4,7 @@
 
 [Research audit](docs/audit/RESEARCH_AUDIT.md) · [Baseline and issue index](docs/audit/baseline_summary.json)
 
-Parts 0 and 1A are complete. Part 1B is implemented and awaiting independent review. Part 1C has not started. Parts 2–12 remain proposed work. Dependencies and resource estimates are planning assumptions. Every stage should retain protocol and dataset versions alongside its results. A historical score is a comparator, never an acceptance target.
+Parts 0, 1A, 1B and 1B.1 are published. Part 1C is in progress. Parts 2–12 remain proposed work. Dependencies and resource estimates are planning assumptions. Every stage should retain protocol and dataset versions alongside its results. A historical score is a comparator, never an acceptance target.
 
 ## Part 0 — Scientific and engineering audit
 
@@ -19,7 +19,7 @@ Parts 0 and 1A are complete. Part 1B is implemented and awaiting independent rev
 
 ## Part 1 — MIT-BIH patient overlap correction
 
-**Status** — In progress. Part 1B awaits review before Part 1C.
+**Status** — In progress. Part 1C has begun with DS1 uncertainty analysis.
 
 - **Objectives** — Separate subject identity, record context and sample position. Define a strict primary protocol and label the historical split. Enforce fit scope throughout export and evaluation.
 - **Dependencies** — Part 0, explicit policy for the 201/202 pair and prospective decisions on metrics and class F.
@@ -44,7 +44,7 @@ Parts 0 and 1A are complete. Part 1B is implemented and awaiting independent rev
 
 ### Part 1B — Calibration and model selection integrity
 
-**Status** — Implemented and verified on synthetic fixtures and DS1. Awaiting independent review.
+**Status** — Reviewed and published with Part 1B.1 at `028d81811418a71992c705760a422c4b5df3e45d`.
 
 - **Dependencies and objective** — Build on Part 1A identities at `14e16faee660f1e7fdbeae873fdcf9fa069c5526`. Isolate every learned operation, preserve record-local features and compare fixed calibration policies within DS1.
 - **Evidence** — [Protocol, results and commands](docs/ECG_CALIBRATION.md) · [Aggregate JSON](docs/ecg_calibration_nested_summary.json). Local beat-level evidence stays under `outputs/part1b/`.
@@ -74,7 +74,7 @@ Parts 0 and 1A are complete. Part 1B is implemented and awaiting independent rev
 
 #### Part 1B.1 — Independent review corrections
 
-**Status** — Corrected locally on 2026-12-19, pending publication review. The Part 1B review archive matched the 38 working files before edits.
+**Status** — Corrected and published on 2026-12-19. The Part 1B review archive matched the 38 working files before edits. The [publication workflow](https://github.com/TahaAbbasi211/biomed-ml/actions/runs/50417372592) passed.
 
 | Review finding | Status | Reproduction and correction |
 |---|---|---|
@@ -91,12 +91,27 @@ Parts 0 and 1A are complete. Part 1B is implemented and awaiting independent rev
 
 ### Part 1C — Comprehensive ECG benchmarking and statistical analysis
 
-**Status** — Not started
+**Status** — DS1 analysis and classical holdout comparisons completed locally on 2026-12-19. Pending independent review.
 
 - **Objectives and issues** — Compare locked models, clarify F reporting and assess patient-level uncertainty (STAT-005, STAT-006).
 - **Dependencies and data** — Reviewed Parts 1A and 1B, DS1, DS2 and DS2_STRICT. Prespecify endpoints and multiplicity handling.
 - **Compute** — Sequential CPU fits and clustered resampling. Budget CNN runs separately after profiling memory and runtime.
-- **Acceptance** — Publish sample-aligned predictions, protocol manifests, per-class and subject-level results and paired uncertainty with explicit resampling and model-selection limitations.
+- **Acceptance** — Retain sample-aligned predictions and subject tables locally. Publish protocol manifests, aggregate per-class and patient results and paired uncertainty with explicit resampling and model-selection limitations.
+
+#### Opening analysis — archived DS1 predictions
+
+- **Protocol** — [Analysis plan and results](docs/ECG_DS1_PAIRED.md) and [aggregate summary](docs/ecg_ds1_paired_summary.json). The contrasts were specified after the original results were known. All 15 rules use the same 50,969 beats from 22 subjects. No new training or holdout evaluation.
+- **Implementation** — `src/biomed/evaluation/ecg_paired.py` and `scripts/eval_ecg_ds1_paired.py` reuse Part 1B audits and resample subject confusion matrices jointly. The primary three paired changes in four-class macro-F1 were −0.05534 (HistGB), −0.04214 (logistic regression) and −0.00418 (random forest). Only the HistGB adjusted interval excluded zero. Uncertainty is conditional on the fitted predictions.
+- **Verification** — 10,000 paired draws, seed 42. Two executions produced identical aggregate and private files. Point metrics matched the published Part 1B scores. The full suite passed 299 tests in 216.78 s, including 14 new cases in `tests/test_ecg_paired.py`. No skips or failures. The Dash deprecation and rare-class fixture warnings persisted.
+
+#### Locked classical holdouts
+
+- **Plan** — [Protocol](docs/ECG_HOLDOUT_PROTOCOL.md) · [Results and reproduction](docs/ECG_HOLDOUT.md) · [Aggregate JSON](docs/ecg_holdout_summary.json) · [Adjusted intervals](docs/ecg_holdout_intervals.png). The plan preceded scoring. Training settings, maps and weights were frozen on DS1 before DS2 loading. Historical DS2 exposure still limits interpretation (STAT-005).
+- **Scope** — Four sequential fits, 16 rules, one shared prediction table per estimator. The strict cohort used 47,527 beats from 21 unseen subjects. The conventional cohort added 2,134 beats from the subject shared across records 201 and 202. The run took 160.35 seconds with a peak process working set of 510.4 MiB.
+- **Findings** — The strict raw N/S/V/F macro-F1 estimates were 0.6769 for HistGB 25, 0.5251 for logistic regression, 0.6442 for forest and 0.6572 for HistGB 75. All six primary paired intervals included zero. Both macro definitions, per-class results, F suppression and equal-patient accuracy are explicit (STAT-001, STAT-006). Fourteen of 10,000 strict subject draws lacked true F beats (STAT-003). Joint calibration and weighting reduced the four-class point estimates even as the probability Brier scores improved.
+- **Files** — `src/biomed/evaluation/ecg_holdout.py`, `scripts/eval_ecg_locked.py`, `scripts/plot_ecg_locked.py`, `tests/test_ecg_locked.py` and the four linked artifacts. Local predictions, checksums and private subject tables remain under ignored `outputs/part1c/`.
+- **Verification** — 40 focused tests passed. The full suite passed 312 tests in 194.94 s with no skips or failures. The 299 earlier test IDs and 13 new holdout cases were present. The known Dash deprecation and rare-class fixture warnings persisted. A separate calculation reproduced 32 confusion matrices, subject tables, probability metrics and all 12 paired four-class intervals from saved predictions. The aggregate summary matches the run result.
+- **Limits** — The adjusted intervals describe fixed predictions from an internal cohort. No model was selected on DS2. CNN training and uncertainty from repeated fits remain outside the classical protocol. No Part 2 work.
 
 ## Part 2 — CHB-MIT dataset expansion
 
