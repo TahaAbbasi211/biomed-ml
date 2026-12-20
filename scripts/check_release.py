@@ -67,6 +67,9 @@ def check_metadata(metadata, entries):
            [("Name", "name"), ("Version", "version"), ("Requires-Python", "requires-python"),
             ("Summary", "description")]):
         raise ValueError("Distribution identity differs from pyproject.toml")
+    if (message.get_all("License-Expression") != ["MIT"]
+            or message.get_all("License-File") != ["LICENSE"]):
+        raise ValueError("Expected MIT license metadata and LICENSE")
     extras = PROJECT["optional-dependencies"]
     requirements = PROJECT["dependencies"] + [
         f'{spec}; extra == "{extra}"' for extra, specs in extras.items() for spec in specs

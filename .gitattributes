@@ -1,1 +1,9 @@
 * text=auto
+
+# Repository-only examples and fitted artifacts stay out of source archives.
+/data export-ignore
+/models export-ignore
+/notebooks export-ignore
+/docs/app.png export-ignore
+/docs/signals.png export-ignore
+/docs/ecg_beats.png export-ignore

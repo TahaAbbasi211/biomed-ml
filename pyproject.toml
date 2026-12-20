@@ -1,10 +1,12 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "biomed"
 version = "0.2.0"
+license = "MIT"
+license-files = ["LICENSE"]
 description = "Research tools for EEG, ECG and tabular heart disease experiments"
 requires-python = ">=3.12"
 dependencies = [

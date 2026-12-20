@@ -37,6 +37,9 @@ def make_dist(tmp_path, monkeypatch, fault=None):
     project = rc.PROJECT
     fields = [f"Name: {project['name']}", f"Version: {project['version']}",
               f"Requires-Python: {project['requires-python']}", f"Summary: {project['description']}"]
+    fields.append("License-Expression: " + ("Apache-2.0" if fault == "license" else "MIT"))
+    if fault != "license_file":
+        fields.append("License-File: LICENSE")
     fields.extend("Requires-Dist: " + req for req in project["dependencies"])
     for extra, specs in project["optional-dependencies"].items():
         fields.append(f"Provides-Extra: {extra}")
@@ -116,6 +119,7 @@ def test_release_content_and_exclusive_directory(tmp_path, monkeypatch):
     ("corrupt", "digest"), ("private", "unexpected"), ("link", "special"),
     ("case", "console scripts"), ("tag", "compatibility tag"),
     ("wheel_link", "special wheel"), ("config", "source build configuration"),
+    ("license", "license metadata"), ("license_file", "license metadata"),
 ])
 def test_reject_invalid_artifacts(tmp_path, monkeypatch, fault, reason):
     dist = make_dist(tmp_path, monkeypatch, fault)

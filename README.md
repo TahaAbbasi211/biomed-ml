@@ -49,6 +49,8 @@ A recording defines the context for filters, rhythm statistics and templates. A 
 
 ## Quick start
 
+For the [v0.2.0 release](https://github.com/TahaAbbasi211/biomed-ml/releases/tag/v0.2.0), download the wheel for the library and CLI. For the demo, Cleveland example, notebooks and full test suite, use a Git clone. The source archives omit the example data, fitted bundles, notebooks and selected historical images. See the [release notes](docs/releases/v0.2.0.md).
+
 Run these commands from the repository root in an active Python 3.12 virtual environment. The [test workflow](.github/workflows/tests.yml) covers Windows and Linux.
 
 Use the [release validation guide](docs/RELEASE_VALIDATION.md) to check a local build. The wheel and source distribution contain the Python library and command-line tools. The app, experiments, data, demonstration models and test suite require the full checkout.
@@ -70,7 +72,7 @@ The [explorer](docs/STREAMLIT.md) starts with synthetic examples. Offline mode s
 
 ### Reproduce a run without signal downloads
 
-The Cleveland CSV is included. This PowerShell example creates two fresh directories and checks replay against the original run.
+The Git checkout includes the Cleveland CSV. This PowerShell example creates two fresh directories and checks replay against the original run.
 
 ```powershell
 $env:OMP_NUM_THREADS = $env:OPENBLAS_NUM_THREADS = $env:MKL_NUM_THREADS = "1"
@@ -96,3 +98,5 @@ Add experiments under `configs/`. Register loaders and feature factories in the 
 ## Data and citation
 
 The [MIT license](LICENSE) covers the code. Consult the [dataset references and access notes](docs/RESULTS.md#data-and-citation) for source-specific terms and credit. The raw EEG and ECG collections are separate downloads. [Research history](IMPLEMENTATION_PROGRESS.md) records the audit, corrections and open work.
+
+The Cleveland example adapts [Heart Disease](https://doi.org/10.24432/C52P4X) by A. Janosi, W. Steinbrunn, M. Pfisterer and R. Detrano (1989), UCI Machine Learning Repository, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It is supplied as a CSV with a binary target. The original conversion history is incomplete. See the [distribution and attribution notes](docs/DISTRIBUTION.md) for all six data sources and the limits on reusing demonstrations.

@@ -1,5 +1,7 @@
 # Part 12 · Release validation
 
+This record describes the pre-release checks. The [v0.2.0 release](https://github.com/TahaAbbasi211/biomed-ml/releases/tag/v0.2.0) adds explicit license metadata and updated documentation. Use its attached `SHA256SUMS` to verify downloads. The earlier hashes below identify the local candidate only. Use a full Git clone for checks that read the demo models or Cleveland data.
+
 [Research results](RESULTS.md) · [Run manifests](REPRODUCIBILITY.md) · [Limitations](LIMITATIONS.md) · [Manuscript](manuscript/ARTICLE.md)
 
 The candidate is a local build of the Python research tools. The working tree includes the packaging and validation changes described here on top of `171594aab0fa5bafc3bb62ce7adcb735eb5fd298`. The library version remains 0.2.0. No public release, tag, clinical approval or distribution authorization follows from these checks.
