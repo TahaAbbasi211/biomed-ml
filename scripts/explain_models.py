@@ -114,7 +114,7 @@ def explain_eeg(out_dir, n_repeats=5, seed=42, top_n=15):
 
 
 def explain_ecg(out_dir, n_repeats=5, seed=42, top_n=15, max_samples=None):
-    """Compute unseen DS2 permutation importance (macro-F1 N,S,V and class S F1)."""
+    """Compute conventional DS2 permutation importance (macro-F1 N,S,V and class S F1)."""
     bundle_path = ROOT / "models" / "ecg_hist_gb_rich_ds1_cv.joblib"
     if not bundle_path.exists():
         reason = f"Missing DS1-trained ECG model bundle: {bundle_path}"
@@ -187,23 +187,23 @@ def explain_ecg(out_dir, n_repeats=5, seed=42, top_n=15, max_samples=None):
     fig_s = "explain_ecg_class_S.png"
     plot_importance(
         df_macro,
-        "ECG arrhythmia (HistGB 90-rich, DS1 -> unseen DS2)",
+        "ECG arrhythmia (HistGB 90-rich, DS1 -> conventional DS2)",
         Path(out_dir) / fig_macro,
         top_n=top_n,
-        xlabel="Macro-F1 (N, S, V) drop on unseen DS2 (mean ± repeat std)",
+        xlabel="Macro-F1 (N, S, V) drop on conventional DS2 (mean ± repeat std)",
     )
     plot_importance(
         df_s,
         "ECG Class S (Supraventricular) importance (HistGB 90-rich, DS1 -> DS2)",
         Path(out_dir) / fig_s,
         top_n=top_n,
-        xlabel="Class S F1 drop on unseen DS2 (mean ± repeat std)",
+        xlabel="Class S F1 drop on conventional DS2 (mean ± repeat std)",
     )
 
     common = {
         "status": "ok",
         "model": "hist_gb balanced 90-rich (models/ecg_hist_gb_rich_ds1_cv.joblib)",
-        "evaluation": "DS1 -> unseen DS2 (22 unseen patients)",
+        "evaluation": "DS1 -> conventional DS2 (21 unseen subjects, 1 shared)",
         "n_samples": int(len(y_eval)),
         "total_ds2_samples": total_n,
         "n_features": int(len(feature_names)),

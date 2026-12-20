@@ -1,0 +1,3764 @@
+{
+  "eeg": {
+    "subjects": 10,
+    "contrasts": {
+      "tree_adaptive_minus_tree_fixed": {
+        "sensitivity": {
+          "eligible": 10,
+          "positive": 1,
+          "negative": 0,
+          "ties": 9,
+          "patient": {
+            "reference": {
+              "estimate": 0.85,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.65,
+                1.0
+              ]
+            },
+            "candidate": {
+              "estimate": 0.95,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.85,
+                1.0
+              ]
+            },
+            "change": {
+              "estimate": 0.09999999999999998,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.0,
+                0.30000000000000004
+              ]
+            },
+            "delete_one_range": [
+              0.0,
+              0.11111111111111116
+            ],
+            "valid_deletions": 10,
+            "max_abs_delete_shift": 0.09999999999999998,
+            "delete_sign_reversals": 0
+          },
+          "pooled": {
+            "reference": {
+              "estimate": 0.8571428571428571,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.65,
+                1.0
+              ]
+            },
+            "candidate": {
+              "estimate": 0.9523809523809523,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.85,
+                1.0
+              ]
+            },
+            "change": {
+              "estimate": 0.09523809523809523,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.0,
+                0.30000000000000004
+              ]
+            },
+            "delete_one_range": [
+              0.0,
+              0.11111111111111105
+            ],
+            "valid_deletions": 10,
+            "max_abs_delete_shift": 0.09523809523809523,
+            "delete_sign_reversals": 0
+          },
+          "nonzero_pairs": 1,
+          "sign_flip_p": 1.0,
+          "bonferroni": {
+            "estimate": 0.09999999999999998,
+            "valid": 20000,
+            "level": 0.99375,
+            "interval": [
+              0.0,
+              0.4
+            ]
+          },
+          "holm_p": 1.0,
+          "interpretation": "Exploratory. Sign symmetry and independence are assumptions."
+        },
+        "false_per_h": {
+          "eligible": 10,
+          "positive": 2,
+          "negative": 5,
+          "ties": 3,
+          "patient": {
+            "reference": {
+              "estimate": 7.332966586993503,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                1.1664201368156009,
+                17.525416624003125
+              ]
+            },
+            "candidate": {
+              "estimate": 2.8278678231359002,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.8666417876758512,
+                5.451365491525305
+              ]
+            },
+            "change": {
+              "estimate": -4.505098763857602,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -12.265994758897275,
+                -0.13332098308015305
+              ]
+            },
+            "delete_one_range": [
+              -5.042716052715685,
+              -0.7495587054623096
+            ],
+            "valid_deletions": 10,
+            "max_abs_delete_shift": 3.755540058395293,
+            "delete_sign_reversals": 0
+          },
+          "pooled": {
+            "reference": {
+              "estimate": 7.24208608517422,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                1.1662347278785634,
+                17.69394261424017
+              ]
+            },
+            "candidate": {
+              "estimate": 2.732862673650649,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.866312922252367,
+                5.397198922078415
+              ]
+            },
+            "change": {
+              "estimate": -4.509223411523571,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -12.466804997406367,
+                -0.13332345752166486
+              ]
+            },
+            "delete_one_range": [
+              -5.062166962699822,
+              -0.64709862967349
+            ],
+            "valid_deletions": 10,
+            "max_abs_delete_shift": 3.8621247818500812,
+            "delete_sign_reversals": 0
+          },
+          "nonzero_pairs": 7,
+          "sign_flip_p": 0.109375,
+          "bonferroni": {
+            "estimate": -4.505098763857602,
+            "valid": 20000,
+            "level": 0.99375,
+            "interval": [
+              -16.27131893736391,
+              0.06668523064097814
+            ]
+          },
+          "holm_p": 0.765625,
+          "interpretation": "Exploratory. Sign symmetry and independence are assumptions."
+        },
+        "warning_fraction": {
+          "eligible": 10,
+          "positive": 0,
+          "negative": 9,
+          "ties": 1,
+          "patient": {
+            "reference": {
+              "estimate": 0.07598942472497228,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.008111626917787742,
+                0.16925447253709727
+              ]
+            },
+            "candidate": {
+              "estimate": 0.01604865669035418,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.004184225869638719,
+                0.032372644531346556
+              ]
+            },
+            "change": {
+              "estimate": -0.05994076803461809,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.13645674073891104,
+                -0.0036288802621549923
+              ]
+            },
+            "delete_one_range": [
+              -0.06660085337179789,
+              -0.03434103101879259
+            ],
+            "valid_deletions": 10,
+            "max_abs_delete_shift": 0.025599737015825505,
+            "delete_sign_reversals": 0
+          },
+          "pooled": {
+            "reference": {
+              "estimate": 0.06896682608365597,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.00811134395868664,
+                0.15777496252635625
+              ]
+            },
+            "candidate": {
+              "estimate": 0.014803006148941016,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.004183790588322411,
+                0.030540680889794634
+              ]
+            },
+            "change": {
+              "estimate": -0.054163819934714946,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.12713828936850521,
+                -0.003628675424328903
+              ]
+            },
+            "delete_one_range": [
+              -0.06035357807477584,
+              -0.03155134495009305
+            ],
+            "valid_deletions": 10,
+            "max_abs_delete_shift": 0.0226124749846219,
+            "delete_sign_reversals": 0
+          }
+        },
+        "common_delay_s": {
+          "common_events": 18,
+          "eligible": 9,
+          "positive": 1,
+          "negative": 0,
+          "ties": 8,
+          "patient": {
+            "reference": {
+              "estimate": 15.40740740740741,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                11.208333333333334,
+                19.77777777777778
+              ]
+            },
+            "candidate": {
+              "estimate": 15.629629629629632,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                11.555555555555555,
+                19.895833333333336
+              ]
+            },
+            "change": {
+              "estimate": 0.22222222222222143,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.0,
+                0.6666666666666679
+              ]
+            },
+            "delete_one_range": [
+              0.0,
+              0.2500000000000018
+            ],
+            "valid_deletions": 10,
+            "max_abs_delete_shift": 0.22222222222222143,
+            "delete_sign_reversals": 0
+          },
+          "pooled": {
+            "reference": {
+              "estimate": 15.166666666666666,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                11.117647058823529,
+                19.40909090909091
+              ]
+            },
+            "candidate": {
+              "estimate": 15.38888888888889,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                11.470588235294118,
+                19.53346153846153
+              ]
+            },
+            "change": {
+              "estimate": 0.2222222222222232,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.0,
+                0.7058823529411775
+              ]
+            },
+            "delete_one_range": [
+              0.0,
+              0.2666666666666657
+            ],
+            "valid_deletions": 10,
+            "max_abs_delete_shift": 0.2222222222222232,
+            "delete_sign_reversals": 0
+          }
+        }
+      },
+      "tree_adaptive_minus_logistic_adaptive": {
+        "sensitivity": {
+          "eligible": 10,
+          "positive": 3,
+          "negative": 0,
+          "ties": 7,
+          "patient": {
+            "reference": {
+              "estimate": 0.7833333333333333,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.55,
+                1.0
+              ]
+            },
+            "candidate": {
+              "estimate": 0.95,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.85,
+                1.0
+              ]
+            },
+            "change": {
+              "estimate": 0.16666666666666663,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.0,
+                0.33333333333333337
+              ]
+            },
+            "delete_one_range": [
+              0.11111111111111105,
+              0.18518518518518523
+            ],
+            "valid_deletions": 10,
+            "max_abs_delete_shift": 0.05555555555555558,
+            "delete_sign_reversals": 0
+          },
+          "pooled": {
+            "reference": {
+              "estimate": 0.7619047619047619,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.5238095238095238,
+                1.0
+              ]
+            },
+            "candidate": {
+              "estimate": 0.9523809523809523,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.85,
+                1.0
+              ]
+            },
+            "change": {
+              "estimate": 0.19047619047619047,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.0,
+                0.36363636363636365
+              ]
+            },
+            "delete_one_range": [
+              0.11111111111111105,
+              0.21052631578947367
+            ],
+            "valid_deletions": 10,
+            "max_abs_delete_shift": 0.07936507936507942,
+            "delete_sign_reversals": 0
+          },
+          "nonzero_pairs": 3,
+          "sign_flip_p": 0.25,
+          "bonferroni": {
+            "estimate": 0.16666666666666663,
+            "valid": 20000,
+            "level": 0.99375,
+            "interval": [
+              0.0,
+              0.4
+            ]
+          },
+          "holm_p": 1.0,
+          "interpretation": "Exploratory. Sign symmetry and independence are assumptions."
+        },
+        "false_per_h": {
+          "eligible": 10,
+          "positive": 1,
+          "negative": 8,
+          "ties": 1,
+          "patient": {
+            "reference": {
+              "estimate": 5.313267173656634,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                3.100048491049206,
+                7.67518183763841
+              ]
+            },
+            "candidate": {
+              "estimate": 2.8278678231359002,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.8666417876758512,
+                5.451365491525305
+              ]
+            },
+            "change": {
+              "estimate": -2.4853993505207335,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -4.16997313130483,
+                -1.1000737909352851
+              ]
+            },
+            "delete_one_range": [
+              -2.835574078915628,
+              -1.799660642273007
+            ],
+            "valid_deletions": 10,
+            "max_abs_delete_shift": 0.6857387082477264,
+            "delete_sign_reversals": 0
+          },
+          "pooled": {
+            "reference": {
+              "estimate": 5.192439079936233,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                3.066436684017884,
+                7.552145768400863
+              ]
+            },
+            "candidate": {
+              "estimate": 2.732862673650649,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.866312922252367,
+                5.397198922078415
+              ]
+            },
+            "change": {
+              "estimate": -2.459576406285584,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -4.198134162594402,
+                -1.066311229590137
+              ]
+            },
+            "delete_one_range": [
+              -2.816782270343427,
+              -1.751046821469357
+            ],
+            "valid_deletions": 10,
+            "max_abs_delete_shift": 0.708529584816227,
+            "delete_sign_reversals": 0
+          },
+          "nonzero_pairs": 9,
+          "sign_flip_p": 0.01171875,
+          "bonferroni": {
+            "estimate": -2.4853993505207335,
+            "valid": 20000,
+            "level": 0.99375,
+            "interval": [
+              -4.9159026566019834,
+              -0.7099643968380657
+            ]
+          },
+          "holm_p": 0.09375,
+          "interpretation": "Exploratory. Sign symmetry and independence are assumptions."
+        },
+        "warning_fraction": {
+          "eligible": 10,
+          "positive": 1,
+          "negative": 9,
+          "ties": 0,
+          "patient": {
+            "reference": {
+              "estimate": 0.020591924520466813,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.00851806559534002,
+                0.036147672787368926
+              ]
+            },
+            "candidate": {
+              "estimate": 0.01604865669035418,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.004184225869638719,
+                0.032372644531346556
+              ]
+            },
+            "change": {
+              "estimate": -0.0045432678301126316,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.011951749730678328,
+                0.0033583573222606914
+              ]
+            },
+            "delete_one_range": [
+              -0.0077727225249848274,
+              -0.0022528272885248696
+            ],
+            "valid_deletions": 10,
+            "max_abs_delete_shift": 0.003229454694872196,
+            "delete_sign_reversals": 0
+          },
+          "pooled": {
+            "reference": {
+              "estimate": 0.020078949366127686,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.008369130499185307,
+                0.035944144484470045
+              ]
+            },
+            "candidate": {
+              "estimate": 0.014803006148941016,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.004183790588322411,
+                0.030540680889794634
+              ]
+            },
+            "change": {
+              "estimate": -0.00527594321718667,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.012103528806390148,
+                0.0017984892690140267
+              ]
+            },
+            "delete_one_range": [
+              -0.007775537910889868,
+              -0.0030030030030030012
+            ],
+            "valid_deletions": 10,
+            "max_abs_delete_shift": 0.002499594693703198,
+            "delete_sign_reversals": 0
+          }
+        },
+        "common_delay_s": {
+          "common_events": 16,
+          "eligible": 9,
+          "positive": 4,
+          "negative": 2,
+          "ties": 3,
+          "patient": {
+            "reference": {
+              "estimate": 14.333333333333334,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                10.285515873015877,
+                18.88888888888889
+              ]
+            },
+            "candidate": {
+              "estimate": 14.555555555555555,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                11.0,
+                18.5625
+              ]
+            },
+            "change": {
+              "estimate": 0.22222222222222143,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -1.75,
+                1.8000000000000007
+              ]
+            },
+            "delete_one_range": [
+              -0.25,
+              1.0
+            ],
+            "valid_deletions": 10,
+            "max_abs_delete_shift": 0.7777777777777786,
+            "delete_sign_reversals": 1
+          },
+          "pooled": {
+            "reference": {
+              "estimate": 14.375,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                10.058823529411764,
+                19.375
+              ]
+            },
+            "candidate": {
+              "estimate": 14.375,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                10.647058823529411,
+                18.88235294117647
+              ]
+            },
+            "change": {
+              "estimate": 0.0,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -2.0,
+                1.666666666666666
+              ]
+            },
+            "delete_one_range": [
+              -0.2857142857142847,
+              0.8571428571428577
+            ],
+            "valid_deletions": 10,
+            "max_abs_delete_shift": 0.8571428571428577,
+            "delete_sign_reversals": 0
+          }
+        }
+      }
+    },
+    "events": 21,
+    "seconds": 105384
+  },
+  "ecg": {
+    "subjects": 22,
+    "contrasts": {
+      "lower_minus_original": {
+        "macro_nsvf": {
+          "eligible": 22,
+          "positive": 10,
+          "negative": 12,
+          "ties": 0,
+          "patient": {
+            "reference": {
+              "estimate": 0.3858392004691637,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.3402462352931812,
+                0.4382496637893872
+              ]
+            },
+            "candidate": {
+              "estimate": 0.39685751192274216,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.34785338489232787,
+                0.45116042633340037
+              ]
+            },
+            "change": {
+              "estimate": 0.011018311453578455,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.018460260753138547,
+                0.0428206936005446
+              ]
+            },
+            "delete_one_range": [
+              0.0007501613120426964,
+              0.017006980572425945
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.010268150141535759,
+            "delete_sign_reversals": 0
+          },
+          "pooled": {
+            "reference": {
+              "estimate": 0.4139588370673684,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.3660638488749937,
+                0.4703210790294312
+              ]
+            },
+            "candidate": {
+              "estimate": 0.44829902074371325,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.37570780962465217,
+                0.5079559020082621
+              ]
+            },
+            "change": {
+              "estimate": 0.03434018367634484,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.026143707196749643,
+                0.07984051749813727
+              ]
+            },
+            "delete_one_range": [
+              -0.0033790118709163264,
+              0.046507954363073756
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.037719195547261164,
+            "delete_sign_reversals": 1
+          },
+          "nonzero_pairs": 22,
+          "sign_flip_p": 0.5143976211547852,
+          "bonferroni": {
+            "estimate": 0.011018311453578455,
+            "valid": 20000,
+            "level": 0.99375,
+            "interval": [
+              -0.02843403610113895,
+              0.05708227480177104
+            ]
+          },
+          "holm_p": 1.0,
+          "interpretation": "Exploratory. Sign symmetry and independence are assumptions."
+        },
+        "macro_nsv": {
+          "eligible": 22,
+          "positive": 11,
+          "negative": 11,
+          "ties": 0,
+          "patient": {
+            "reference": {
+              "estimate": 0.5112081150421669,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.44975922320476186,
+                0.5820062057749279
+              ]
+            },
+            "candidate": {
+              "estimate": 0.5273404229422708,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.4618821939080539,
+                0.6000110431632093
+              ]
+            },
+            "change": {
+              "estimate": 0.016132307900103893,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.02246420384734402,
+                0.05763093220027004
+              ]
+            },
+            "delete_one_range": [
+              0.0025100708524370408,
+              0.02418582986628126
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.013622237047666852,
+            "delete_sign_reversals": 0
+          },
+          "pooled": {
+            "reference": {
+              "estimate": 0.5394137877690225,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.474849347764031,
+                0.6181041077869937
+              ]
+            },
+            "candidate": {
+              "estimate": 0.5661018573419826,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.49629205624308054,
+                0.6509708098744549
+              ]
+            },
+            "change": {
+              "estimate": 0.026688069572960105,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.025122844705512782,
+                0.08531027177058541
+              ]
+            },
+            "delete_one_range": [
+              0.005444899594997166,
+              0.04291176382193196
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.02124316997796294,
+            "delete_sign_reversals": 0
+          }
+        },
+        "macro_supported": {
+          "eligible": 22,
+          "positive": 10,
+          "negative": 12,
+          "ties": 0,
+          "patient": {
+            "reference": {
+              "estimate": 0.5997623247946557,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.49268701042776386,
+                0.7109387923985243
+              ]
+            },
+            "candidate": {
+              "estimate": 0.6105204841936742,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.5047127041372272,
+                0.7192569485844871
+              ]
+            },
+            "change": {
+              "estimate": 0.010758159399018474,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.023982651103353795,
+                0.04649693298635555
+              ]
+            },
+            "delete_one_range": [
+              0.00047762106440818464,
+              0.016734440324791544
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.01028053833461029,
+            "delete_sign_reversals": 0
+          },
+          "pooled": {
+            "reference": {
+              "estimate": 0.4139588370673684,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.3660638488749937,
+                0.4703210790294312
+              ]
+            },
+            "candidate": {
+              "estimate": 0.44829902074371325,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.37570780962465217,
+                0.5079559020082621
+              ]
+            },
+            "change": {
+              "estimate": 0.03434018367634484,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.026143707196749643,
+                0.07984051749813727
+              ]
+            },
+            "delete_one_range": [
+              -0.0033790118709163264,
+              0.046507954363073756
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.037719195547261164,
+            "delete_sign_reversals": 1
+          }
+        },
+        "N_recall": {
+          "eligible": 22,
+          "positive": 12,
+          "negative": 8,
+          "ties": 2,
+          "patient": {
+            "reference": {
+              "estimate": 0.9538767333433953,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.9062091946324285,
+                0.9881632866942737
+              ]
+            },
+            "candidate": {
+              "estimate": 0.9634779961190081,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.9167948245451912,
+                0.994887487033024
+              ]
+            },
+            "change": {
+              "estimate": 0.009601262775612796,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.011481353545436621,
+                0.03615688936366617
+              ]
+            },
+            "delete_one_range": [
+              -0.0009305452240834233,
+              0.01616136669541468
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.010531807999696219,
+            "delete_sign_reversals": 1
+          },
+          "pooled": {
+            "reference": {
+              "estimate": 0.9509440544193957,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.8969495943055131,
+                0.9884248893805719
+              ]
+            },
+            "candidate": {
+              "estimate": 0.9618235730170497,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.908968615354313,
+                0.9950680786501581
+              ]
+            },
+            "change": {
+              "estimate": 0.010879518597654014,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.008846295923714277,
+                0.03451832945674967
+              ]
+            },
+            "delete_one_range": [
+              0.001793579439676618,
+              0.016362235416761073
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.009085939157977396,
+            "delete_sign_reversals": 0
+          }
+        },
+        "N_precision": {
+          "eligible": 22,
+          "positive": 6,
+          "negative": 12,
+          "ties": 4,
+          "patient": {
+            "reference": {
+              "estimate": 0.954885317559922,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.920778127987412,
+                0.9807476121601687
+              ]
+            },
+            "candidate": {
+              "estimate": 0.94195480705108,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.9047024176356878,
+                0.9733874782571141
+              ]
+            },
+            "change": {
+              "estimate": -0.012930510508841975,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.02669235098435205,
+                -0.0020780639195284454
+              ]
+            },
+            "delete_one_range": [
+              -0.013965522286715104,
+              -0.008892956660510931
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.004037553848331044,
+            "delete_sign_reversals": 0
+          },
+          "pooled": {
+            "reference": {
+              "estimate": 0.9539598871415761,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.918031129804387,
+                0.9816019697076246
+              ]
+            },
+            "candidate": {
+              "estimate": 0.9422054206445826,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.9038257993537018,
+                0.9743595544867627
+              ]
+            },
+            "change": {
+              "estimate": -0.01175446649699352,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.02495818063968363,
+                -0.0015647277012563764
+              ]
+            },
+            "delete_one_range": [
+              -0.013168466273034252,
+              -0.008339659740585703
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.0034148067564078177,
+            "delete_sign_reversals": 0
+          }
+        },
+        "N_f1": {
+          "eligible": 22,
+          "positive": 9,
+          "negative": 12,
+          "ties": 1,
+          "patient": {
+            "reference": {
+              "estimate": 0.9494468907704315,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.9165117030652953,
+                0.9761139835924538
+              ]
+            },
+            "candidate": {
+              "estimate": 0.9480675249465116,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.9133033597465604,
+                0.9769775519356202
+              ]
+            },
+            "change": {
+              "estimate": -0.0013793658239199535,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.018063542256435507,
+                0.015857412483520968
+              ]
+            },
+            "delete_one_range": [
+              -0.007655476506977399,
+              0.004004568639023209
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.006276110683057445,
+            "delete_sign_reversals": 3
+          },
+          "pooled": {
+            "reference": {
+              "estimate": 0.9524495834561674,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.9206314575654675,
+                0.9773750426928324
+              ]
+            },
+            "candidate": {
+              "estimate": 0.9519134290677226,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.918731230030711,
+                0.9782599063170512
+              ]
+            },
+            "change": {
+              "estimate": -0.0005361543884447872,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.015038832423298032,
+                0.013934244612160033
+              ]
+            },
+            "delete_one_range": [
+              -0.005512910196372123,
+              0.0036305696298173373
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.0049767558079273355,
+            "delete_sign_reversals": 3
+          }
+        },
+        "S_recall": {
+          "eligible": 16,
+          "positive": 4,
+          "negative": 2,
+          "ties": 10,
+          "patient": {
+            "reference": {
+              "estimate": 0.21645208621222428,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.07585704699278398,
+                0.37878846865562105
+              ]
+            },
+            "candidate": {
+              "estimate": 0.25632037731121415,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.09602896597131565,
+                0.4401109194924639
+              ]
+            },
+            "change": {
+              "estimate": 0.03986829109898987,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.009243394014118549,
+                0.09783719413694941
+              ]
+            },
+            "delete_one_range": [
+              0.020303954950033648,
+              0.049470621616700294
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.019564336148956224,
+            "delete_sign_reversals": 0
+          },
+          "pooled": {
+            "reference": {
+              "estimate": 0.09427966101694915,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.03925233644859813,
+                0.19088383838383832
+              ]
+            },
+            "candidate": {
+              "estimate": 0.0836864406779661,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.010802434410107677,
+                0.2481077021569976
+              ]
+            },
+            "change": {
+              "estimate": -0.01059322033898305,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.059216012419605224,
+                0.07772066497006529
+              ]
+            },
+            "delete_one_range": [
+              -0.02818627450980392,
+              0.030303030303030304
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.040896250642013354,
+            "delete_sign_reversals": 1
+          }
+        },
+        "S_precision": {
+          "eligible": 17,
+          "positive": 5,
+          "negative": 2,
+          "ties": 10,
+          "patient": {
+            "reference": {
+              "estimate": 0.37745098039215685,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.1757703081232493,
+                0.5919941900205056
+              ]
+            },
+            "candidate": {
+              "estimate": 0.4024194473110882,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.19116309291747888,
+                0.6209876543209877
+              ]
+            },
+            "change": {
+              "estimate": 0.024968466918931342,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.09868426854172471,
+                0.14642890700789724
+              ]
+            },
+            "delete_one_range": [
+              -0.004721003898635501,
+              0.0577789961013645
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.03281052918243316,
+            "delete_sign_reversals": 2
+          },
+          "pooled": {
+            "reference": {
+              "estimate": 0.1645101663585952,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.029884199691199192,
+                0.4891894312583957
+              ]
+            },
+            "candidate": {
+              "estimate": 0.17954545454545454,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.02018348623853211,
+                0.5411063992878682
+              ]
+            },
+            "change": {
+              "estimate": 0.015035288186859341,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.15525759253019406,
+                0.17853431271050113
+              ]
+            },
+            "delete_one_range": [
+              -0.024160271105352335,
+              0.05917380971454511
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.04413852152768577,
+            "delete_sign_reversals": 3
+          }
+        },
+        "S_f1": {
+          "eligible": 22,
+          "positive": 5,
+          "negative": 3,
+          "ties": 14,
+          "patient": {
+            "reference": {
+              "estimate": 0.18065240905216037,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.06726611864136756,
+                0.31329238436342927
+              ]
+            },
+            "candidate": {
+              "estimate": 0.18991391949471234,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.06602993638147335,
+                0.3320564510420836
+              ]
+            },
+            "change": {
+              "estimate": 0.009261510442551968,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.043753655574473097,
+                0.06116988782480617
+              ]
+            },
+            "delete_one_range": [
+              -0.006170481123675686,
+              0.02557555062235603
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.016314040179804062,
+            "delete_sign_reversals": 1
+          },
+          "pooled": {
+            "reference": {
+              "estimate": 0.11986531986531987,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.03559841757938017,
+                0.21535764519241762
+              ]
+            },
+            "candidate": {
+              "estimate": 0.11416184971098266,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.014574764726385503,
+                0.27996260786193666
+              ]
+            },
+            "change": {
+              "estimate": -0.005703470154337212,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.08001971083694887,
+                0.09495824257262153
+              ]
+            },
+            "delete_one_range": [
+              -0.02785575290854138,
+              0.04256211518781351
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.048265585342150724,
+            "delete_sign_reversals": 2
+          }
+        },
+        "V_recall": {
+          "eligible": 17,
+          "positive": 9,
+          "negative": 4,
+          "ties": 4,
+          "patient": {
+            "reference": {
+              "estimate": 0.6022679944778896,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.4527460355250468,
+                0.7509048167505185
+              ]
+            },
+            "candidate": {
+              "estimate": 0.6563168058631492,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.49913594898798275,
+                0.7978601281961696
+              ]
+            },
+            "change": {
+              "estimate": 0.05404881138525963,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.040884298108519714,
+                0.1417216451882854
+              ]
+            },
+            "delete_one_range": [
+              0.027821598938943537,
+              0.08741423583421204
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.03336542444895241,
+            "delete_sign_reversals": 0
+          },
+          "pooled": {
+            "reference": {
+              "estimate": 0.4997360084477297,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.3219223248557077,
+                0.7390898028801947
+              ]
+            },
+            "candidate": {
+              "estimate": 0.6203801478352693,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.4438553614528295,
+                0.7833673408894445
+              ]
+            },
+            "change": {
+              "estimate": 0.1206441393875396,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.04405067585546271,
+                0.2354516499582287
+              ]
+            },
+            "delete_one_range": [
+              0.04184549356223177,
+              0.15376044568245129
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.07879864582530782,
+            "delete_sign_reversals": 0
+          },
+          "nonzero_pairs": 13,
+          "sign_flip_p": 0.27685546875,
+          "bonferroni": {
+            "estimate": 0.05404881138525963,
+            "valid": 20000,
+            "level": 0.99375,
+            "interval": [
+              -0.08597937349267505,
+              0.18163697156142963
+            ]
+          },
+          "holm_p": 1.0,
+          "interpretation": "Exploratory. Sign symmetry and independence are assumptions."
+        },
+        "V_precision": {
+          "eligible": 19,
+          "positive": 6,
+          "negative": 9,
+          "ties": 4,
+          "patient": {
+            "reference": {
+              "estimate": 0.5763027156563281,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.40164829138234637,
+                0.7478618691081843
+              ]
+            },
+            "candidate": {
+              "estimate": 0.5716925813790151,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.3787364492897449,
+                0.7606596887805508
+              ]
+            },
+            "change": {
+              "estimate": -0.004610134277312938,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.11613846872413636,
+                0.11536929113493585
+              ]
+            },
+            "delete_one_range": [
+              -0.05050814821264926,
+              0.03258481610685937
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.045898013935336324,
+            "delete_sign_reversals": 3
+          },
+          "pooled": {
+            "reference": {
+              "estimate": 0.6015252621544328,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.3806854741892676,
+                0.8687231443601271
+              ]
+            },
+            "candidate": {
+              "estimate": 0.6445419637959408,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.4153703582388302,
+                0.9188224871412861
+              ]
+            },
+            "change": {
+              "estimate": 0.04301670164150795,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.10229073832483591,
+                0.29124703605337005
+              ]
+            },
+            "delete_one_range": [
+              -0.04996098451832487,
+              0.11208635378350451
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.09297768615983282,
+            "delete_sign_reversals": 1
+          }
+        },
+        "V_f1": {
+          "eligible": 22,
+          "positive": 9,
+          "negative": 8,
+          "ties": 5,
+          "patient": {
+            "reference": {
+              "estimate": 0.4035250453039087,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.2687914979195937,
+                0.5440144207448735
+              ]
+            },
+            "candidate": {
+              "estimate": 0.44403982438558837,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.28688835950722086,
+                0.6044586500232249
+              ]
+            },
+            "change": {
+              "estimate": 0.040514779081679664,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.06026461133449338,
+                0.14372130157124716
+              ]
+            },
+            "delete_one_range": [
+              0.005483154314948391,
+              0.07007824078873653
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.03503162476673127,
+            "delete_sign_reversals": 0
+          },
+          "pooled": {
+            "reference": {
+              "estimate": 0.5459264599855804,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.3850370084460994,
+                0.7298253677299754
+              ]
+            },
+            "candidate": {
+              "estimate": 0.6322302932472424,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.4616149651216522,
+                0.7823475455091957
+              ]
+            },
+            "change": {
+              "estimate": 0.08630383326166202,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.052839086548159414,
+                0.22526073094645194
+              ]
+            },
+            "delete_one_range": [
+              0.02447352546704684,
+              0.11468020707350002
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.06183030779461518,
+            "delete_sign_reversals": 0
+          }
+        },
+        "F_recall": {
+          "eligible": 10,
+          "positive": 1,
+          "negative": 1,
+          "ties": 8,
+          "patient": {
+            "reference": {
+              "estimate": 0.016430486403676753,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.0,
+                0.047619047619047616
+              ]
+            },
+            "candidate": {
+              "estimate": 0.0069705093833780166,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.0,
+                0.023235031277926723
+              ]
+            },
+            "change": {
+              "estimate": -0.009459977020298736,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.04285714285714286,
+                0.013787820758330143
+              ]
+            },
+            "delete_one_range": [
+              -0.015873015873015872,
+              0.005361930294906167
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.014821907315204903,
+            "delete_sign_reversals": 1
+          },
+          "pooled": {
+            "reference": {
+              "estimate": 0.024096385542168676,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.0,
+                0.09230769230769231
+              ]
+            },
+            "candidate": {
+              "estimate": 0.06265060240963856,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.0,
+                0.06842105263157895
+              ]
+            },
+            "change": {
+              "estimate": 0.03855421686746988,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.09230769230769231,
+                0.047306176084099864
+              ]
+            },
+            "delete_one_range": [
+              -0.047619047619047616,
+              0.04488778054862843
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.08617326448651749,
+            "delete_sign_reversals": 1
+          }
+        },
+        "F_precision": {
+          "eligible": 12,
+          "positive": 1,
+          "negative": 1,
+          "ties": 10,
+          "patient": {
+            "reference": {
+              "estimate": 0.04518518518518518,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.0,
+                0.10962962962962962
+              ]
+            },
+            "candidate": {
+              "estimate": 0.033854166666666664,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.0,
+                0.11079545454545454
+              ]
+            },
+            "change": {
+              "estimate": -0.011331018518518518,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.05555555555555555,
+                0.01990384615384616
+              ]
+            },
+            "delete_one_range": [
+              -0.0202020202020202,
+              0.007840909090909093
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.01917192760942761,
+            "delete_sign_reversals": 1
+          },
+          "pooled": {
+            "reference": {
+              "estimate": 0.08547008547008547,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.0,
+                0.21875
+              ]
+            },
+            "candidate": {
+              "estimate": 0.19548872180451127,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.0,
+                0.3333333333333333
+              ]
+            },
+            "change": {
+              "estimate": 0.1100186363344258,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.07017543859649122,
+                0.17150474180051306
+              ]
+            },
+            "delete_one_range": [
+              -0.021739130434782608,
+              0.13393464942137506
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.13175776676920842,
+            "delete_sign_reversals": 1
+          }
+        },
+        "F_f1": {
+          "eligible": 22,
+          "positive": 1,
+          "negative": 1,
+          "ties": 20,
+          "patient": {
+            "reference": {
+              "estimate": 0.009732456750153932,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.0,
+                0.027370051840228813
+              ]
+            },
+            "candidate": {
+              "estimate": 0.005408778864156439,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.0,
+                0.016226336592469318
+              ]
+            },
+            "change": {
+              "estimate": -0.004323677885997494,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.023715415019762844,
+                0.010744381361770368
+              ]
+            },
+            "delete_one_range": [
+              -0.008281573498964804,
+              0.003752006189824573
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.008075684075822067,
+            "delete_sign_reversals": 1
+          },
+          "pooled": {
+            "reference": {
+              "estimate": 0.03759398496240601,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.0,
+                0.07407407407407407
+              ]
+            },
+            "candidate": {
+              "estimate": 0.0948905109489051,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.0,
+                0.11255411255411256
+              ]
+            },
+            "change": {
+              "estimate": 0.05729652598649909,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.07407407407407407,
+                0.07477833811728071
+              ]
+            },
+            "delete_one_range": [
+              -0.029850746268656716,
+              0.06686449207274725
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.08714727225515581,
+            "delete_sign_reversals": 1
+          }
+        }
+      },
+      "v_cost_minus_lower": {
+        "macro_nsvf": {
+          "eligible": 22,
+          "positive": 8,
+          "negative": 9,
+          "ties": 5,
+          "patient": {
+            "reference": {
+              "estimate": 0.39685751192274216,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.34785338489232787,
+                0.45116042633340037
+              ]
+            },
+            "candidate": {
+              "estimate": 0.3928301759060238,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.3477688308810869,
+                0.4420239317150428
+              ]
+            },
+            "change": {
+              "estimate": -0.004027336016718341,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.022920410607137776,
+                0.00954377414827603
+              ]
+            },
+            "delete_one_range": [
+              -0.007486969750314265,
+              0.0037702575206580158
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.007797593537376357,
+            "delete_sign_reversals": 1
+          },
+          "pooled": {
+            "reference": {
+              "estimate": 0.44829902074371325,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.37570780962465217,
+                0.5079559020082621
+              ]
+            },
+            "candidate": {
+              "estimate": 0.45253764693431536,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.37274485537231383,
+                0.517979296237871
+              ]
+            },
+            "change": {
+              "estimate": 0.004238626190602113,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.006794539038478541,
+                0.01493015005107243
+              ]
+            },
+            "delete_one_range": [
+              -0.0005479517890971675,
+              0.0071110532141758775
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.00478657797969928,
+            "delete_sign_reversals": 1
+          },
+          "nonzero_pairs": 17,
+          "sign_flip_p": 0.796142578125,
+          "bonferroni": {
+            "estimate": -0.004027336016718341,
+            "valid": 20000,
+            "level": 0.99375,
+            "interval": [
+              -0.03160394171502222,
+              0.014181036841955687
+            ]
+          },
+          "holm_p": 1.0,
+          "interpretation": "Exploratory. Sign symmetry and independence are assumptions."
+        },
+        "macro_nsv": {
+          "eligible": 22,
+          "positive": 8,
+          "negative": 9,
+          "ties": 5,
+          "patient": {
+            "reference": {
+              "estimate": 0.5273404229422708,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.4618821939080539,
+                0.6000110431632093
+              ]
+            },
+            "candidate": {
+              "estimate": 0.5219706415866464,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.46237443993268107,
+                0.5877147428480725
+              ]
+            },
+            "change": {
+              "estimate": -0.005369781355624381,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.030560547476183413,
+                0.012725032197701484
+              ]
+            },
+            "delete_one_range": [
+              -0.009982626333752243,
+              0.005027010027544021
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.010396791383168402,
+            "delete_sign_reversals": 1
+          },
+          "pooled": {
+            "reference": {
+              "estimate": 0.5661018573419826,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.49629205624308054,
+                0.6509708098744549
+              ]
+            },
+            "candidate": {
+              "estimate": 0.5715792479001881,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.49341292722051294,
+                0.6616462728813419
+              ]
+            },
+            "change": {
+              "estimate": 0.005477390558205508,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.009059385384638019,
+                0.01981442592818852
+              ]
+            },
+            "delete_one_range": [
+              -0.0007306023854628529,
+              0.009295933761114261
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.006207992943668361,
+            "delete_sign_reversals": 1
+          }
+        },
+        "macro_supported": {
+          "eligible": 22,
+          "positive": 8,
+          "negative": 9,
+          "ties": 5,
+          "patient": {
+            "reference": {
+              "estimate": 0.6105204841936742,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.5047127041372272,
+                0.7192569485844871
+              ]
+            },
+            "candidate": {
+              "estimate": 0.603920933939426,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.5015401314498532,
+                0.709668655090191
+              ]
+            },
+            "change": {
+              "estimate": -0.006599550254248188,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.03135123954308066,
+                0.010497960725655628
+              ]
+            },
+            "delete_one_range": [
+              -0.010181670380107422,
+              0.003738680705176245
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.010338230959424433,
+            "delete_sign_reversals": 1
+          },
+          "pooled": {
+            "reference": {
+              "estimate": 0.44829902074371325,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.37570780962465217,
+                0.5079559020082621
+              ]
+            },
+            "candidate": {
+              "estimate": 0.45253764693431536,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.37274485537231383,
+                0.517979296237871
+              ]
+            },
+            "change": {
+              "estimate": 0.004238626190602113,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.006794539038478541,
+                0.01493015005107243
+              ]
+            },
+            "delete_one_range": [
+              -0.0005479517890971675,
+              0.0071110532141758775
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.00478657797969928,
+            "delete_sign_reversals": 1
+          }
+        },
+        "N_recall": {
+          "eligible": 22,
+          "positive": 0,
+          "negative": 9,
+          "ties": 13,
+          "patient": {
+            "reference": {
+              "estimate": 0.9634779961190081,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.9167948245451912,
+                0.994887487033024
+              ]
+            },
+            "candidate": {
+              "estimate": 0.9590132753324927,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.9084389629526467,
+                0.9936746984049969
+              ]
+            },
+            "change": {
+              "estimate": -0.004464720786515386,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.009174069524934917,
+                -0.0008122624242204144
+              ]
+            },
+            "delete_one_range": [
+              -0.004677326538254256,
+              -0.002756748105220419
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.001707972681294967,
+            "delete_sign_reversals": 0
+          },
+          "pooled": {
+            "reference": {
+              "estimate": 0.9618235730170497,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.908968615354313,
+                0.9950680786501581
+              ]
+            },
+            "candidate": {
+              "estimate": 0.957310426023634,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.8997156558738539,
+                0.9939520798933781
+              ]
+            },
+            "change": {
+              "estimate": -0.004513146993415651,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.00966041772629207,
+                -0.0009190292896344253
+              ]
+            },
+            "delete_one_range": [
+              -0.004786680541102983,
+              -0.0024228719108382313
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.0020902750825774197,
+            "delete_sign_reversals": 0
+          }
+        },
+        "N_precision": {
+          "eligible": 22,
+          "positive": 13,
+          "negative": 1,
+          "ties": 8,
+          "patient": {
+            "reference": {
+              "estimate": 0.94195480705108,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.9047024176356878,
+                0.9733874782571141
+              ]
+            },
+            "candidate": {
+              "estimate": 0.9484925640646488,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.9158441427097705,
+                0.9765238975879265
+              ]
+            },
+            "change": {
+              "estimate": 0.006537757013568735,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.0019992532813505447,
+                0.012487440016340005
+              ]
+            },
+            "delete_one_range": [
+              0.0043587947038726815,
+              0.006849185784957856
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.002178962309696053,
+            "delete_sign_reversals": 0
+          },
+          "pooled": {
+            "reference": {
+              "estimate": 0.9422054206445826,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.9038257993537018,
+                0.9743595544867627
+              ]
+            },
+            "candidate": {
+              "estimate": 0.9491159050624702,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.9160505453840895,
+                0.9777625233807515
+              ]
+            },
+            "change": {
+              "estimate": 0.006910484417887663,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.0019146237720606724,
+                0.014014645048997056
+              ]
+            },
+            "delete_one_range": [
+              0.004002288827773759,
+              0.007451361610517293
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.0029081955901139045,
+            "delete_sign_reversals": 0
+          }
+        },
+        "N_f1": {
+          "eligible": 22,
+          "positive": 10,
+          "negative": 5,
+          "ties": 7,
+          "patient": {
+            "reference": {
+              "estimate": 0.9480675249465116,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.9133033597465604,
+                0.9769775519356202
+              ]
+            },
+            "candidate": {
+              "estimate": 0.9489519538932456,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.9131910458339833,
+                0.9780669368303198
+              ]
+            },
+            "change": {
+              "estimate": 0.0008844289467340172,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.0036336315338382852,
+                0.005361496489698558
+              ]
+            },
+            "delete_one_range": [
+              -0.0006734382545336981,
+              0.0024532820009751655
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.0015688530542411483,
+            "delete_sign_reversals": 1
+          },
+          "pooled": {
+            "reference": {
+              "estimate": 0.9519134290677226,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.918731230030711,
+                0.9782599063170512
+              ]
+            },
+            "candidate": {
+              "estimate": 0.9531955540118097,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.9191924371986085,
+                0.9793577457983178
+              ]
+            },
+            "change": {
+              "estimate": 0.0012821249440870819,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.002617303317608246,
+                0.005551611076860083
+              ]
+            },
+            "delete_one_range": [
+              -0.00028936572770599245,
+              0.0025373185509823815
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.0015714906717930743,
+            "delete_sign_reversals": 1
+          }
+        },
+        "S_recall": {
+          "eligible": 16,
+          "positive": 0,
+          "negative": 3,
+          "ties": 13,
+          "patient": {
+            "reference": {
+              "estimate": 0.25632037731121415,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.09602896597131565,
+                0.4401109194924639
+              ]
+            },
+            "candidate": {
+              "estimate": 0.19120235869419291,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.056250883920800694,
+                0.35067645579618
+              ]
+            },
+            "change": {
+              "estimate": -0.06511801861702124,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.20350177304964534,
+                0.0
+              ]
+            },
+            "delete_one_range": [
+              -0.06945921985815603,
+              -0.002792553191489383
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.062325465425531856,
+            "delete_sign_reversals": 0
+          },
+          "pooled": {
+            "reference": {
+              "estimate": 0.0836864406779661,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.010802434410107677,
+                0.2481077021569976
+              ]
+            },
+            "candidate": {
+              "estimate": 0.07733050847457627,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.009572813242102447,
+                0.2357180360027691
+              ]
+            },
+            "change": {
+              "estimate": -0.0063559322033898275,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.02002873172024906,
+                0.0
+              ]
+            },
+            "delete_one_range": [
+              -0.010695187165775388,
+              -0.002450980392156868
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.004339254962385561,
+            "delete_sign_reversals": 0
+          }
+        },
+        "S_precision": {
+          "eligible": 18,
+          "positive": 1,
+          "negative": 2,
+          "ties": 15,
+          "patient": {
+            "reference": {
+              "estimate": 0.38006281134936104,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.17763157894736842,
+                0.5882352941176471
+              ]
+            },
+            "candidate": {
+              "estimate": 0.35144927536231885,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.14874141876430205,
+                0.5615942028985507
+              ]
+            },
+            "change": {
+              "estimate": -0.028613535987042193,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.0901297717154495,
+                0.0019180929695201687
+              ]
+            },
+            "delete_one_range": [
+              -0.031306242303684784,
+              -0.0008849204568682212
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.027728615530173972,
+            "delete_sign_reversals": 0
+          },
+          "pooled": {
+            "reference": {
+              "estimate": 0.17954545454545454,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.02018348623853211,
+                0.5411063992878682
+              ]
+            },
+            "candidate": {
+              "estimate": 0.20277777777777778,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.022388059701492536,
+                0.5912448002511574
+              ]
+            },
+            "change": {
+              "estimate": 0.023232323232323243,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.007328330656228533,
+                0.09099313836350766
+              ]
+            },
+            "delete_one_range": [
+              0.005696202531645572,
+              0.05226215644820292
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.02902983321587968,
+            "delete_sign_reversals": 0
+          }
+        },
+        "S_f1": {
+          "eligible": 22,
+          "positive": 1,
+          "negative": 3,
+          "ties": 18,
+          "patient": {
+            "reference": {
+              "estimate": 0.18991391949471234,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.06602993638147335,
+                0.3320564510420836
+              ]
+            },
+            "candidate": {
+              "estimate": 0.15830151645401755,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.043424141170260604,
+                0.29588706514628516
+              ]
+            },
+            "change": {
+              "estimate": -0.03161240304069479,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.09428484417927563,
+                0.0019595089973569735
+              ]
+            },
+            "delete_one_range": [
+              -0.034377518730967255,
+              -0.0013717238204103976
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.030240679220284394,
+            "delete_sign_reversals": 0
+          },
+          "pooled": {
+            "reference": {
+              "estimate": 0.11416184971098266,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.014574764726385503,
+                0.27996260786193666
+              ]
+            },
+            "candidate": {
+              "estimate": 0.11196319018404909,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.014084259250081776,
+                0.2829415043727846
+              ]
+            },
+            "change": {
+              "estimate": -0.002198659526933572,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.015324265501228566,
+                0.013986036564635996
+              ]
+            },
+            "delete_one_range": [
+              -0.004918406508092929,
+              0.002644955636303084
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.004843615163236656,
+            "delete_sign_reversals": 2
+          }
+        },
+        "V_recall": {
+          "eligible": 17,
+          "positive": 11,
+          "negative": 0,
+          "ties": 6,
+          "patient": {
+            "reference": {
+              "estimate": 0.6563168058631492,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.49913594898798275,
+                0.7978601281961696
+              ]
+            },
+            "candidate": {
+              "estimate": 0.7035712457161196,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.5641364813079802,
+                0.8295330181736226
+              ]
+            },
+            "change": {
+              "estimate": 0.0472544398529704,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.019604797364110402,
+                0.08124615443095039
+              ]
+            },
+            "delete_one_range": [
+              0.03568764032357907,
+              0.05020784234378117
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.011566799529391325,
+            "delete_sign_reversals": 0
+          },
+          "pooled": {
+            "reference": {
+              "estimate": 0.6203801478352693,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.4438553614528295,
+                0.7833673408894445
+              ]
+            },
+            "candidate": {
+              "estimate": 0.6924498416050686,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.506221794753273,
+                0.8353028236960691
+              ]
+            },
+            "change": {
+              "estimate": 0.07206969376979933,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.019021327071502697,
+                0.11168143205624523
+              ]
+            },
+            "delete_one_range": [
+              0.05257510729613735,
+              0.08074162679425834
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.01949458647366198,
+            "delete_sign_reversals": 0
+          },
+          "nonzero_pairs": 11,
+          "sign_flip_p": null,
+          "bonferroni": {
+            "estimate": 0.0472544398529704,
+            "valid": 20000,
+            "level": 0.99375,
+            "interval": [
+              0.011137444613923811,
+              0.09783227303885052
+            ]
+          },
+          "holm_p": null,
+          "interpretation": "Descriptive only. V recall cannot fall when only its weight increases. Both p-values are withheld. Holm retains this slot with input one."
+        },
+        "V_precision": {
+          "eligible": 19,
+          "positive": 3,
+          "negative": 11,
+          "ties": 5,
+          "patient": {
+            "reference": {
+              "estimate": 0.5716925813790151,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.3787364492897449,
+                0.7606596887805508
+              ]
+            },
+            "candidate": {
+              "estimate": 0.5728822579064735,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.3891726791846259,
+                0.7523673789266051
+              ]
+            },
+            "change": {
+              "estimate": 0.0011896765274583831,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.03111121554792281,
+                0.053878825704186666
+              ]
+            },
+            "delete_one_range": [
+              -0.021170024921042585,
+              0.007203623164292239
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.022359701448500968,
+            "delete_sign_reversals": 1
+          },
+          "pooled": {
+            "reference": {
+              "estimate": 0.6445419637959408,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.4153703582388302,
+                0.9188224871412861
+              ]
+            },
+            "candidate": {
+              "estimate": 0.6117070895522388,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.38068721249981285,
+                0.8872411884161638
+              ]
+            },
+            "change": {
+              "estimate": -0.032834874243701906,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.06235538976644922,
+                -0.015915996493397623
+              ]
+            },
+            "delete_one_range": [
+              -0.043185874420243686,
+              -0.025427612520530163
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.01035100017654178,
+            "delete_sign_reversals": 0
+          }
+        },
+        "V_f1": {
+          "eligible": 22,
+          "positive": 7,
+          "negative": 9,
+          "ties": 6,
+          "patient": {
+            "reference": {
+              "estimate": 0.44403982438558837,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.28688835950722086,
+                0.6044586500232249
+              ]
+            },
+            "candidate": {
+              "estimate": 0.4586584544126758,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.3030497254208415,
+                0.6186549437100737
+              ]
+            },
+            "change": {
+              "estimate": 0.01461863002708741,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.008854984072229838,
+                0.048622212458195105
+              ]
+            },
+            "delete_one_range": [
+              0.0007157064208482278,
+              0.01896023259616031
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.013902923606239181,
+            "delete_sign_reversals": 0
+          },
+          "pooled": {
+            "reference": {
+              "estimate": 0.6322302932472424,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.4616149651216522,
+                0.7823475455091957
+              ]
+            },
+            "candidate": {
+              "estimate": 0.6495789995047053,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.4612937900979545,
+                0.8119078053829696
+              ]
+            },
+            "change": {
+              "estimate": 0.017348706257462876,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                -0.025205213416915576,
+                0.05765453068841957
+              ]
+            },
+            "delete_one_range": [
+              0.00047496051066175937,
+              0.028989508944854303
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.016873745746801116,
+            "delete_sign_reversals": 0
+          }
+        },
+        "F_recall": {
+          "eligible": 10,
+          "positive": 0,
+          "negative": 0,
+          "ties": 10,
+          "patient": {
+            "reference": {
+              "estimate": 0.0069705093833780166,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.0,
+                0.023235031277926723
+              ]
+            },
+            "candidate": {
+              "estimate": 0.0069705093833780166,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.0,
+                0.023235031277926723
+              ]
+            },
+            "change": {
+              "estimate": 0.0,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            },
+            "delete_one_range": [
+              0.0,
+              0.0
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.0,
+            "delete_sign_reversals": 0
+          },
+          "pooled": {
+            "reference": {
+              "estimate": 0.06265060240963856,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.0,
+                0.06842105263157895
+              ]
+            },
+            "candidate": {
+              "estimate": 0.06265060240963856,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.0,
+                0.06842105263157895
+              ]
+            },
+            "change": {
+              "estimate": 0.0,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            },
+            "delete_one_range": [
+              0.0,
+              0.0
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.0,
+            "delete_sign_reversals": 0
+          }
+        },
+        "F_precision": {
+          "eligible": 16,
+          "positive": 0,
+          "negative": 0,
+          "ties": 16,
+          "patient": {
+            "reference": {
+              "estimate": 0.025390625,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.0,
+                0.08125
+              ]
+            },
+            "candidate": {
+              "estimate": 0.025390625,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.0,
+                0.08125
+              ]
+            },
+            "change": {
+              "estimate": 0.0,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            },
+            "delete_one_range": [
+              0.0,
+              0.0
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.0,
+            "delete_sign_reversals": 0
+          },
+          "pooled": {
+            "reference": {
+              "estimate": 0.19548872180451127,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.0,
+                0.3333333333333333
+              ]
+            },
+            "candidate": {
+              "estimate": 0.2,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.0,
+                0.33476394849785407
+              ]
+            },
+            "change": {
+              "estimate": 0.004511278195488744,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.0,
+                0.009677419354838707
+              ]
+            },
+            "delete_one_range": [
+              0.0,
+              0.005847953216374269
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.004511278195488744,
+            "delete_sign_reversals": 0
+          }
+        },
+        "F_f1": {
+          "eligible": 22,
+          "positive": 0,
+          "negative": 0,
+          "ties": 22,
+          "patient": {
+            "reference": {
+              "estimate": 0.005408778864156439,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.0,
+                0.016226336592469318
+              ]
+            },
+            "candidate": {
+              "estimate": 0.005408778864156439,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.0,
+                0.016226336592469318
+              ]
+            },
+            "change": {
+              "estimate": 0.0,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.0,
+                0.0
+              ]
+            },
+            "delete_one_range": [
+              0.0,
+              0.0
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.0,
+            "delete_sign_reversals": 0
+          },
+          "pooled": {
+            "reference": {
+              "estimate": 0.0948905109489051,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.0,
+                0.11255411255411256
+              ]
+            },
+            "candidate": {
+              "estimate": 0.09541284403669725,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.0,
+                0.11263537906137185
+              ]
+            },
+            "change": {
+              "estimate": 0.0005223330877921484,
+              "valid": 20000,
+              "level": 0.95,
+              "interval": [
+                0.0,
+                0.0013154858174136423
+              ]
+            },
+            "delete_one_range": [
+              0.0,
+              0.0005606388407713853
+            ],
+            "valid_deletions": 22,
+            "max_abs_delete_shift": 0.0005223330877921484,
+            "delete_sign_reversals": 0
+          }
+        }
+      }
+    },
+    "support": {
+      "N": {
+        "patients": 22,
+        "references": 45866,
+        "absent_draws": 0
+      },
+      "S": {
+        "patients": 16,
+        "references": 944,
+        "absent_draws": 0
+      },
+      "V": {
+        "patients": 17,
+        "references": 3788,
+        "absent_draws": 0
+      },
+      "F": {
+        "patients": 10,
+        "references": 415,
+        "absent_draws": 0
+      }
+    }
+  },
+  "protocol_sha256": "97a8da030e1f2a991e80af8392605810b69a2b991126aa27af8556aac3a82907",
+  "draws": 20000,
+  "seed": 42,
+  "family_size": 8,
+  "alpha": 0.05,
+  "tested_endpoints": 7,
+  "reserved_holm_input": 1.0,
+  "provenance": {
+    "primary_eeg": "839f035bf17ece88dcf768852fb1a6c991cc062b1ed04a2242e3f3bb7d8844f6",
+    "review_eeg": "31374da5c6b126899749fdcbb7391f3898afb0b24ea5d930afb39bca643fbfd1",
+    "original_ecg": "dc91edd4c7e5a1c6d11959b81da91e560a5689aa288b8dbdecfbe5c838c46512",
+    "review_ecg": "6ac65a29c7dff7e459d3f5df6a2eecbb7509030e9c1eb4da0822996d8b011c28"
+  },
+  "scope": "Exploratory paired analysis conditional on Part 5 development predictions",
+  "git_head": "f350308b83bb08afa9fd118e71f20f3a02a543a3",
+  "dirty": true,
+  "versions": {
+    "python": "3.12.10",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "wfdb": "5.16.0"
+  },
+  "elapsed_s": 2.087359799999831,
+  "review_protocol_sha256": "77318c4825af9935ebeeb0e33d3ef978507f5bed677e7516e19f8119e85b6067",
+  "simulation": {
+    "seed": 6042,
+    "repetitions": 2000,
+    "draws": 1999,
+    "scenarios": {
+      "10": {
+        "normal": {
+          "reject": {
+            "count": 114,
+            "rate": 0.057,
+            "mc_se": 0.00518415856238985
+          },
+          "cover_95": {
+            "count": 1792,
+            "rate": 0.896,
+            "mc_se": 0.0068258332824644935
+          },
+          "cover_99375": {
+            "count": 1926,
+            "rate": 0.963,
+            "mc_se": 0.004220841148396847
+          },
+          "all_tied": {
+            "count": 0,
+            "rate": 0.0,
+            "mc_se": 0.0
+          }
+        },
+        "sparse": {
+          "reject": {
+            "count": 1,
+            "rate": 0.0005,
+            "mc_se": 0.0004998749843710925
+          },
+          "cover_95": {
+            "count": 1953,
+            "rate": 0.9765,
+            "mc_se": 0.0033873108803297025
+          },
+          "cover_99375": {
+            "count": 1993,
+            "rate": 0.9965,
+            "mc_se": 0.0013205585939290896
+          },
+          "all_tied": {
+            "count": 223,
+            "rate": 0.1115,
+            "mc_se": 0.007038030619427568
+          }
+        },
+        "skewed": {
+          "reject": {
+            "count": 711,
+            "rate": 0.3555,
+            "mc_se": 0.010703264688869467
+          },
+          "cover_95": {
+            "count": 1286,
+            "rate": 0.643,
+            "mc_se": 0.010713332814768708
+          },
+          "cover_99375": {
+            "count": 1289,
+            "rate": 0.6445,
+            "mc_se": 0.010703264688869467
+          },
+          "all_tied": {
+            "count": 0,
+            "rate": 0.0,
+            "mc_se": 0.0
+          }
+        },
+        "dependent": {
+          "reject": {
+            "count": 488,
+            "rate": 0.244,
+            "mc_se": 0.009603749267864087
+          },
+          "cover_95": {
+            "count": 1318,
+            "rate": 0.659,
+            "mc_se": 0.010599976415068102
+          },
+          "cover_99375": {
+            "count": 1584,
+            "rate": 0.792,
+            "mc_se": 0.009075681792570737
+          },
+          "all_tied": {
+            "count": 0,
+            "rate": 0.0,
+            "mc_se": 0.0
+          }
+        }
+      },
+      "17": {
+        "normal": {
+          "reject": {
+            "count": 101,
+            "rate": 0.0505,
+            "mc_se": 0.00489641450451246
+          },
+          "cover_95": {
+            "count": 1835,
+            "rate": 0.9175,
+            "mc_se": 0.0061519813881382975
+          },
+          "cover_99375": {
+            "count": 1963,
+            "rate": 0.9815,
+            "mc_se": 0.003013117156700015
+          },
+          "all_tied": {
+            "count": 0,
+            "rate": 0.0,
+            "mc_se": 0.0
+          }
+        },
+        "sparse": {
+          "reject": {
+            "count": 8,
+            "rate": 0.004,
+            "mc_se": 0.001411382301150188
+          },
+          "cover_95": {
+            "count": 1935,
+            "rate": 0.9675,
+            "mc_se": 0.00396508196636589
+          },
+          "cover_99375": {
+            "count": 1979,
+            "rate": 0.9895,
+            "mc_se": 0.0022792268425937726
+          },
+          "all_tied": {
+            "count": 46,
+            "rate": 0.023,
+            "mc_se": 0.003351939736928455
+          }
+        },
+        "skewed": {
+          "reject": {
+            "count": 312,
+            "rate": 0.156,
+            "mc_se": 0.00811369213120636
+          },
+          "cover_95": {
+            "count": 1658,
+            "rate": 0.829,
+            "mc_se": 0.008418996377241174
+          },
+          "cover_99375": {
+            "count": 1693,
+            "rate": 0.8465,
+            "mc_se": 0.00806032722660811
+          },
+          "all_tied": {
+            "count": 0,
+            "rate": 0.0,
+            "mc_se": 0.0
+          }
+        },
+        "dependent": {
+          "reject": {
+            "count": 755,
+            "rate": 0.3775,
+            "mc_se": 0.010839597547879718
+          },
+          "cover_95": {
+            "count": 1152,
+            "rate": 0.576,
+            "mc_se": 0.011050429855892484
+          },
+          "cover_99375": {
+            "count": 1435,
+            "rate": 0.7175,
+            "mc_se": 0.010067118505312231
+          },
+          "all_tied": {
+            "count": 0,
+            "rate": 0.0,
+            "mc_se": 0.0
+          }
+        }
+      },
+      "22": {
+        "normal": {
+          "reject": {
+            "count": 98,
+            "rate": 0.049,
+            "mc_se": 0.0048269555622566076
+          },
+          "cover_95": {
+            "count": 1869,
+            "rate": 0.9345,
+            "mc_se": 0.005532167296819575
+          },
+          "cover_99375": {
+            "count": 1971,
+            "rate": 0.9855,
+            "mc_se": 0.00267298989897081
+          },
+          "all_tied": {
+            "count": 0,
+            "rate": 0.0,
+            "mc_se": 0.0
+          }
+        },
+        "sparse": {
+          "reject": {
+            "count": 12,
+            "rate": 0.006,
+            "mc_se": 0.0017268468374467957
+          },
+          "cover_95": {
+            "count": 1908,
+            "rate": 0.954,
+            "mc_se": 0.0046842288586276416
+          },
+          "cover_99375": {
+            "count": 1976,
+            "rate": 0.988,
+            "mc_se": 0.0024347484469653133
+          },
+          "all_tied": {
+            "count": 13,
+            "rate": 0.0065,
+            "mc_se": 0.0017969070649312946
+          }
+        },
+        "skewed": {
+          "reject": {
+            "count": 188,
+            "rate": 0.094,
+            "mc_se": 0.006525488487462069
+          },
+          "cover_95": {
+            "count": 1812,
+            "rate": 0.906,
+            "mc_se": 0.0065254884874620675
+          },
+          "cover_99375": {
+            "count": 1818,
+            "rate": 0.909,
+            "mc_se": 0.0064311352030570765
+          },
+          "all_tied": {
+            "count": 0,
+            "rate": 0.0,
+            "mc_se": 0.0
+          }
+        },
+        "dependent": {
+          "reject": {
+            "count": 884,
+            "rate": 0.442,
+            "mc_se": 0.011104863799254811
+          },
+          "cover_95": {
+            "count": 1032,
+            "rate": 0.516,
+            "mc_se": 0.011174614087296258
+          },
+          "cover_99375": {
+            "count": 1346,
+            "rate": 0.673,
+            "mc_se": 0.01048978074127386
+          },
+          "all_tied": {
+            "count": 0,
+            "rate": 0.0,
+            "mc_se": 0.0
+          }
+        }
+      }
+    },
+    "family": {
+      "unadjusted": {
+        "count": 444,
+        "rate": 0.222,
+        "mc_se": 0.009292900515985308
+      },
+      "holm": {
+        "count": 64,
+        "rate": 0.032,
+        "mc_se": 0.0039354796403996304
+      }
+    },
+    "elapsed_s": 38.46450890000051
+  },
+  "refits": {
+    "eeg": {
+      "patients": 10,
+      "training_patients": 8,
+      "fits": 15,
+      "seed": 42,
+      "importance": {
+        "amplitude_line": {
+          "subjects": 10,
+          "median": 0.015733330067695762,
+          "mean": 0.01794978860275631,
+          "range": [
+            0.007196050785687191,
+            0.030752073476252077
+          ]
+        },
+        "bands": {
+          "subjects": 10,
+          "median": 0.006124930703141402,
+          "mean": 0.006134632637226244,
+          "range": [
+            -0.0025881785907933942,
+            0.016399204325309023
+          ]
+        }
+      },
+      "fixed": {
+        "sensitivity": {
+          "eligible": 10,
+          "round_means": [
+            0.85,
+            0.9,
+            0.7833333333333333
+          ],
+          "within_patient_range": {
+            "subjects": 10,
+            "median": 0.0,
+            "mean": 0.16666666666666669,
+            "range": [
+              0.0,
+              0.6666666666666667
+            ]
+          }
+        },
+        "false_per_h": {
+          "eligible": 10,
+          "round_means": [
+            7.288864289816274,
+            9.0659720459693,
+            8.987682621285154
+          ],
+          "within_patient_range": {
+            "subjects": 10,
+            "median": 0.8331482167098605,
+            "mean": 2.465299982004988,
+            "range": [
+              0.0,
+              17.65571358509073
+            ]
+          }
+        },
+        "time_in_warning": {
+          "eligible": 10,
+          "round_means": [
+            0.06995795573286506,
+            0.07060091038489512,
+            0.04183541402075885
+          ],
+          "within_patient_range": {
+            "subjects": 10,
+            "median": 0.0029613186993875103,
+            "mean": 0.03571022723472355,
+            "range": [
+              0.0011102886750555146,
+              0.26826875919568416
+            ]
+          }
+        }
+      },
+      "adaptive": {
+        "sensitivity": {
+          "eligible": 10,
+          "round_means": [
+            0.9,
+            0.9,
+            0.8833333333333332
+          ],
+          "within_patient_range": {
+            "subjects": 10,
+            "median": 0.0,
+            "mean": 0.11666666666666667,
+            "range": [
+              0.0,
+              0.6666666666666667
+            ]
+          }
+        },
+        "false_per_h": {
+          "eligible": 10,
+          "round_means": [
+            2.6396385922085415,
+            2.982763702409597,
+            3.113461588293026
+          ],
+          "within_patient_range": {
+            "subjects": 10,
+            "median": 0.6667901691984687,
+            "mean": 1.1736380073583272,
+            "range": [
+              0.0,
+              5.738106915154487
+            ]
+          }
+        },
+        "time_in_warning": {
+          "eligible": 10,
+          "round_means": [
+            0.015260588639015051,
+            0.014682766202360179,
+            0.011836419614178709
+          ],
+          "within_patient_range": {
+            "subjects": 10,
+            "median": 0.002220989024540634,
+            "mean": 0.004941851465960145,
+            "range": [
+              0.00037037037037037073,
+              0.02942618930848455
+            ]
+          }
+        }
+      },
+      "modality": "eeg",
+      "elapsed_s": 164.22653039999932,
+      "protocol_sha256": "97a8da030e1f2a991e80af8392605810b69a2b991126aa27af8556aac3a82907",
+      "snapshot_sha256": "b4af2d9207032977ac80ed835d704e0287b9c14738b2583f4fd48a6004a32e69"
+    },
+    "ecg": {
+      "patients": 22,
+      "training_patients": 20,
+      "fits": 33,
+      "seed": 42,
+      "importance": {
+        "rhythm": {
+          "subjects": 22,
+          "median": 0.022745680332583736,
+          "mean": 0.07108998151485667,
+          "range": [
+            -0.0003268235197477353,
+            0.5898577904063477
+          ]
+        },
+        "shape": {
+          "subjects": 22,
+          "median": 0.06228080410197691,
+          "mean": 0.07826971388429323,
+          "range": [
+            -0.00029995220519557947,
+            0.2756166946650901
+          ]
+        }
+      },
+      "lower": {
+        "macro_nsvf": {
+          "eligible": 22,
+          "round_means": [
+            0.3780896471397288,
+            0.39132984770929996,
+            0.3776998982810976
+          ],
+          "within_patient_range": {
+            "subjects": 22,
+            "median": 0.03064377805264057,
+            "mean": 0.03549148875353327,
+            "range": [
+              0.0,
+              0.13857987147504125
+            ]
+          }
+        },
+        "v_recall": {
+          "eligible": 17,
+          "round_means": [
+            0.6494015234718216,
+            0.6892851620138165,
+            0.6562062194883685
+          ],
+          "within_patient_range": {
+            "subjects": 17,
+            "median": 0.05180180180180183,
+            "mean": 0.1224412604856612,
+            "range": [
+              0.0,
+              0.6212121212121212
+            ]
+          }
+        }
+      },
+      "v_cost": {
+        "macro_nsvf": {
+          "eligible": 22,
+          "round_means": [
+            0.3796555705347913,
+            0.39060115867594614,
+            0.38103229097114394
+          ],
+          "within_patient_range": {
+            "subjects": 22,
+            "median": 0.024641047300756114,
+            "mean": 0.03198048215997866,
+            "range": [
+              0.0,
+              0.12513426399902827
+            ]
+          }
+        },
+        "v_recall": {
+          "eligible": 17,
+          "round_means": [
+            0.6909379738690721,
+            0.7237227905241334,
+            0.7013732184855489
+          ],
+          "within_patient_range": {
+            "subjects": 17,
+            "median": 0.01834862385321101,
+            "mean": 0.09361228813119352,
+            "range": [
+              0.0,
+              0.4797979797979798
+            ]
+          }
+        }
+      },
+      "modality": "ecg",
+      "elapsed_s": 117.34113939999952,
+      "protocol_sha256": "97a8da030e1f2a991e80af8392605810b69a2b991126aa27af8556aac3a82907"
+    }
+  },
+  "composition_sensitivity": {
+    "eeg": {
+      "seed": 6042,
+      "draws": 20000,
+      "contrast": "adaptive_minus_fixed",
+      "effects": {
+        "sensitivity": {
+          "eligible": 10,
+          "valid": 20000,
+          "round_changes": [
+            0.05,
+            0.0,
+            0.1
+          ],
+          "scenario_range": [
+            -0.1,
+            0.2
+          ],
+          "within_variance": 0.00545271723750063,
+          "between_variance": 0.0016534442930552437,
+          "total_variance": 0.007106161530555555
+        },
+        "false_per_h": {
+          "eligible": 10,
+          "valid": 20000,
+          "round_changes": [
+            -4.649225697607734,
+            -6.083208343559704,
+            -5.8742210329921285
+          ],
+          "scenario_range": [
+            -14.044015167042593,
+            -0.09988901220865697
+          ],
+          "within_variance": 14.945705611237289,
+          "between_variance": 0.400900780459134,
+          "total_variance": 15.346606391696458
+        },
+        "time_in_warning": {
+          "eligible": 10,
+          "valid": 20000,
+          "round_changes": [
+            -0.05469736709385002,
+            -0.05591814418253495,
+            -0.02999899440658014
+          ],
+          "scenario_range": [
+            -0.11304801837395977,
+            -0.004518284352601404
+          ],
+          "within_variance": 0.0007404683477269426,
+          "between_variance": 0.0001426697502876739,
+          "total_variance": 0.000883138098014615
+        }
+      }
+    },
+    "ecg": {
+      "seed": 6042,
+      "draws": 20000,
+      "contrast": "v_cost_minus_lower",
+      "effects": {
+        "macro_nsvf": {
+          "eligible": 22,
+          "valid": 20000,
+          "round_changes": [
+            0.0015659233950624366,
+            -0.0007286890333539163,
+            0.003332392690046406
+          ],
+          "scenario_range": [
+            -0.00604094509705268,
+            0.010346657757356678
+          ],
+          "within_variance": 1.3970841887210714e-05,
+          "between_variance": 2.7476876706752144e-06,
+          "total_variance": 1.6718529557885896e-05
+        },
+        "v_recall": {
+          "eligible": 17,
+          "valid": 20000,
+          "round_changes": [
+            0.041536450397250464,
+            0.0344376285103169,
+            0.04516699899718032
+          ],
+          "scenario_range": [
+            0.018744235802581617,
+            0.06906357744899974
+          ],
+          "within_variance": 0.00014556851881690667,
+          "between_variance": 1.9802526768227963e-05,
+          "total_variance": 0.0001653710455851363
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+# Strict subject-disjoint DS1 to DS2_STRICT. Parameters match ecg_hist_gb_rich.yaml.
+experiment: ecg_hist_gb_rich_ds1_ds2_strict
+task: multiclass
+labels: [0, 1, 2, 3]
+macro_labels: [0, 1, 2]
+dataset:
+  name: mitbih
+features:
+  - name: ecg_beat_rich
+model:
+  name: hist_gb
+  params:
+    class_weight: balanced
+evaluation:
+  type: holdout
+  protocol: strict_patient_disjoint
+  train_groups: DS1
+  test_groups: DS2_STRICT
+output_dir: outputs/part1a

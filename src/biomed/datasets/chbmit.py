@@ -1,12 +1,11 @@
 """CHB-MIT Scalp EEG Database loader with zero-dependency pure-NumPy EDF reader."""
-import hashlib
-import json
 import re
 from pathlib import Path
 
 import numpy as np
 from scipy.signal import butter, resample_poly, sosfiltfilt
 
+from ..artifacts import cache_identity, read_cache, write_cache
 from ..data import SignalBatch
 from .base import BaseDataset
 
@@ -33,7 +32,7 @@ DEFAULT_COHORT_FILES = {
 }
 DEFAULT_PATIENTS = tuple(DEFAULT_COHORT_FILES.keys())
 DEFAULT_ROOT = Path(__file__).resolve().parents[3] / "data" / "chbmit"
-CACHE_VERSION = 1
+CACHE_VERSION = 3
 
 
 def _decode_field(raw_bytes):
@@ -89,6 +88,22 @@ def read_edf(path, channels=None):
     Returns `(signals, fs, channel_names)` with `signals` shaped `(n_ch, n_samples)`
     as float32 physical units.
     """
+    names = []
+    for i, (signal, fs, name, count) in enumerate(_scaled_channels(path, channels)):
+        if i == 0:
+            signals = np.empty((count, len(signal)), dtype=np.float32)
+        signals[i] = signal
+        names.append(name)
+    return signals, fs, names
+
+
+def iter_edf_channels(path, channels=None):
+    """Yield one scaled float32 channel at a time from a read-only EDF mapping."""
+    for signal, fs, name, _ in _scaled_channels(path, channels):
+        yield signal, fs, name
+
+
+def _edf_layout(path, channels, *, strict=False):
     edf_path = Path(path)
     file_size = edf_path.stat().st_size
     with edf_path.open("rb") as f:
@@ -112,7 +127,7 @@ def read_edf(path, channels=None):
         off = 0
         raw_labels, off = _split_fields(sig_hdr, off, n_signals, 16)
         off += n_signals * 80  # skip transducer type
-        off += n_signals * 8   # skip physical dimension
+        units, off = _split_fields(sig_hdr, off, n_signals, 8)
         pmin_str, off = _split_fields(sig_hdr, off, n_signals, 8)
         pmax_str, off = _split_fields(sig_hdr, off, n_signals, 8)
         dmin_str, off = _split_fields(sig_hdr, off, n_signals, 8)
@@ -125,6 +140,9 @@ def read_edf(path, channels=None):
         dig_min = [int(float(x)) for x in dmin_str]
         dig_max = [int(float(x)) for x in dmax_str]
         n_samples_per_rec = [int(x) for x in nsamp_str]
+        if strict and (min(n_samples_per_rec) <= 0 or not np.isfinite(record_duration)
+                       or n_records <= 0 or fixed[192:236].strip().startswith(b"EDF+D")):
+            raise ValueError("Expected complete contiguous EDF records")
 
         sel_idx, matched_names = _match_channels(raw_labels, channels)
         ns_set = {n_samples_per_rec[i] for i in sel_idx}
@@ -137,6 +155,8 @@ def read_edf(path, channels=None):
 
         total_per_rec = sum(n_samples_per_rec)
         payload_bytes = file_size - header_bytes
+        if strict and payload_bytes != n_records * total_per_rec * 2:
+            raise ValueError("EDF payload size disagrees with the declared record count")
         if n_records < 0:
             n_records = payload_bytes // (total_per_rec * 2)
         if n_records <= 0:
@@ -147,48 +167,116 @@ def read_edf(path, channels=None):
                 f"Truncated EDF data payload in {edf_path}: expected {need_samples * 2} B, got {payload_bytes} B"
             )
 
-        f.seek(header_bytes)
-        raw = np.fromfile(f, dtype="<i2", count=need_samples).reshape(n_records, total_per_rec)
+        raw = np.memmap(f, mode="r", dtype="<i2", offset=header_bytes,
+                        shape=(n_records, total_per_rec))
 
     offsets = np.cumsum([0] + n_samples_per_rec)
-    out = np.empty((len(sel_idx), n_records * ns_ch), dtype=np.float32)
+    layout = []
     for out_i, ch_i in enumerate(sel_idx):
         s0, s1 = int(offsets[ch_i]), int(offsets[ch_i + 1])
         dmin = dig_min[ch_i]
         dmax = dig_max[ch_i]
         pmin = phys_min[ch_i]
         pmax = phys_max[ch_i]
+        if strict and (dmax <= dmin or not np.isfinite([pmin, pmax]).all() or pmax <= pmin):
+            raise ValueError("Invalid physical or digital EDF range")
         scale = (pmax - pmin) / (dmax - dmin) if dmax != dmin else 1.0
-        sig = raw[:, s0:s1].reshape(-1).astype(np.float32)
-        sig -= np.float32(dmin)
-        sig *= np.float32(scale)
-        sig += np.float32(pmin)
-        out[out_i] = sig
-    return out, fs, matched_names
+        layout.append((slice(s0, s1), dmin, scale, pmin, units[ch_i]))
+    if strict:
+        if len(set(matched_names)) != len(matched_names):
+            raise ValueError("Duplicate requested EDF channel")
+        for i, name in zip(sel_idx, matched_names):
+            for j, other in enumerate(raw_labels):
+                if i == j or not re.fullmatch(re.escape(name) + r"(?:-\d+)?", other.upper()):
+                    continue
+                if any(v[i] != v[j] for v in (units, phys_min, phys_max, dig_min,
+                                               dig_max, n_samples_per_rec)):
+                    raise ValueError(f"Conflicting duplicate header for {name}")
+                for start in range(0, n_records, 64):
+                    block = raw[start:start + 64]
+                    if not np.array_equal(block[:, offsets[i]:offsets[i+1]],
+                                          block[:, offsets[j]:offsets[j+1]]):
+                        raise ValueError(f"Conflicting duplicate samples for {name}")
+    return raw, fs, matched_names, layout
+
+
+def _physical(raw, spec):
+    section, dmin, scale, pmin, _ = spec
+    sig = raw[:, section].reshape(-1).astype(np.float32)
+    sig -= np.float32(dmin)
+    sig *= np.float32(scale)
+    sig += np.float32(pmin)
+    return sig
+
+
+def _scaled_channels(path, channels):
+    raw, fs, names, layout = _edf_layout(path, channels)
+    for spec, name in zip(layout, names):
+        yield _physical(raw, spec), fs, name, len(layout)
+
+
+def iter_chbmit_blocks(path, records_per_block=1):
+    """Replay bounded EDF blocks in the frozen 18-channel, 256 Hz microvolt layout."""
+    if type(records_per_block) is not int or records_per_block < 1:
+        raise ValueError("Expected a positive EDF block size")
+    raw, fs, names, layout = _edf_layout(path, COMMON_18_CHANNELS, strict=True)
+    if (fs != 256 or tuple(names) != COMMON_18_CHANNELS
+            or any(unit != "uV" or not np.isfinite(scale) or scale <= 0
+                   for _, _, scale, _, unit in layout)):
+        raise ValueError("Expected the CHB-MIT 256 Hz microvolt montage")
+    for i in range(0, len(raw), records_per_block):
+        block = raw[i:i + records_per_block]
+        yield np.stack([_physical(block, spec) for spec in layout])
+
+
+def subject_id(case):
+    """Use one subject for the two CHB-MIT cases recorded from the same person."""
+    return "chb01" if case.lower() in {"chb01", "chb21"} else case.lower()
+
+
+def summary_blocks(text):
+    """Index file blocks without letting duplicate annotations overwrite one another."""
+    blocks = {}
+    for block in re.split(r"(?m)^[ \t]*File Name:[ \t]*", text)[1:]:
+        name, _, body = block.partition("\n")
+        name = name.strip()
+        if not name or name in blocks:
+            raise ValueError(f"Missing or duplicate summary filename: {name!r}")
+        blocks[name] = body
+    return blocks
+
+
+def summary_intervals(name, block):
+    """Accept an empty event list only for an explicit, consistent zero count."""
+    if block is None:
+        raise ValueError(f"Missing summary entry for {name}")
+    counts = re.findall(r"(?m)^Number of Seizures in File:\s*(\d+)[ \t]*$", block)
+    lines = [line.strip() for line in block.splitlines() if line.strip().lower().startswith("seizure")]
+    if (
+        len(counts) != 1 or block.count("Number of Seizures") != 1
+        or len(lines) != 2 * int(counts[0])
+    ):
+        raise ValueError(f"Missing or inconsistent seizure count for {name}")
+
+    intervals = []
+    for i in range(0, len(lines), 2):
+        times = []
+        for line, kind in zip(lines[i:i + 2], ("Start", "End")):
+            match = re.fullmatch(rf"Seizure(?:\s+(\d+))?\s+{kind} Time:\s*(\d+) seconds", line)
+            if not match or (match[1] is not None and int(match[1]) != i // 2 + 1):
+                raise ValueError(f"Invalid event order or numbering for {name}")
+            times.append(int(match[2]))
+        start, end = times
+        if start >= end or (intervals and start < intervals[-1][1]):
+            raise ValueError(f"Invalid seizure interval for {name}")
+        intervals.append((start, end))
+    return intervals
 
 
 def parse_summary(path):
-    """Parse a CHB-MIT `chbXX-summary.txt` file into `{edf_filename: [(start_s, end_s), ...]}`."""
-    text = Path(path).read_text(encoding="utf-8", errors="replace")
-    blocks = re.split(r"(?m)(?=^\s*File Name:\s*)", text)
-    seizures = {}
-    for block in blocks:
-        m_fn = re.search(r"File Name:\s*(\S+)", block)
-        if not m_fn:
-            continue
-        fn = m_fn.group(1).strip()
-        starts = [
-            int(x)
-            for x in re.findall(r"Seizure(?:\s+\d+)?\s+Start Time:\s*(\d+)", block)
-        ]
-        ends = [
-            int(x)
-            for x in re.findall(r"Seizure(?:\s+\d+)?\s+End Time:\s*(\d+)", block)
-        ]
-        if len(starts) != len(ends):
-            raise ValueError(f"Mismatched seizure start/end counts for {fn} in {path}")
-        seizures[fn] = [(s, e) for s, e in zip(starts, ends)]
-    return seizures
+    """Read declared counts and ordered event pairs from a CHB-MIT summary."""
+    blocks = summary_blocks(Path(path).read_text(encoding="utf-8"))
+    return {name: summary_intervals(name, block) for name, block in blocks.items()}
 
 
 class CHBMITDataset(BaseDataset):
@@ -241,6 +329,8 @@ class CHBMITDataset(BaseDataset):
             if not pdir.is_dir():
                 raise FileNotFoundError(f"Missing CHB-MIT patient folder: {pdir}")
             summaries = sorted(pdir.glob("*-summary.txt"))
+            if len(summaries) > 1:
+                raise ValueError(f"Ambiguous summary files for {pdir.name}")
             if not summaries:
                 raise FileNotFoundError(f"Missing *-summary.txt in {pdir}")
             edfs = sorted(pdir.glob("*.edf"))
@@ -275,23 +365,9 @@ class CHBMITDataset(BaseDataset):
                 arr = resample_poly(arr, up, down, axis=-1)
         return arr.astype(np.float32)
 
-    def _extract_file_windows(self, edf_path, intervals):
-        sig, fs, _ = read_edf(edf_path, channels=self.channels)
-        proc = self._preprocess_signal(sig, fs)
-        win_len = int(round(self.window_sec * self.target_fs))
-        n_win = proc.shape[1] // win_len
-        if n_win == 0:
-            n_ch = proc.shape[0]
-            return (
-                np.empty((0, n_ch, win_len), dtype=np.float32),
-                np.empty(0, dtype=int),
-            )
-
-        trimmed = proc[:, : n_win * win_len]
-        windows = trimmed.reshape(proc.shape[0], n_win, win_len).transpose(1, 0, 2)
-
-        pos_idx = []
-        neg_idx = []
+    def window_labels(self, n_win, intervals):
+        """Classify full windows before sampling. Guarded windows have code -1."""
+        labels = np.full(n_win, -1, dtype=np.int8)
         min_ictal_overlap = 0.5 * self.window_sec
         for w in range(n_win):
             t0 = w * self.window_sec
@@ -306,9 +382,38 @@ class CHBMITDataset(BaseDataset):
                     in_guard = True
 
             if best_overlap >= min_ictal_overlap:
-                pos_idx.append(w)
+                labels[w] = 1
             elif not in_guard:
-                neg_idx.append(w)
+                labels[w] = 0
+
+        return labels
+
+    def _extract_file_windows(self, edf_path, intervals):
+        raw, fs, names, layout = _edf_layout(edf_path, self.channels, strict=True)
+        if any(spec[-1] != "uV" for spec in layout):
+            raise ValueError("Expected CHB-MIT EEG in uV")
+        sig = np.empty((len(names), len(raw) * (layout[0][0].stop - layout[0][0].start)),
+                       dtype=np.float32)
+        for i, spec in enumerate(layout):
+            sig[i] = _physical(raw, spec)
+        if intervals and intervals[-1][1] > sig.shape[1] / fs:
+            raise ValueError(f"Seizure beyond EDF duration for {edf_path.name}")
+        proc = self._preprocess_signal(sig, fs)
+        win_len = int(round(self.window_sec * self.target_fs))
+        n_win = proc.shape[1] // win_len
+        if n_win == 0:
+            n_ch = proc.shape[0]
+            return (
+                np.empty((0, n_ch, win_len), dtype=np.float32),
+                np.empty(0, dtype=int),
+            )
+
+        trimmed = proc[:, : n_win * win_len]
+        windows = trimmed.reshape(proc.shape[0], n_win, win_len).transpose(1, 0, 2)
+
+        labels = self.window_labels(n_win, intervals)
+        pos_idx = np.flatnonzero(labels == 1).tolist()
+        neg_idx = np.flatnonzero(labels == 0).tolist()
 
         if self.max_neg_per_pos is not None and neg_idx:
             if pos_idx:
@@ -333,15 +438,21 @@ class CHBMITDataset(BaseDataset):
 
     def load(self):
         manifest = self._discover_patient_files()
-        file_meta = []
-        for pid, sum_path, edfs in manifest:
-            for p in [sum_path] + edfs:
-                st = p.stat()
-                file_meta.append([f"{pid}/{p.name}", int(st.st_size), int(st.st_mtime_ns)])
+        # Check selected entries before any cache hit. Other recordings in the
+        # summary may be unavailable or awaiting annotation reconciliation.
+        annotations = {}
+        for case, summary, paths in manifest:
+            blocks = summary_blocks(summary.read_text(encoding="utf-8"))
+            for path in paths:
+                if case.lower() == "chb07" and path.name.lower() in {"chb07_18.edf", "chb07_19.edf"}:
+                    raise ValueError(f"Conflicting release annotation sources for {path.name}")
+                annotations[path] = summary_intervals(path.name, blocks.get(path.name))
 
+        files = [p for _, summary, edfs in manifest for p in (summary, *edfs)]
+        if len(set(files)) != len(files):
+            raise ValueError("Duplicate CHB-MIT input")
         meta_dict = {
             "v": CACHE_VERSION,
-            "files": sorted(file_meta),
             "channels": None if self.channels is None else list(self.channels),
             "window_sec": self.window_sec,
             "target_fs": self.target_fs,
@@ -351,26 +462,24 @@ class CHBMITDataset(BaseDataset):
             "max_neg_per_pos": self.max_neg_per_pos,
             "guard_sec": self.guard_sec,
         }
-        meta_json = json.dumps(meta_dict, sort_keys=True)
-        tag = hashlib.md5(meta_json.encode("utf-8")).hexdigest()[:10]
-        cache_path = self.root / f"chbmit_cache_{tag}.npz"
-
-        if self.use_cache and cache_path.exists():
-            d = np.load(cache_path)
-            if str(d["meta"]) == meta_json:
-                sig_names = list(d["channel_names"])
-                return (
-                    SignalBatch(d["X"], signal_names=sig_names),
-                    d["y"],
-                    d["groups"],
-                )
+        if self.use_cache:
+            meta_json, tag = cache_identity(self.root, files, __file__, meta_dict,
+                                            ("numpy", "scipy"))
+            cache_path = self.root / f"chbmit_cache_{tag}.npz"
+            if cache_path.exists():
+                x, y, groups, names = read_cache(cache_path, meta_json, "X", "y", "groups",
+                                                "channel_names")
+                if (y.shape != (len(x),) or groups.shape != y.shape or x.ndim != 3
+                        or x.shape[2] != round(self.window_sec * self.target_fs)
+                        or not np.isin(groups, [subject_id(pid) for pid, _, _ in manifest]).all()):
+                    raise ValueError("Misaligned CHB-MIT cache")
+                return SignalBatch(x, signal_names=list(names)), y, groups
 
         X_parts, y_parts, g_parts = [], [], []
         sig_names = None
-        for pid, sum_path, edfs in manifest:
-            seizure_map = parse_summary(sum_path)
+        for pid, _, edfs in manifest:
             for edf_path in edfs:
-                intervals = seizure_map.get(edf_path.name, [])
+                intervals = annotations[edf_path]
                 X_f, y_f = self._extract_file_windows(edf_path, intervals)
                 if len(y_f) == 0:
                     continue
@@ -382,7 +491,7 @@ class CHBMITDataset(BaseDataset):
                     )
                 X_parts.append(X_f)
                 y_parts.append(y_f)
-                g_parts.append(np.full(len(y_f), pid))
+                g_parts.append(np.full(len(y_f), subject_id(pid)))
 
         if not X_parts:
             raise ValueError(f"No valid EEG windows extracted from {self.root}.")
@@ -392,12 +501,6 @@ class CHBMITDataset(BaseDataset):
         g_all = np.concatenate(g_parts, axis=0)
 
         if self.use_cache:
-            np.savez_compressed(
-                cache_path,
-                X=X_all,
-                y=y_all,
-                groups=g_all,
-                channel_names=np.array(sig_names),
-                meta=np.array(meta_json),
-            )
+            write_cache(cache_path, meta_json, X=X_all, y=y_all, groups=g_all,
+                        channel_names=np.array(sig_names))
         return SignalBatch(X_all, signal_names=sig_names), y_all, g_all

@@ -1,0 +1,840 @@
+{
+  "eeg": {
+    "protocol_sha256": "c0f2a2f8e95978403a2e9287b6e946f7313817af9987acbdccc370ce706c394f",
+    "source": {
+      "subjects": 10,
+      "records": 30,
+      "fitted_rows": 26231,
+      "excluded_rows": 115,
+      "features": 52,
+      "classes": [
+        25864,
+        367
+      ],
+      "matrix_sha256": "5bb8802248d5f849a7baf062f827dc67ecb1ce0c241e56d4d1436bdfca5fce8a",
+      "model": "HistGradientBoostingClassifier",
+      "parameters": {
+        "categorical_features": "from_dtype",
+        "class_weight": "balanced",
+        "early_stopping": false,
+        "interaction_cst": null,
+        "l2_regularization": 0.0,
+        "learning_rate": 0.1,
+        "loss": "log_loss",
+        "max_bins": 255,
+        "max_depth": null,
+        "max_features": 1.0,
+        "max_iter": 40,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20,
+        "monotonic_cst": null,
+        "n_iter_no_change": 10,
+        "random_state": 42,
+        "scoring": "loss",
+        "tol": 1e-07,
+        "validation_fraction": 0.1,
+        "verbose": 0,
+        "warm_start": false
+      },
+      "iterations": 40,
+      "data_sha256": "b4af2d9207032977ac80ed835d704e0287b9c14738b2583f4fd48a6004a32e69",
+      "dataset": "CHB-MIT pilot",
+      "prepare_and_fit_s": 25.78442840000207
+    },
+    "target": "Siena 1.0.0",
+    "target_inventory_sha256": "855450dd7c7b1ea40c042a195eff8385994e6718b1c4c17951498ada78d5e568",
+    "recordings": 4,
+    "results": {
+      "pooled": {
+        "records": 4,
+        "hours": 4.16,
+        "warning_s": 16.0,
+        "events": 4,
+        "detected": 0,
+        "missed": 4,
+        "alarms": 4,
+        "duplicates": 0,
+        "false": 4,
+        "sensitivity": 0.0,
+        "false_per_h": 0.9615384615384615,
+        "false_per_24h": 23.076923076923077,
+        "time_in_warning": 0.0010683760683760683,
+        "mean_latency_s": null,
+        "median_latency_s": null
+      },
+      "event_free_files": {
+        "records": 0,
+        "hours": 0.0,
+        "warning_s": 0.0,
+        "events": 0,
+        "detected": 0,
+        "missed": 0,
+        "alarms": 0,
+        "duplicates": 0,
+        "false": 0,
+        "sensitivity": null,
+        "false_per_h": null,
+        "false_per_24h": null,
+        "time_in_warning": null,
+        "mean_latency_s": null,
+        "median_latency_s": null
+      },
+      "patient_mean": {
+        "sensitivity": 0.0,
+        "false_per_h": 0.7334963325183375,
+        "false_per_24h": 17.6039119804401,
+        "time_in_warning": 0.000814995925020375,
+        "mean_latency_s": null,
+        "median_latency_s": null
+      },
+      "eligible_subjects": {
+        "sensitivity": 4,
+        "false_per_h": 4,
+        "false_per_24h": 4,
+        "time_in_warning": 4,
+        "mean_latency_s": 0,
+        "median_latency_s": 0
+      },
+      "patient_bootstrap": {
+        "seed": 42,
+        "draws": 20000,
+        "pooled": {
+          "sensitivity": {
+            "valid": 20000,
+            "percentile_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "false_per_h": {
+            "valid": 20000,
+            "percentile_95": [
+              0.0,
+              2.5708164722685076
+            ]
+          },
+          "false_per_24h": {
+            "valid": 20000,
+            "percentile_95": [
+              0.0,
+              61.69959533444418
+            ]
+          },
+          "time_in_warning": {
+            "valid": 20000,
+            "percentile_95": [
+              0.0,
+              0.0028564627469650087
+            ]
+          },
+          "mean_latency_s": {
+            "valid": 0,
+            "percentile_95": null
+          },
+          "median_latency_s": {
+            "valid": 0,
+            "percentile_95": null
+          }
+        },
+        "patient_mean": {
+          "sensitivity": {
+            "valid": 20000,
+            "percentile_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "false_per_h": {
+            "valid": 20000,
+            "percentile_95": [
+              0.0,
+              2.2004889975550124
+            ]
+          },
+          "false_per_24h": {
+            "valid": 20000,
+            "percentile_95": [
+              0.0,
+              52.81173594132029
+            ]
+          },
+          "time_in_warning": {
+            "valid": 20000,
+            "percentile_95": [
+              0.0,
+              0.0024449877750611247
+            ]
+          },
+          "mean_latency_s": {
+            "valid": 0,
+            "percentile_95": null
+          },
+          "median_latency_s": {
+            "valid": 0,
+            "percentile_95": null
+          }
+        }
+      },
+      "subjects": 4,
+      "exact_duration_only": {
+        "records": 1,
+        "hours": 0.5522222222222222,
+        "warning_s": 0.0,
+        "events": 1,
+        "detected": 0,
+        "missed": 1,
+        "alarms": 0,
+        "duplicates": 0,
+        "false": 0,
+        "sensitivity": 0.0,
+        "false_per_h": 0.0,
+        "false_per_24h": 0.0,
+        "time_in_warning": 0.0,
+        "mean_latency_s": null,
+        "median_latency_s": null
+      },
+      "end_trim_s": 60,
+      "tail_s": 5,
+      "shift": {
+        "train_rows": 26231,
+        "test_rows": 3744,
+        "distance": 0.7146240336044011,
+        "excluded": 0,
+        "by_feature": {
+          "log_rms_mean": 1.047132744089612,
+          "log_rms_std": 0.804344980851738,
+          "log_rms_q90": 0.7275212379525987,
+          "log_rms_max": 0.525503550919939,
+          "log_line_length_mean": 0.4202308954883723,
+          "log_line_length_std": 0.829963751577718,
+          "log_line_length_q90": 0.18246588181125412,
+          "log_line_length_max": 0.5992767152206098,
+          "hjorth_mobility_mean": 1.0996416208343114,
+          "hjorth_mobility_std": 0.9350145773966367,
+          "hjorth_mobility_q90": 0.7689422858876926,
+          "hjorth_mobility_max": 1.2104933806870695,
+          "hjorth_complexity_mean": 0.4233557083882757,
+          "hjorth_complexity_std": 0.39062917605835995,
+          "hjorth_complexity_q90": 0.20683819821769303,
+          "hjorth_complexity_max": 0.3064506175103836,
+          "spectral_entropy_mean": 0.755736368714584,
+          "spectral_entropy_std": 0.7611546785326047,
+          "spectral_entropy_q90": 0.7324980109070968,
+          "spectral_entropy_max": 0.6071953853859441,
+          "sef95_mean": 1.0160616061606162,
+          "sef95_std": 0.4580029470169437,
+          "sef95_q90": 0.67816091954023,
+          "sef95_max": 0.8596491228070174,
+          "delta_rel_mean": 0.601604402414503,
+          "delta_rel_std": 0.4303986252724999,
+          "delta_rel_q90": 0.41137951539643713,
+          "delta_rel_max": 0.3798673575163596,
+          "theta_rel_mean": 0.7321805659710303,
+          "theta_rel_std": 0.4440882923753011,
+          "theta_rel_q90": 0.6974011626739004,
+          "theta_rel_max": 0.6967529559907372,
+          "alpha_rel_mean": 0.2926585214767486,
+          "alpha_rel_std": 0.5744539354105457,
+          "alpha_rel_q90": 0.4412283475273266,
+          "alpha_rel_max": 0.4582471906264344,
+          "beta_rel_mean": 1.176627159523428,
+          "beta_rel_std": 0.6172912065428259,
+          "beta_rel_q90": 0.8601611781629144,
+          "beta_rel_max": 0.639421360279729,
+          "gamma_rel_mean": 0.6830075129923288,
+          "gamma_rel_std": 0.4901593517878111,
+          "gamma_rel_q90": 0.5614076811864072,
+          "gamma_rel_max": 0.47838103253311937,
+          "crest_factor_mean": 0.6103795127409288,
+          "crest_factor_std": 0.6702531919185472,
+          "crest_factor_q90": 0.6372529675521812,
+          "crest_factor_max": 0.6179249130124094,
+          "spatial_rms_ratio": 1.8258101200594448,
+          "spatial_ll_ratio": 4.495374819732059,
+          "mean_abs_corr": 0.19333387376680106,
+          "q90_abs_corr": 0.09713863102879719
+        }
+      }
+    },
+    "independence": "Separate acquisitions. No person-level cross-database linkage available.",
+    "scope": "Exploratory external pilot with frozen rules. Conditional nominal intervals.",
+    "git_head": "2abfc9010c345bb3db08e50a55397914042d4a16",
+    "dirty": true,
+    "versions": {
+      "python": "3.12.10",
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.9.1",
+      "wfdb": "5.16.0"
+    },
+    "elapsed_s": 56.50171070000215,
+    "post_hoc_diagnostics": {
+      "decisions_inside_events": 63,
+      "maximum_raw_score": 0.4910176553292089,
+      "at_or_above_gate": 0,
+      "patients_with_false_alarms": 1,
+      "illustrative_iid_binomial_95": [
+        0.0,
+        0.6023646356164746
+      ]
+    }
+  },
+  "ecg": {
+    "protocol_sha256": "c0f2a2f8e95978403a2e9287b6e946f7313817af9987acbdccc370ce706c394f",
+    "source": {
+      "subjects": 22,
+      "records": 22,
+      "fitted_rows": 50357,
+      "excluded_rows": 688,
+      "features": 48,
+      "classes": [
+        45347,
+        911,
+        3689,
+        410
+      ],
+      "matrix_sha256": "5e16bd08981ef9083c4a804d274548783e875f04e1655b3d0f39ac48b135482e",
+      "model": "HistGradientBoostingClassifier",
+      "parameters": {
+        "categorical_features": "from_dtype",
+        "class_weight": null,
+        "early_stopping": false,
+        "interaction_cst": null,
+        "l2_regularization": 0.0,
+        "learning_rate": 0.1,
+        "loss": "log_loss",
+        "max_bins": 255,
+        "max_depth": null,
+        "max_features": 1.0,
+        "max_iter": 50,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 20,
+        "monotonic_cst": null,
+        "n_iter_no_change": 10,
+        "random_state": 42,
+        "scoring": "loss",
+        "tol": 1e-07,
+        "validation_fraction": 0.1,
+        "verbose": 0,
+        "warm_start": false
+      },
+      "iterations": 50,
+      "data_sha256": "940e30f18ca00b3f976283be84daf367ce34c41cc5bac078f63593408bbbea52",
+      "dataset": "MIT-BIH DS1",
+      "prepare_and_fit_s": 50.65662869999869
+    },
+    "target": "INCART 1.0.0",
+    "target_inventory_sha256": "73464e360b982c521c144c67dff4899a09a5caf2110c6d98be6115c0d79120e7",
+    "recordings": 32,
+    "results": {
+      "subjects": 32,
+      "matrix": [
+        [
+          64505,
+          832,
+          563,
+          648,
+          2361
+        ],
+        [
+          218,
+          683,
+          87,
+          2,
+          7
+        ],
+        [
+          2755,
+          220,
+          5804,
+          336,
+          141
+        ],
+        [
+          70,
+          6,
+          22,
+          48,
+          8
+        ],
+        [
+          594,
+          182,
+          948,
+          34,
+          0
+        ]
+      ],
+      "class_order": [
+        "N",
+        "S",
+        "V",
+        "F"
+      ],
+      "draws": 20000,
+      "seed": 42,
+      "metrics": {
+        "macro_nsvf": {
+          "eligible": 32,
+          "pooled": {
+            "estimate": 0.5459049073237133,
+            "valid": 20000,
+            "level": 0.95,
+            "interval": [
+              0.4253144110616843,
+              0.6245151101636294
+            ]
+          },
+          "patient": {
+            "estimate": 0.4233137009474631,
+            "valid": 20000,
+            "level": 0.95,
+            "interval": [
+              0.3824974796095558,
+              0.46227227331292897
+            ]
+          }
+        },
+        "macro_nsv": {
+          "eligible": 32,
+          "pooled": {
+            "estimate": 0.7016866303868824,
+            "valid": 20000,
+            "level": 0.95,
+            "interval": [
+              0.5474661771838807,
+              0.7992689165294127
+            ]
+          },
+          "patient": {
+            "estimate": 0.5579088236781635,
+            "valid": 20000,
+            "level": 0.95,
+            "interval": [
+              0.5054182486582149,
+              0.6081933823479687
+            ]
+          }
+        },
+        "macro_supported": {
+          "eligible": 32,
+          "pooled": {
+            "estimate": 0.5459049073237133,
+            "valid": 20000,
+            "level": 0.95,
+            "interval": [
+              0.4253144110616843,
+              0.6245151101636294
+            ]
+          },
+          "patient": {
+            "estimate": 0.6277126415582348,
+            "valid": 20000,
+            "level": 0.95,
+            "interval": [
+              0.5543215947408062,
+              0.701859745085367
+            ]
+          }
+        },
+        "N_recall": {
+          "eligible": 32,
+          "pooled": {
+            "estimate": 0.9360896254480546,
+            "valid": 20000,
+            "level": 0.95,
+            "interval": [
+              0.8930968437002142,
+              0.9673554522808114
+            ]
+          },
+          "patient": {
+            "estimate": 0.9323675552259327,
+            "valid": 20000,
+            "level": 0.95,
+            "interval": [
+              0.8777628426098982,
+              0.9688863691147909
+            ]
+          }
+        },
+        "N_precision": {
+          "eligible": 32,
+          "pooled": {
+            "estimate": 0.9466261630125327,
+            "valid": 20000,
+            "level": 0.95,
+            "interval": [
+              0.9013607096032921,
+              0.9786965041483691
+            ]
+          },
+          "patient": {
+            "estimate": 0.939273554689093,
+            "valid": 20000,
+            "level": 0.95,
+            "interval": [
+              0.8830123347728656,
+              0.977857659052345
+            ]
+          }
+        },
+        "N_f1": {
+          "eligible": 32,
+          "pooled": {
+            "estimate": 0.9413284105916776,
+            "valid": 20000,
+            "level": 0.95,
+            "interval": [
+              0.8990643735260302,
+              0.9711759236945912
+            ]
+          },
+          "patient": {
+            "estimate": 0.9345338220773042,
+            "valid": 20000,
+            "level": 0.95,
+            "interval": [
+              0.880428048759197,
+              0.970685209837894
+            ]
+          }
+        },
+        "S_recall": {
+          "eligible": 18,
+          "pooled": {
+            "estimate": 0.6850551654964895,
+            "valid": 20000,
+            "level": 0.95,
+            "interval": [
+              0.32583616409720423,
+              0.7578604397691048
+            ]
+          },
+          "patient": {
+            "estimate": 0.26793053849429044,
+            "valid": 20000,
+            "level": 0.95,
+            "interval": [
+              0.14384621140033158,
+              0.4017970945874272
+            ]
+          }
+        },
+        "S_precision": {
+          "eligible": 31,
+          "pooled": {
+            "estimate": 0.3551742069682787,
+            "valid": 20000,
+            "level": 0.95,
+            "interval": [
+              0.028638572334410715,
+              0.6439599913090245
+            ]
+          },
+          "patient": {
+            "estimate": 0.1745141542161525,
+            "valid": 20000,
+            "level": 0.95,
+            "interval": [
+              0.06296275296443926,
+              0.3065362604847379
+            ]
+          }
+        },
+        "S_f1": {
+          "eligible": 32,
+          "pooled": {
+            "estimate": 0.4678082191780822,
+            "valid": 20000,
+            "level": 0.95,
+            "interval": [
+              0.05289589320786961,
+              0.6814815750329769
+            ]
+          },
+          "patient": {
+            "estimate": 0.13175327104310552,
+            "valid": 20000,
+            "level": 0.95,
+            "interval": [
+              0.05218281365830464,
+              0.22684319162045105
+            ]
+          }
+        },
+        "V_recall": {
+          "eligible": 31,
+          "pooled": {
+            "estimate": 0.6270527225583405,
+            "valid": 20000,
+            "level": 0.95,
+            "interval": [
+              0.44869073890388517,
+              0.822427933836678
+            ]
+          },
+          "patient": {
+            "estimate": 0.6781742225965984,
+            "valid": 20000,
+            "level": 0.95,
+            "interval": [
+              0.5698984743946283,
+              0.783518763837112
+            ]
+          }
+        },
+        "V_precision": {
+          "eligible": 32,
+          "pooled": {
+            "estimate": 0.7817887931034483,
+            "valid": 20000,
+            "level": 0.95,
+            "interval": [
+              0.6198182538530467,
+              0.9069740639947221
+            ]
+          },
+          "patient": {
+            "estimate": 0.6750385172761271,
+            "valid": 20000,
+            "level": 0.95,
+            "interval": [
+              0.5420755009728225,
+              0.7981484989111526
+            ]
+          }
+        },
+        "V_f1": {
+          "eligible": 32,
+          "pooled": {
+            "estimate": 0.6959232613908873,
+            "valid": 20000,
+            "level": 0.95,
+            "interval": [
+              0.5464277825162298,
+              0.8309184754949361
+            ]
+          },
+          "patient": {
+            "estimate": 0.6074393779140809,
+            "valid": 20000,
+            "level": 0.95,
+            "interval": [
+              0.485922957814188,
+              0.723263581256061
+            ]
+          }
+        },
+        "F_recall": {
+          "eligible": 10,
+          "pooled": {
+            "estimate": 0.3116883116883117,
+            "valid": 20000,
+            "level": 0.95,
+            "interval": [
+              0.03333333333333333,
+              0.5271985545834917
+            ]
+          },
+          "patient": {
+            "estimate": 0.21557539682539684,
+            "valid": 20000,
+            "level": 0.95,
+            "interval": [
+              0.014880952380952382,
+              0.4559096671075836
+            ]
+          }
+        },
+        "F_precision": {
+          "eligible": 32,
+          "pooled": {
+            "estimate": 0.0449438202247191,
+            "valid": 20000,
+            "level": 0.95,
+            "interval": [
+              0.0016500293121417427,
+              0.10728480186579926
+            ]
+          },
+          "patient": {
+            "estimate": 0.016229787518909612,
+            "valid": 20000,
+            "level": 0.95,
+            "interval": [
+              0.0008038585209003215,
+              0.03799286192169642
+            ]
+          }
+        },
+        "F_f1": {
+          "eligible": 32,
+          "pooled": {
+            "estimate": 0.07855973813420622,
+            "valid": 20000,
+            "level": 0.95,
+            "interval": [
+              0.003115264797507788,
+              0.17188813581262882
+            ]
+          },
+          "patient": {
+            "estimate": 0.019528332755362338,
+            "valid": 20000,
+            "level": 0.95,
+            "interval": [
+              0.001519756838905775,
+              0.046758842081549894
+            ]
+          }
+        }
+      },
+      "detector": {
+        "references": 79329,
+        "matched": 76810,
+        "candidates": 78568,
+        "v_reference": 9256,
+        "v_found": 9115,
+        "sensitivity": 0.9682461647064755,
+        "precision": 0.977624478159047,
+        "v_recall": 0.9847666378565255,
+        "extras": 1758
+      },
+      "pre_start": {
+        "V": 2,
+        "N": 3
+      },
+      "hours": 16.0,
+      "per_class": {
+        "N": {
+          "support": 68909,
+          "predicted": 68142,
+          "f1": 0.9413284105916776,
+          "precision": 0.9466261630125327,
+          "recall": 0.9360896254480546
+        },
+        "S": {
+          "support": 997,
+          "predicted": 1923,
+          "f1": 0.4678082191780822,
+          "precision": 0.3551742069682787,
+          "recall": 0.6850551654964895
+        },
+        "V": {
+          "support": 9256,
+          "predicted": 7424,
+          "f1": 0.6959232613908873,
+          "precision": 0.7817887931034483,
+          "recall": 0.6270527225583405
+        },
+        "F": {
+          "support": 154,
+          "predicted": 1068,
+          "f1": 0.07855973813420622,
+          "precision": 0.0449438202247191,
+          "recall": 0.3116883116883117
+        }
+      },
+      "unsupported": {
+        "Q": 5,
+        "n": 8
+      },
+      "matched_calibration": {
+        "rows": 76799,
+        "brier": 0.1302774743635437,
+        "log_loss": 0.6854645103391753,
+        "ece": 0.04461704901726252
+      },
+      "shift": {
+        "train_rows": 50357,
+        "test_rows": 78568,
+        "distance": 0.34974840198917406,
+        "excluded": 1,
+        "by_feature": {
+          "previous_rr_s": 0.21978021978021978,
+          "prior_rr_median_s": 0.19509043927648578,
+          "anchor_mv": 0.279011292872523,
+          "range_mv": 0.1983471523578158,
+          "rms_mv": 0.3019054473753026,
+          "max_slope_mv_per_sample": 0.052659607020902735,
+          "rr_ratio": 0.46057435770916505,
+          "amplitude_ratio": 0.3099429653722268,
+          "shape_rms_delta": 0.7103335815447519,
+          "shape_0": 0.22758446345775898,
+          "shape_1": 0.23263721768996432,
+          "shape_2": 0.13439470585978455,
+          "shape_3": 0.11360968476821806,
+          "shape_4": 0.10891515343452125,
+          "shape_5": 0.14572399032932606,
+          "shape_6": 0.20847958840665584,
+          "shape_7": 0.31304034767373135,
+          "shape_8": 0.38696536276502674,
+          "shape_9": 0.6135297672388066,
+          "shape_10": 0.47975598322566204,
+          "shape_11": 0.3141615037576645,
+          "shape_12": 0.2600782414683583,
+          "shape_13": 0.4592561938657179,
+          "shape_14": 0.6729796488218615,
+          "shape_15": 0.5306221288721065,
+          "shape_16": 0.2574415814271515,
+          "shape_17": 0.40330699755028393,
+          "shape_18": 0.9647666816339918,
+          "residual_0": 0.28517777912527353,
+          "residual_1": 0.2455102510665415,
+          "residual_2": 0.1855168640274817,
+          "residual_3": 0.10749869746142661,
+          "residual_4": 0.13292606247565675,
+          "residual_5": 0.280026076936711,
+          "residual_6": 0.29660200163133166,
+          "residual_7": 0.3705389971686302,
+          "residual_8": 0.39085051421613026,
+          "residual_9": 0.4634790774472507,
+          "residual_10": 0.518279679721942,
+          "residual_11": 0.48836775054119136,
+          "residual_12": 0.5237606820381496,
+          "residual_13": 0.5232284583740067,
+          "residual_14": 0.512560301502148,
+          "residual_15": 0.44843506518110593,
+          "residual_16": 0.3102120395398641,
+          "residual_17": 0.13828062833981877,
+          "residual_18": 0.6620296611405327
+        }
+      }
+    },
+    "independence": "Separate acquisitions. No person-level cross-database linkage available.",
+    "scope": "Exploratory external pilot with frozen rules. Conditional nominal intervals.",
+    "git_head": "2abfc9010c345bb3db08e50a55397914042d4a16",
+    "dirty": true,
+    "versions": {
+      "python": "3.12.10",
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.9.1",
+      "wfdb": "5.16.0"
+    },
+    "elapsed_s": 113.02309199999945,
+    "post_hoc_diagnostics": {
+      "N": {
+        "eligible": 32,
+        "largest_support": 3200,
+        "patients_without_hit": 0
+      },
+      "S": {
+        "eligible": 18,
+        "largest_support": 591,
+        "patients_without_hit": 8
+      },
+      "V": {
+        "eligible": 31,
+        "largest_support": 1554,
+        "patients_without_hit": 1
+      },
+      "F": {
+        "eligible": 10,
+        "largest_support": 56,
+        "patients_without_hit": 6
+      }
+    }
+  }
+}

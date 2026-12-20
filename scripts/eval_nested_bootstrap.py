@@ -17,7 +17,8 @@ if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
 from biomed.datasets import BonnEEGDataset, HeartDiseaseDataset, MITBIHDataset  # noqa: E402
-from biomed.datasets.mitbih import DS1, DS2  # noqa: E402
+from biomed.datasets.mitbih import DS1, DS2, subject_ids_for  # noqa: E402
+from biomed.evaluation.mitbih import CONVENTIONAL, partition_overlap  # noqa: E402
 from biomed.evaluation import (  # noqa: E402
     bootstrap_metric_ci,
     compute_metrics,
@@ -25,6 +26,8 @@ from biomed.evaluation import (  # noqa: E402
     paired_bootstrap_diff,
 )
 from biomed.evaluation._split import fit_model  # noqa: E402
+from biomed.evaluation.holdout import fit_partition, predict_partition  # noqa: E402
+from biomed.evaluation.probabilities import positive_proba  # noqa: E402
 from biomed.features import (  # noqa: E402
     BandPowerFeatures,
     CombinedFeatures,
@@ -65,7 +68,7 @@ def _cv_oof_predictions(model_factory, X, y, groups=None, n_splits=5, seed=42):
         model = model_factory()
         fit_model(model, X_arr[tr], y_arr[tr], None if groups_arr is None else groups_arr[tr])
         pred = np.asarray(model.predict(X_arr[te]), dtype=int)
-        proba = np.asarray(model.predict_proba(X_arr[te])[:, 1], dtype=float)
+        proba = np.asarray(positive_proba(model, X_arr[te]), dtype=float)
         oof_pred[te] = pred
         oof_proba[te] = proba
         rows.append(compute_metrics(y_arr[te], pred, proba, task="binary"))
@@ -315,30 +318,25 @@ def evaluate_eeg_stage_d(X, y, groups, outer_splits=5, inner_splits=3, n_boot=20
 def _fit_predict_ds1_to_ds2(cfg_path, X_ds1, y_ds1, g_ds1, X_ds2, g_ds2):
     cfg = load_config(cfg_path)
     fe = make_feature_factory(cfg)()
-    if fe.is_stateful:
-        F_tr = fe.fit_transform(X_ds1, y_ds1, g_ds1)
-        F_te = fe.transform(X_ds2, g_ds2)
-    else:
-        F_tr = fe.transform(X_ds1, g_ds1)
-        F_te = fe.transform(X_ds2, g_ds2)
     model = make_model_factory(cfg)()
-    fit_model(model, F_tr, y_ds1, g_ds1)
-    pred = np.asarray(model.predict(F_te), dtype=int)
-    del F_tr, F_te, model, fe
+    fit_partition(model, fe, X_ds1, y_ds1, g_ds1, subject_ids_for(g_ds1))
+    _, pred = predict_partition(model, fe, X_ds2, g_ds2)
+    del model, fe
     gc.collect()
     return pred
 
 
 def evaluate_ecg_stage_d(n_boot=2000, seed=42, include_cnn=True, outer_splits=5, inner_splits=3):
-    """Evaluate MIT-BIH DS1 nested CV and DS2 patient-clustered bootstrap CIs."""
+    """Conventional DS2 shares one DS1 subject. Cluster by subject within DS2."""
     try:
         X_ds1, y_ds1, g_ds1 = MITBIHDataset(subset="DS1").load()
         X_ds2, y_ds2, g_ds2 = MITBIHDataset(subset="DS2").load()
     except FileNotFoundError as exc:
         return {"status": "skipped", "reason": f"MIT-BIH raw data unavailable: {exc}"}
 
-    if not set(map(str, g_ds1)).isdisjoint(DS2) or not set(map(str, g_ds2)).isdisjoint(DS1):
-        raise RuntimeError("DS1/DS2 patient leakage detected.")
+    if set(g_ds1) != set(DS1) or set(g_ds2) != set(DS2):
+        raise RuntimeError("Incomplete or unexpected conventional MIT-BIH records.")
+    subjects_ds1, subjects_ds2 = subject_ids_for(g_ds1), subject_ids_for(g_ds2)
 
     labels = [0, 1, 2, 3]
     macro_labels = [0, 1, 2]
@@ -349,7 +347,7 @@ def evaluate_ecg_stage_d(n_boot=2000, seed=42, include_cnn=True, outer_splits=5,
     ds1_grid = {"max_depth": [10, 20, None], "min_samples_leaf": [3, 10]}
     ds1_folds, ds1_oof = nested_cross_validate(
         lambda cand: build_model("ecg_rf", cand),
-        F_ds1_90, y_ds1, param_grid=ds1_grid, groups=g_ds1,
+        F_ds1_90, y_ds1, param_grid=ds1_grid, groups=subjects_ds1,
         outer_splits=outer_splits, inner_splits=inner_splits,
         seed=seed, grouped=True, task="multiclass",
         labels=labels, macro_labels=macro_labels, scoring="macro_f1", return_oof=True,
@@ -357,13 +355,13 @@ def evaluate_ecg_stage_d(n_boot=2000, seed=42, include_cnn=True, outer_splits=5,
     ds1_nested = {
         "dataset": "DS1",
         "n_samples": int(len(y_ds1)),
-        "n_patients": int(len(np.unique(g_ds1))),
+        "n_patients": int(len(np.unique(subjects_ds1))),
         "model": "ecg_rf (90 rich)",
         "param_grid": ds1_grid,
         "cv_summary": _summarize_nested_df(ds1_folds),
         "selected_params": ds1_oof["selected_params"],
         "bootstrap_ci": bootstrap_metric_ci(
-            y_ds1, ds1_oof["pred"], groups=g_ds1, metrics=ecg_metrics,
+            y_ds1, ds1_oof["pred"], groups=subjects_ds1, metrics=ecg_metrics,
             task="multiclass", labels=labels, macro_labels=macro_labels,
             n_boot=n_boot, seed=seed,
         ),
@@ -371,7 +369,7 @@ def evaluate_ecg_stage_d(n_boot=2000, seed=42, include_cnn=True, outer_splits=5,
     del F_ds1_90
     gc.collect()
 
-    # Part 2: DS1 -> unseen DS2 patient-clustered 95% CIs
+    # Part 2: DS1 -> conventional DS2 (one shared subject), patient-clustered 95% CIs
     ds2_preds = {}
     ds2_models = {}
 
@@ -384,7 +382,7 @@ def evaluate_ecg_stage_d(n_boot=2000, seed=42, include_cnn=True, outer_splits=5,
         ds2_models[mkey] = {
             "config": rel_cfg,
             "bootstrap_ci": bootstrap_metric_ci(
-                y_ds2, pred, groups=g_ds2, metrics=ecg_metrics,
+                y_ds2, pred, groups=subjects_ds2, metrics=ecg_metrics,
                 task="multiclass", labels=labels, macro_labels=macro_labels,
                 n_boot=n_boot, seed=seed,
             ),
@@ -405,7 +403,7 @@ def evaluate_ecg_stage_d(n_boot=2000, seed=42, include_cnn=True, outer_splits=5,
     ds2_models["ecg_hist_gb_90_rich"] = {
         "config": "configs/ecg_hist_gb_rich.yaml",
         "bootstrap_ci": bootstrap_metric_ci(
-            y_ds2, pred_hgb, groups=g_ds2, metrics=ecg_metrics,
+            y_ds2, pred_hgb, groups=subjects_ds2, metrics=ecg_metrics,
             task="multiclass", labels=labels, macro_labels=macro_labels,
             n_boot=n_boot, seed=seed,
         ),
@@ -420,7 +418,7 @@ def evaluate_ecg_stage_d(n_boot=2000, seed=42, include_cnn=True, outer_splits=5,
         ds2_models["ecg_cnn_calibrated"] = {
             "config": "configs/ecg_cnn_calibrated.yaml",
             "bootstrap_ci": bootstrap_metric_ci(
-                y_ds2, pred_cnn, groups=g_ds2, metrics=ecg_metrics,
+                y_ds2, pred_cnn, groups=subjects_ds2, metrics=ecg_metrics,
                 task="multiclass", labels=labels, macro_labels=macro_labels,
                 n_boot=n_boot, seed=seed,
             ),
@@ -446,7 +444,7 @@ def evaluate_ecg_stage_d(n_boot=2000, seed=42, include_cnn=True, outer_splits=5,
     ds2_models["ecg_rf_171_dual"] = {
         "config": "configs/ecg_rf_dual_rich.yaml",
         "bootstrap_ci": bootstrap_metric_ci(
-            y_ds2, pred_dual, groups=g_ds2, metrics=ecg_metrics,
+            y_ds2, pred_dual, groups=subjects_ds2, metrics=ecg_metrics,
             task="multiclass", labels=labels, macro_labels=macro_labels,
             n_boot=n_boot, seed=seed,
         ),
@@ -481,7 +479,7 @@ def evaluate_ecg_stage_d(n_boot=2000, seed=42, include_cnn=True, outer_splits=5,
     for pkey, ma, mb in pair_candidates:
         paired[pkey] = {
             m: paired_bootstrap_diff(
-                y_ds2, ds2_preds[ma], ds2_preds[mb], groups=g_ds2,
+                y_ds2, ds2_preds[ma], ds2_preds[mb], groups=subjects_ds2,
                 metric=m, task="multiclass", labels=labels, macro_labels=macro_labels,
                 n_boot=n_boot, seed=seed,
             )
@@ -490,9 +488,11 @@ def evaluate_ecg_stage_d(n_boot=2000, seed=42, include_cnn=True, outer_splits=5,
 
     return {
         "status": "ok",
-        "dataset": "mitbih (DS1 nested CV & DS1->DS2 holdout)",
+        "dataset": "mitbih (DS1 nested CV and conventional DS2, one shared subject)",
+        "protocol": CONVENTIONAL,
+        "overlap": partition_overlap(DS1, DS2),
         "ds2_n_samples": int(len(y_ds2)),
-        "ds2_n_patients": int(len(np.unique(g_ds2))),
+        "ds2_n_patients": int(len(np.unique(subjects_ds2))),
         "n_boot": int(n_boot),
         "ds1_nested_cv": ds1_nested,
         "ds2_models": ds2_models,
@@ -588,7 +588,7 @@ def plot_nested_bootstrap_summary(summary, path):
         ax_b.set_yticklabels([name for _, name in avail], fontsize=8.5)
         ax_b.set_xlim(0.0, 1.15)
         ax_b.set_ylim(-0.55, len(avail) - 0.35)
-        ax_b.set_xlabel("Unseen DS2 score & 95% patient-clustered CI (22 patients)", fontsize=9)
+        ax_b.set_xlabel("Conventional DS2 (21 unseen, 1 shared) and 95% clustered CI", fontsize=9)
         ax_b.set_title("B. MIT-BIH DS2: Patient-Clustered 95% Bootstrap CIs", fontsize=10.5, pad=26)
         ax_b.legend(
             loc="lower center",

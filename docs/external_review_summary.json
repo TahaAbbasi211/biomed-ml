@@ -1,0 +1,458 @@
+{
+  "review_plan_sha256": "d982b879e8e549c6ed49cfb9032b52b9ece5798aff254ca0828bc041a490cde8",
+  "scope": "Post hoc checks on exposed pilot cases",
+  "replication": {
+    "eeg": {
+      "identical_arrays": 8,
+      "elapsed_s": 56.60884950000036
+    },
+    "ecg": {
+      "identical_arrays": 128,
+      "elapsed_s": 93.99995590000253
+    }
+  },
+  "ecg": {
+    "native_clock_changed_pairs": 4,
+    "native_clock_matrix": [
+      [
+        64505,
+        831,
+        561,
+        648,
+        2364
+      ],
+      [
+        218,
+        683,
+        87,
+        2,
+        7
+      ],
+      [
+        2755,
+        220,
+        5803,
+        336,
+        142
+      ],
+      [
+        70,
+        6,
+        22,
+        48,
+        8
+      ],
+      [
+        594,
+        183,
+        951,
+        34,
+        0
+      ]
+    ],
+    "secondary_matched_confidence": {
+      "ds1_oof": {
+        "S": {
+          "calls": 420,
+          "incorrect": 341,
+          "calls_ge_99": 7,
+          "incorrect_ge_99": 5,
+          "people_with_incorrect_ge_99": 1,
+          "largest_person_incorrect_ge_99": 5
+        },
+        "F": {
+          "calls": 124,
+          "incorrect": 98,
+          "calls_ge_99": 70,
+          "incorrect_ge_99": 44,
+          "people_with_incorrect_ge_99": 7,
+          "largest_person_incorrect_ge_99": 30
+        }
+      },
+      "incart": {
+        "S": {
+          "calls": 1741,
+          "incorrect": 1058,
+          "calls_ge_99": 173,
+          "incorrect_ge_99": 52,
+          "people_with_incorrect_ge_99": 7,
+          "largest_person_incorrect_ge_99": 19
+        },
+        "F": {
+          "calls": 1034,
+          "incorrect": 986,
+          "calls_ge_99": 680,
+          "incorrect_ge_99": 640,
+          "people_with_incorrect_ge_99": 30,
+          "largest_person_incorrect_ge_99": 114
+        }
+      }
+    },
+    "S": {
+      "support": 997,
+      "matched": 990,
+      "missed": 7,
+      "true_row": [
+        218,
+        683,
+        87,
+        2,
+        7
+      ],
+      "predicted_column": [
+        832,
+        683,
+        220,
+        6,
+        182
+      ],
+      "conditional_recall": 0.6898989898989899,
+      "top_two": 898,
+      "true_probability": {
+        "n": 990,
+        "median": 0.8214593409437554,
+        "maximum": 0.9997191940558932,
+        "quartiles": [
+          0.2833649383968132,
+          0.9494865932986636
+        ]
+      },
+      "absolute_offset_ms": {
+        "n": 990,
+        "median": 2.583225248599774,
+        "maximum": 95.63337656720705,
+        "quartiles": [
+          1.2889105058775385,
+          4.5503674880365
+        ]
+      },
+      "false_call_probability": {
+        "n": 1240,
+        "median": 0.8427433538012417,
+        "maximum": 0.9999109400719,
+        "quartiles": [
+          0.6491540540729893,
+          0.9436355138943107
+        ]
+      },
+      "eligible": 18,
+      "zero_hits": 8,
+      "largest_support": 591,
+      "largest_hits": 448,
+      "patient_recall": {
+        "n": 18,
+        "median": 0.2777777777777778,
+        "maximum": 0.8268156424581006,
+        "quartiles": [
+          0.0,
+          0.4263392857142857
+        ]
+      },
+      "absent_draws": 0,
+      "delete_recall_range": [
+        0.5788177339901478,
+        0.7210103329506314
+      ]
+    },
+    "F": {
+      "support": 154,
+      "matched": 146,
+      "missed": 8,
+      "true_row": [
+        70,
+        6,
+        22,
+        48,
+        8
+      ],
+      "predicted_column": [
+        648,
+        2,
+        336,
+        48,
+        34
+      ],
+      "conditional_recall": 0.3287671232876712,
+      "top_two": 57,
+      "true_probability": {
+        "n": 146,
+        "median": 0.0007727036285453217,
+        "maximum": 1.0,
+        "quartiles": [
+          6.728128477089655e-06,
+          0.9980819623631941
+        ]
+      },
+      "absolute_offset_ms": {
+        "n": 146,
+        "median": 14.299610894966008,
+        "maximum": 39.62386511022942,
+        "quartiles": [
+          8.571119757931456,
+          21.88175529612124
+        ]
+      },
+      "false_call_probability": {
+        "n": 1020,
+        "median": 0.9999988218282668,
+        "maximum": 1.0,
+        "quartiles": [
+          0.9309924248983853,
+          0.9999999998406005
+        ]
+      },
+      "eligible": 10,
+      "zero_hits": 6,
+      "largest_support": 56,
+      "largest_hits": 34,
+      "patient_recall": {
+        "n": 10,
+        "median": 0.0,
+        "maximum": 1.0,
+        "quartiles": [
+          0.0,
+          0.359375
+        ]
+      },
+      "absent_draws": 0,
+      "delete_recall_range": [
+        0.14285714285714285,
+        0.4056603773584906
+      ]
+    }
+  },
+  "eeg": {
+    "chb_oof": {
+      "records": 30,
+      "events": 21,
+      "raw_gate": 20,
+      "adaptive_gate": 20,
+      "consecutive_inside": 20,
+      "detected": 20,
+      "expanded_gate": 20,
+      "scores": {
+        "decision": {
+          "n": 364,
+          "median": 0.8437459696841574,
+          "maximum": 0.9835919820272296,
+          "quartiles": [
+            0.3074233609273539,
+            0.9672952746925083
+          ],
+          "above_gate": 249
+        },
+        "contained": {
+          "n": 349,
+          "median": 0.872015845536623,
+          "maximum": 0.9835919820272296,
+          "quartiles": [
+            0.43654425274447856,
+            0.9728003337513673
+          ],
+          "above_gate": 252
+        },
+        "nearby": {
+          "n": 1212,
+          "median": 0.0332597329077924,
+          "maximum": 0.983250716191196,
+          "quartiles": [
+            0.016824356936749784,
+            0.10357011714293382
+          ],
+          "above_gate": 132
+        },
+        "expanded": {
+          "n": 574,
+          "median": 0.5167582223101095,
+          "maximum": 0.9835919820272296,
+          "quartiles": [
+            0.05688902444704875,
+            0.9313394794083318
+          ],
+          "above_gate": 289
+        }
+      },
+      "event_minus_nearby": {
+        "n": 21,
+        "median": 0.698819323493518,
+        "maximum": 0.9238263009448305,
+        "quartiles": [
+          0.42434769237952014,
+          0.8369989249072436
+        ]
+      },
+      "positive_contrasts": 20
+    },
+    "siena": {
+      "records": 4,
+      "events": 4,
+      "raw_gate": 0,
+      "adaptive_gate": 0,
+      "consecutive_inside": 0,
+      "detected": 0,
+      "expanded_gate": 0,
+      "scores": {
+        "decision": {
+          "n": 63,
+          "median": 0.04514389520977468,
+          "maximum": 0.4910176553292089,
+          "quartiles": [
+            0.028799747221935477,
+            0.09429464255359493
+          ],
+          "above_gate": 0
+        },
+        "contained": {
+          "n": 61,
+          "median": 0.04514389520977468,
+          "maximum": 0.4910176553292089,
+          "quartiles": [
+            0.029199663336576,
+            0.09713061495323441
+          ],
+          "above_gate": 0
+        },
+        "nearby": {
+          "n": 236,
+          "median": 0.03169311852910121,
+          "maximum": 0.5281165880648268,
+          "quartiles": [
+            0.01857067340476363,
+            0.05266729058618674
+          ],
+          "above_gate": 1
+        },
+        "expanded": {
+          "n": 103,
+          "median": 0.03766202065634136,
+          "maximum": 0.4910176553292089,
+          "quartiles": [
+            0.024600276335967404,
+            0.07057333776778354
+          ],
+          "above_gate": 0
+        }
+      },
+      "event_minus_nearby": {
+        "n": 4,
+        "median": 0.009509265768747851,
+        "maximum": 0.04574525558102686,
+        "quartiles": [
+          0.004511905660940304,
+          0.021405375918434996
+        ]
+      },
+      "positive_contrasts": 4
+    },
+    "ictal_features": {
+      "log_rms_mean": {
+        "source": {
+          "n": 349,
+          "median": 4.5889281569749025,
+          "maximum": 5.563314249578591,
+          "quartiles": [
+            4.190648457138092,
+            4.957530906152627
+          ]
+        },
+        "target": {
+          "n": 61,
+          "median": 3.0549603517248083,
+          "maximum": 4.023274101401412,
+          "quartiles": [
+            2.7122299970814274,
+            3.3258059604192143
+          ]
+        },
+        "source_bounds": [
+          2.9276864518690933,
+          5.5269794488825505
+        ],
+        "below": 24,
+        "above": 0
+      },
+      "hjorth_mobility_mean": {
+        "source": {
+          "n": 349,
+          "median": 0.36568966222556354,
+          "maximum": 1.1781343766531975,
+          "quartiles": [
+            0.2503933863446966,
+            0.4849681051504305
+          ]
+        },
+        "target": {
+          "n": 61,
+          "median": 0.5019929398672419,
+          "maximum": 0.8878735547926063,
+          "quartiles": [
+            0.3947776497082208,
+            0.6367580124514897
+          ]
+        },
+        "source_bounds": [
+          0.13407514078445382,
+          0.961450710390749
+        ],
+        "below": 0,
+        "above": 0
+      },
+      "beta_rel_mean": {
+        "source": {
+          "n": 349,
+          "median": 0.060038416764080026,
+          "maximum": 0.32156431999637025,
+          "quartiles": [
+            0.02585349616035794,
+            0.11793891614130876
+          ]
+        },
+        "target": {
+          "n": 61,
+          "median": 0.10451195438034709,
+          "maximum": 0.2982494616169358,
+          "quartiles": [
+            0.0868455483839704,
+            0.15847924690177098
+          ]
+        },
+        "source_bounds": [
+          0.003479955896704355,
+          0.2674176800797535
+        ],
+        "below": 0,
+        "above": 1
+      },
+      "spatial_ll_ratio": {
+        "source": {
+          "n": 349,
+          "median": 1.9214389173969022,
+          "maximum": 5.924122331139311,
+          "quartiles": [
+            1.6103318151597124,
+            2.2555211317342336
+          ]
+        },
+        "target": {
+          "n": 61,
+          "median": 2.2750578951834353,
+          "maximum": 20.370643592367458,
+          "quartiles": [
+            1.77043898639901,
+            3.599864906021944
+          ]
+        },
+        "source_bounds": [
+          1.236720620313566,
+          4.875920837856926
+        ],
+        "below": 0,
+        "above": 12
+      }
+    },
+    "channel_frames": 71136,
+    "constant_channel_frames": 0,
+    "rail_samples": 156,
+    "digital_samples": 145686528
+  }
+}

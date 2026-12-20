@@ -3,19 +3,23 @@ import numpy as np
 from sklearn.metrics import roc_auc_score
 
 from .metrics import compute_metrics
+from .probabilities import align_predict_proba
 
 
-def _normalize_binary_proba(proba, n_samples, name="proba"):
+def _normalize_binary_proba(proba, n_samples, name="proba", classes=None):
+    """Supply classes for unordered columns. Legacy vectors are scores of label 1."""
     if proba is None:
         return None
     arr = np.asarray(proba, dtype=float)
+    if classes is not None:
+        return align_predict_proba(arr, classes, [0, 1], n_rows=n_samples)[:, 1]
     if len(arr) != n_samples:
         raise ValueError(f"Length mismatch: {name} has {len(arr)} rows, y_true has {n_samples}.")
     if arr.ndim == 1:
         return arr
     if arr.ndim == 2:
         if arr.shape[1] == 2:
-            return arr[:, 1]
+            return align_predict_proba(arr, [0, 1], [0, 1], n_rows=n_samples)[:, 1]
         if arr.shape[1] == 1:
             return arr[:, 0]
     raise ValueError(
@@ -23,11 +27,13 @@ def _normalize_binary_proba(proba, n_samples, name="proba"):
     )
 
 
-def _normalize_proba(proba, task, n_samples, name="proba"):
+def _normalize_proba(proba, task, n_samples, name="proba", classes=None):
     if proba is None:
         return None
     if task == "binary":
-        return _normalize_binary_proba(proba, n_samples, name=name)
+        return _normalize_binary_proba(proba, n_samples, name=name, classes=classes)
+    if classes is not None:
+        raise ValueError("Explicit probability order applies only to binary bootstrap AUC")
     arr = np.asarray(proba, dtype=float)
     if len(arr) != n_samples:
         raise ValueError(f"Length mismatch: {name} has {len(arr)} rows, y_true has {n_samples}.")
@@ -206,12 +212,13 @@ def bootstrap_metric_ci(
     n_boot=1000,
     ci=0.95,
     seed=42,
+    proba_classes=None,
 ):
-    """Compute percentile bootstrap CIs (clustered by `groups` when provided)."""
+    """Clustered percentile CIs. Binary matrices default to ordered [0, 1]."""
     y_arr, pred_arr, groups_arr = _validate_boot_args(
         y_true, pred, groups, task, n_boot, ci
     )
-    proba_use = _normalize_proba(proba, task, len(y_arr), name="proba")
+    proba_use = _normalize_proba(proba, task, len(y_arr), classes=proba_classes)
 
     resolved_labels, resolved_macro, label_to_idx, macro_idx, y_idx, [p_idx] = (
         _resolve_labels_and_indices(y_arr, [pred_arr], task, labels, macro_labels)
@@ -328,6 +335,8 @@ def paired_bootstrap_diff(
     n_boot=1000,
     ci=0.95,
     seed=42,
+    proba_a_classes=None,
+    proba_b_classes=None,
 ):
     """Paired bootstrap CI and two-sided p-value for metric(B) - metric(A)."""
     y_arr, pred_a_arr, groups_arr = _validate_boot_args(
@@ -338,8 +347,8 @@ def paired_bootstrap_diff(
         raise ValueError(
             f"Length mismatch: pred_b has {len(pred_b_arr)} rows, y_true has {len(y_arr)}."
         )
-    proba_a_use = _normalize_proba(proba_a, task, len(y_arr), name="proba_a")
-    proba_b_use = _normalize_proba(proba_b, task, len(y_arr), name="proba_b")
+    proba_a_use = _normalize_proba(proba_a, task, len(y_arr), "proba_a", proba_a_classes)
+    proba_b_use = _normalize_proba(proba_b, task, len(y_arr), "proba_b", proba_b_classes)
 
     if metric == "roc_auc":
         if task != "binary":

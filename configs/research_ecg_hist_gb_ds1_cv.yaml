@@ -1,0 +1,25 @@
+# Fixed before calibration. The grouped iteration search is a separate study.
+experiment: ecg_hist_gb_group_safe_ds1_cv
+task: multiclass
+labels: [0, 1, 2, 3]
+macro_labels: [0, 1, 2]
+dataset:
+  name: mitbih
+  params:
+    subset: DS1
+    use_cache: false
+features:
+  - name: ecg_beat_rich
+model:
+  name: hist_gb
+  params:
+    class_weight: balanced
+    early_stopping: false
+    max_iter: 25
+    random_state: 42
+cv:
+  n_splits: 5
+  grouped: true
+  seed: 42
+output_dir: outputs/part1b
+require_new_output: true

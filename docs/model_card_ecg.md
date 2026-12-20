@@ -4,9 +4,11 @@ Back to [README](../README.md) · [Detailed ECG Results](ECG.md) · [Limitations
 
 ## Intended use
 
-Research and educational benchmarking of inter-patient AAMI heartbeat arrhythmia
-classification on MIT-BIH (`DS1 -> DS2` patient-disjoint split), plus unseen
-`DS2` beat inspection in `app/streamlit_app.py`.
+Research and educational benchmarking of AAMI beat classification and local
+beat inspection. The conventional DS1 → DS2 split shares one subject across
+records 201 and 202. [Strict evaluation](ECG_STRICT.md) retains DS1 and
+tests 21 unseen subjects. HistGB N/S/V macro-F1 is 0.6987 on that subset.
+All historical DS2 tables and plots below use the original 22 test records.
 
 ## NOT intended use
 
@@ -14,7 +16,7 @@ classification on MIT-BIH (`DS1 -> DS2` patient-disjoint split), plus unseen
 - Do not use for clinical ECG diagnosis, arrhythmia screening, automated alert
   triage, or patient care decisions.
 - Especially **unsuitable for supraventricular ectopic (Class S) screening** in
-  clinical practice, where unseen-patient F1 remains low (`0.1879` for the
+  clinical practice, where conventional DS2 F1 remains low (`0.1879` for the
   saved `HistGradientBoosting` demo bundle; `0.3179` for Hybrid 1D CNN).
 
 ## Data
@@ -23,10 +25,10 @@ classification on MIT-BIH (`DS1 -> DS2` patient-disjoint split), plus unseen
   `360 Hz`, primary lead `MLII` with optional complementary precordial lead
   `'V1'`/`'V2'`/`'V4'`/`'V5'` via `extra_leads=["secondary"]`).
 - **Exclusions & split:** 44 non-paced records (4 paced records `102`, `104`,
-  `107`, `217` excluded per AAMI), partitioned strictly by patient per de Chazal
-  et al. (2004):
+  `107`, `217` excluded per AAMI), partitioned by record per de Chazal
+  et al. (2004). There are 43 distinct subjects across the two sets.
   - `DS1` (22 patients, **50,969** beats): `101, 106, 108, 109, 112, 114, 115, 116, 118, 119, 122, 124, 201, 203, 205, 207, 208, 209, 215, 220, 223, 230`
-  - `DS2` (22 unseen patients, **49,661** beats): `100, 103, 105, 111, 113, 117, 121, 123, 200, 202, 210, 212, 213, 214, 219, 221, 222, 228, 231, 232, 233, 234`
+  - `DS2` (22 subjects, 21 unseen, **49,661** beats): `100, 103, 105, 111, 113, 117, 121, 123, 200, 202, 210, 212, 213, 214, 219, 221, 222, 228, 231, 232, 233, 234`
 - **AAMI classes (`N, S, V, F`; `Q`/unclassifiable dropped):**
 
 | Split | Patients | Total beats | N (0) | S (1) | V (2) | F (3) |
@@ -52,11 +54,11 @@ classification on MIT-BIH (`DS1 -> DS2` patient-disjoint split), plus unseen
     points (`shape_0..shape_39`).
   - `ECGBeatRichFeatures` (**90 features**): 57 base + 10 local rhythm /
     prematurity context features (`ECGRhythmFeatures`, `local_window=11`) + 23
-    per-patient median template & P/QRS/ST-T regional morphology features
+    per-record median template & P/QRS/ST-T regional morphology features
     (`tmpl_*`, `p_*`, `qrs_*`, `stt_*`, `resid_0..resid_8`).
   - `SignalWaveformFeatures` + `ECGRhythmFeatures` (**2ch × 200 + 15 RR**, or
     **4ch × 200 + 15 RR** with `extra_leads=["secondary"]`):
-    median-centered beat waveform(s) and per-patient median residual channel(s)
+    median-centered beat waveform(s) and per-record median residual channel(s)
     standardized inside the training fold only, paired with 15 rhythm features.
   - `ECGBeatDualRichFeatures` (**171 features**, `configs/ecg_rf_dual_rich.yaml`):
     90 Lead-1 rich features + 75 Lead-2 morphology/shape/template features +
@@ -69,12 +71,15 @@ classification on MIT-BIH (`DS1 -> DS2` patient-disjoint split), plus unseen
 - **`logreg`:** `StandardScaler` + `LogisticRegression(max_iter=1000, class_weight="balanced")`.
 - **`hist_gb` balanced (`configs/ecg_hist_gb_rich*.yaml`):**
   `HistGradientBoostingClassifier(class_weight="balanced", random_state=42)`.
-  Saved DS1-only demo bundle: `models/ecg_hist_gb_rich_ds1_cv.joblib`.
+  Historical fits use automatic sample-level stopping. The DS1 demo
+  configuration is associated with `models/ecg_hist_gb_rich_ds1_cv.joblib`.
+  The legacy bundle lacks verifiable training provenance.
 - **Hybrid 1D CNN (`configs/ecg_cnn.yaml`, `configs/ecg_cnn_dual.yaml`, `configs/ecg_cnn_calibrated.yaml`):**
   `TorchCNN1DClassifier` combining 2- or 4-channel `Conv1d` + `BatchNorm1d` +
   `ReLU` + `MaxPool1d` + `AdaptiveAvgPool1d` with a 2-layer MLP on standardized
-  15 rhythm features (`epochs=15`, `batch_size=256`, `lr=0.002`, group-aware
-  internal early stopping). Stage B calibrated variants wrap classifiers in
+  15 rhythm features (`epochs=15`, `batch_size=256`, `lr=0.002`). Current
+  training isolates subjects during stopping or disables validation explicitly
+  if a safe split is impossible. Stage B calibrated variants wrap classifiers in
   `GroupAwareCalibratedClassifier` (group-aware internal CV sigmoid calibration
   fitted strictly inside DS1) and DS1-tuned `decision_weights`.
 
@@ -82,12 +87,13 @@ classification on MIT-BIH (`DS1 -> DS2` patient-disjoint split), plus unseen
 
 - **Model development / weight selection:** 5-fold patient-grouped CV
   (`StratifiedGroupKFold`, `seed=42`) strictly inside `DS1` (22 patients).
-- **Final holdout evaluation:** Train once on all 22 `DS1` patients (`50,969`
-  beats) and evaluate once on unseen `DS2` patients (`22` patients, `49,661` beats).
+- **Conventional holdout** — Fit on 22 DS1 records (50,969 beats) and score
+  22 DS2 records (49,661 beats). Record 202 shares a subject with DS1.
 - **`macro_labels = [0, 1, 2]` (N, S, V):** Fusion beats (F) make up under 1%
   of DS1 (`414 / 50,969`, 0.81%), and ~90% of DS1 F beats (`372 / 414`) come from
-  a single patient (record 208), so patient-generalizable F prediction is not
-  feasible from these counts.
+  a single patient (record 208). This limits evidence for F generalization.
+  The historical zero F weight was influenced by previous DS2 observations.
+  The DS1 search optimized the other weights conditional on this policy.
 
 ## Results
 
@@ -100,7 +106,7 @@ classification on MIT-BIH (`DS1 -> DS2` patient-disjoint split), plus unseen
 | `ecg_rf` (90 rich) | `configs/ecg_rf_rich_ds1_cv.yaml` | 0.9339 ± 0.0437 | 0.7335 ± 0.1339 | 0.9648 ± 0.0265 | 0.4170 ± 0.3449 | 0.8186 ± 0.1432 |
 | `hist_gb` balanced (90 rich) | `configs/ecg_hist_gb_rich_ds1_cv.yaml` | 0.9466 ± 0.0293 | 0.7562 ± 0.1237 | 0.9734 ± 0.0176 | 0.4294 ± 0.3410 | 0.8658 ± 0.0777 |
 
-### DS1 -> DS2 unseen-patient holdout
+### Conventional DS1 → DS2 holdout
 
 | Model & Features | Config | Accuracy | Macro-F1 (N, S, V) | F1 N (44,218) | F1 S (1,836) | F1 V (3,219) |
 |---|---|---:|---:|---:|---:|---:|
@@ -113,6 +119,10 @@ classification on MIT-BIH (`DS1 -> DS2` patient-disjoint split), plus unseen
 
 ### Stage B DS1 -> DS2 (second lead, calibration, DS1-tuned decision weights)
 
+These are historical conventional results. The archived DS1 tuning analysis
+re-split global OOF scores, creating an outer-fold dependency. The figure
+below predates the [corrected DS1 protocol](ECG_CALIBRATION.md).
+
 | Model & Stage B Addition | Config | Accuracy | Macro-F1 (N, S, V) | F1 N | F1 S | F1 V | DS2 ECE / ECE S |
 |---|---|---:|---:|---:|---:|---:|---|
 | `ecg_rf` dual-lead (`171 dual rich`) | `configs/ecg_rf_dual_rich.yaml` | 0.9450 | 0.7089 | 0.9708 | 0.2023 | 0.9536 | 0.0550 / 0.0249 |
@@ -124,18 +134,18 @@ classification on MIT-BIH (`DS1 -> DS2` patient-disjoint split), plus unseen
 
 ## Explainability
 
-![ECG overall macro-F1 importance on unseen DS2](explain_ecg_importance.png)
-![ECG Class S importance on unseen DS2](explain_ecg_class_S.png)
+![ECG overall macro-F1 importance on conventional DS2](explain_ecg_importance.png)
+![ECG Class S importance on conventional DS2](explain_ecg_class_S.png)
 
 Permutation importance (`n_repeats=5`, `seed=42`) was evaluated using the
-DS1-trained `HistGradientBoostingClassifier` bundle
-(`models/ecg_hist_gb_rich_ds1_cv.joblib`) across all `49,661` unseen `DS2` beats
+historical `HistGradientBoostingClassifier` bundle
+(`models/ecg_hist_gb_rich_ds1_cv.joblib`) on all 49,661 conventional DS2 beats
 (see [explain_summary.json](explain_summary.json)):
-- **Overall `[N, S, V]` macro-F1 (baseline `0.7031`):** Patient-normalized
+- **Overall `[N, S, V]` macro-F1 (baseline `0.7031`):** Record-normalized
   pre-beat timing `prev_rr_rel` is the single largest driver (`0.0368 ± 0.0009`
-  drop), followed by patient-template correlation `tmpl_corr` (`0.0128 ± 0.0014`)
-  and raw `prev_rr` (`0.0122 ± 0.0011`), confirming that combining rhythm
-  prematurity with patient-template deviation drives generalization across patients.
+  drop), followed by record-template correlation `tmpl_corr` (`0.0128 ± 0.0014`)
+  and raw `prev_rr` (`0.0122 ± 0.0011`). Both rhythm and morphology
+  contribute to this score.
 - **Class S (Supraventricular, baseline `F1 = 0.1879`):** Pre-beat interval
   shortening dominates Class S detection even more strongly — permuting
   `prev_rr_rel` drops Class S F1 by `0.1084 ± 0.0033` (more than half of its
@@ -147,7 +157,7 @@ DS1-trained `HistGradientBoostingClassifier` bundle
 
 ## Known limitations
 
-- **Class S remains weak on unseen patients:** The 57-feature RF baseline scores
+- **Class S remains weak on conventional DS2:** The 57-feature RF baseline scores
   `F1 = 0.1701` on DS2, the 90-feature models reach `0.1879–0.1970`, dual-lead
   `ecg_rf` reaches `0.2023`, and the calibrated Hybrid 1D CNN ensemble reaches
   `0.3280` (`precision 0.3092`, `recall 0.3491`, `macro_f1 0.7442`; uncalibrated
@@ -158,10 +168,12 @@ DS1-trained `HistGradientBoostingClassifier` bundle
 - **Offline record-level normalization assumption:** `ECGBeatFeatures`,
   `ECGRhythmFeatures`, `ECGBeatRichFeatures`, and
   `SignalWaveformFeatures(include_group_residual=True)` compute per-record
-  median R-R intervals, centered local R-R windows, and/or per-patient median
-  beat templates across all beats of each recording. Because DS1 and DS2 are
-  patient-disjoint there is zero inter-patient leakage, but the features assume
-  offline access to a patient's full recording rather than causal streaming.
+  median R-R intervals, centered local R-R windows, and/or per-record median
+  templates. These require offline recording context. Conventional DS2 shares
+  a subject with DS1. [DS2_STRICT](ECG_STRICT.md) excludes record 202.
+  Historical class F weight design was informed by DS2 results. The strict
+  subset is internal. Part 1B changes development procedures only. No
+  newly calibrated model was tested on either DS2 population in that study.
 - **Class F exclusion:** Due to DS1 rarity (`414 / 50,969` beats, ~90% in
   record 208), class F is excluded from `macro_labels`.
 - **Single lead & annotated R-peaks:** Beats are segmented around ground-truth
@@ -172,10 +184,15 @@ DS1-trained `HistGradientBoostingClassifier` bundle
 
 Misclassifying ventricular (`V`) or supraventricular (`S`) beats as normal (`N`),
 or generating excessive false alarms on `N` beats, can cause missed arrhythmias or
-clinician alarm fatigue. Predicted scores are uncalibrated classifier outputs
-and must not be used for medical decisions.
+clinician alarm fatigue. Neither raw nor calibrated research scores have
+clinical validation. Do not use them for medical decisions.
 
 ## Reproduce
+
+For the paired comparison run `python scripts/eval_ecg_strict.py --models hist_gb --seed 42`.
+The historical commands below use the original protocols and output paths.
+Run them in a separate checkout if preserving prior figures or results.
+The export command requires an unused bundle path.
 
 ```bash
 python -m biomed.pipeline configs/ecg_hist_gb_rich_ds1_cv.yaml

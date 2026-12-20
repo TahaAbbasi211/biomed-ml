@@ -1,0 +1,492 @@
+{
+  "started_utc": "2026-12-18T14:34:00.193195+00:00",
+  "versions": {
+    "python": "3.12.10",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "joblib": "1.6.0",
+    "wfdb": "5.16.0"
+  },
+  "seed": 42,
+  "models": {
+    "hist_gb": {
+      "config": {
+        "experiment": "ecg_hist_gb_rich_ds1_ds2",
+        "task": "multiclass",
+        "labels": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "macro_labels": [
+          0,
+          1,
+          2
+        ],
+        "dataset": {
+          "name": "mitbih"
+        },
+        "features": [
+          {
+            "name": "ecg_beat_rich"
+          }
+        ],
+        "model": {
+          "name": "hist_gb",
+          "params": {
+            "class_weight": "balanced"
+          }
+        },
+        "evaluation": {
+          "type": "holdout",
+          "train_groups": "DS1",
+          "test_groups": "DS2"
+        },
+        "output_dir": "outputs"
+      },
+      "config_sha256": "ad01c67d452f88acb2b91a1f367c3af60167641db3b13275335d3b23b60cd41f",
+      "strict_experiment": "ecg_hist_gb_rich_ds1_ds2_strict",
+      "strict_config_sha256": "d2ac3537771b43f82a2dc249854b73c8ddca33e7036f1dca70dbf7be6d90f18c",
+      "training_mode": "One fresh DS1 fit, one complete DS2 prediction and frozen strict replay",
+      "protocols": {
+        "conventional_de_chazal": {
+          "split_audit": {
+            "protocol": "conventional_de_chazal",
+            "train": {
+              "record_ids": [
+                "101",
+                "106",
+                "108",
+                "109",
+                "112",
+                "114",
+                "115",
+                "116",
+                "118",
+                "119",
+                "122",
+                "124",
+                "201",
+                "203",
+                "205",
+                "207",
+                "208",
+                "209",
+                "215",
+                "220",
+                "223",
+                "230"
+              ],
+              "subject_ids": [
+                "mitbih_101",
+                "mitbih_106",
+                "mitbih_108",
+                "mitbih_109",
+                "mitbih_112",
+                "mitbih_114",
+                "mitbih_115",
+                "mitbih_116",
+                "mitbih_118",
+                "mitbih_119",
+                "mitbih_122",
+                "mitbih_124",
+                "mitbih_201_202",
+                "mitbih_203",
+                "mitbih_205",
+                "mitbih_207",
+                "mitbih_208",
+                "mitbih_209",
+                "mitbih_215",
+                "mitbih_220",
+                "mitbih_223",
+                "mitbih_230"
+              ],
+              "n_records": 22,
+              "n_subjects": 22,
+              "n_samples": 50969,
+              "class_counts": {
+                "N": 45824,
+                "S": 943,
+                "V": 3788,
+                "F": 414
+              }
+            },
+            "test": {
+              "record_ids": [
+                "100",
+                "103",
+                "105",
+                "111",
+                "113",
+                "117",
+                "121",
+                "123",
+                "200",
+                "202",
+                "210",
+                "212",
+                "213",
+                "214",
+                "219",
+                "221",
+                "222",
+                "228",
+                "231",
+                "232",
+                "233",
+                "234"
+              ],
+              "subject_ids": [
+                "mitbih_100",
+                "mitbih_103",
+                "mitbih_105",
+                "mitbih_111",
+                "mitbih_113",
+                "mitbih_117",
+                "mitbih_121",
+                "mitbih_123",
+                "mitbih_200",
+                "mitbih_201_202",
+                "mitbih_210",
+                "mitbih_212",
+                "mitbih_213",
+                "mitbih_214",
+                "mitbih_219",
+                "mitbih_221",
+                "mitbih_222",
+                "mitbih_228",
+                "mitbih_231",
+                "mitbih_232",
+                "mitbih_233",
+                "mitbih_234"
+              ],
+              "n_records": 22,
+              "n_subjects": 22,
+              "n_samples": 49661,
+              "class_counts": {
+                "N": 44218,
+                "S": 1836,
+                "V": 3219,
+                "F": 388
+              }
+            },
+            "record_overlap": [],
+            "subject_overlap": [
+              "mitbih_201_202"
+            ],
+            "affected_record_ids": [
+              "201",
+              "202"
+            ],
+            "n_records": 44,
+            "n_subjects": 43,
+            "n_unseen_test_subjects": 21,
+            "patient_disjoint": false
+          },
+          "metrics": {
+            "accuracy": 0.937012947785989,
+            "balanced_accuracy": 0.6308106033589681,
+            "macro_f1_nsv": 0.7031057199460465,
+            "macro_f1_nsvf": 0.6550722366679989,
+            "per_class": {
+              "N": {
+                "precision": 0.9616340235030778,
+                "recall": 0.9715726627165407,
+                "f1": 0.9665777957769454
+              },
+              "S": {
+                "precision": 0.21174863387978143,
+                "recall": 0.16884531590413943,
+                "f1": 0.18787878787878787
+              },
+              "V": {
+                "precision": 0.9471271393643031,
+                "recall": 0.9627213420316869,
+                "f1": 0.9548605761824064
+              },
+              "F": {
+                "precision": 0.652,
+                "recall": 0.42010309278350516,
+                "f1": 0.5109717868338558
+              }
+            },
+            "class_order": [
+              "N",
+              "S",
+              "V",
+              "F"
+            ],
+            "confusion_matrix": [
+              [
+                42961,
+                1101,
+                108,
+                48
+              ],
+              [
+                1493,
+                310,
+                33,
+                0
+              ],
+              [
+                29,
+                52,
+                3099,
+                39
+              ],
+              [
+                192,
+                1,
+                32,
+                163
+              ]
+            ]
+          }
+        },
+        "strict_patient_disjoint": {
+          "split_audit": {
+            "protocol": "strict_patient_disjoint",
+            "train": {
+              "record_ids": [
+                "101",
+                "106",
+                "108",
+                "109",
+                "112",
+                "114",
+                "115",
+                "116",
+                "118",
+                "119",
+                "122",
+                "124",
+                "201",
+                "203",
+                "205",
+                "207",
+                "208",
+                "209",
+                "215",
+                "220",
+                "223",
+                "230"
+              ],
+              "subject_ids": [
+                "mitbih_101",
+                "mitbih_106",
+                "mitbih_108",
+                "mitbih_109",
+                "mitbih_112",
+                "mitbih_114",
+                "mitbih_115",
+                "mitbih_116",
+                "mitbih_118",
+                "mitbih_119",
+                "mitbih_122",
+                "mitbih_124",
+                "mitbih_201_202",
+                "mitbih_203",
+                "mitbih_205",
+                "mitbih_207",
+                "mitbih_208",
+                "mitbih_209",
+                "mitbih_215",
+                "mitbih_220",
+                "mitbih_223",
+                "mitbih_230"
+              ],
+              "n_records": 22,
+              "n_subjects": 22,
+              "n_samples": 50969,
+              "class_counts": {
+                "N": 45824,
+                "S": 943,
+                "V": 3788,
+                "F": 414
+              }
+            },
+            "test": {
+              "record_ids": [
+                "100",
+                "103",
+                "105",
+                "111",
+                "113",
+                "117",
+                "121",
+                "123",
+                "200",
+                "210",
+                "212",
+                "213",
+                "214",
+                "219",
+                "221",
+                "222",
+                "228",
+                "231",
+                "232",
+                "233",
+                "234"
+              ],
+              "subject_ids": [
+                "mitbih_100",
+                "mitbih_103",
+                "mitbih_105",
+                "mitbih_111",
+                "mitbih_113",
+                "mitbih_117",
+                "mitbih_121",
+                "mitbih_123",
+                "mitbih_200",
+                "mitbih_210",
+                "mitbih_212",
+                "mitbih_213",
+                "mitbih_214",
+                "mitbih_219",
+                "mitbih_221",
+                "mitbih_222",
+                "mitbih_228",
+                "mitbih_231",
+                "mitbih_232",
+                "mitbih_233",
+                "mitbih_234"
+              ],
+              "n_records": 21,
+              "n_subjects": 21,
+              "n_samples": 47527,
+              "class_counts": {
+                "N": 42159,
+                "S": 1781,
+                "V": 3200,
+                "F": 387
+              }
+            },
+            "record_overlap": [],
+            "subject_overlap": [],
+            "affected_record_ids": [],
+            "n_records": 43,
+            "n_subjects": 43,
+            "n_unseen_test_subjects": 21,
+            "patient_disjoint": true
+          },
+          "metrics": {
+            "accuracy": 0.9374881646222147,
+            "balanced_accuracy": 0.6263676586185144,
+            "macro_f1_nsv": 0.6987382715557864,
+            "macro_f1_nsvf": 0.6577170700034735,
+            "per_class": {
+              "N": {
+                "precision": 0.9600271319642607,
+                "recall": 0.973576223344956,
+                "f1": 0.9667542072474179
+              },
+              "S": {
+                "precision": 0.20489296636085627,
+                "recall": 0.15047725996631106,
+                "f1": 0.17351893816769182
+              },
+              "V": {
+                "precision": 0.9491682070240296,
+                "recall": 0.9628125,
+                "f1": 0.9559416692522494
+              },
+              "F": {
+                "precision": 0.7397260273972602,
+                "recall": 0.4186046511627907,
+                "f1": 0.5346534653465347
+              }
+            },
+            "class_order": [
+              "N",
+              "S",
+              "V",
+              "F"
+            ],
+            "confusion_matrix": [
+              [
+                41045,
+                988,
+                108,
+                18
+              ],
+              [
+                1488,
+                268,
+                25,
+                0
+              ],
+              [
+                29,
+                51,
+                3081,
+                39
+              ],
+              [
+                192,
+                1,
+                32,
+                162
+              ]
+            ]
+          }
+        }
+      },
+      "strict_minus_conventional": {
+        "accuracy": 0.00047521683622575583,
+        "balanced_accuracy": -0.004442944740453703,
+        "macro_f1_nsv": -0.0043674483902601535,
+        "macro_f1_nsvf": 0.0026448333354746056,
+        "per_class": {
+          "N": {
+            "precision": -0.0016068915388171012,
+            "recall": 0.002003560628415224,
+            "f1": 0.00017641147047253725
+          },
+          "S": {
+            "precision": -0.006855667518925163,
+            "recall": -0.018368055937828365,
+            "f1": -0.014359849711096051
+          },
+          "V": {
+            "precision": 0.0020410676597264477,
+            "recall": 9.115796831304923e-05,
+            "f1": 0.0010810930698430532
+          },
+          "F": {
+            "precision": 0.08772602739726021,
+            "recall": -0.0014984416207144413,
+            "f1": 0.023681678512678883
+          }
+        }
+      },
+      "verification": {
+        "identical_training_samples": true,
+        "shared_samples": 47527,
+        "identical_retained_features": true,
+        "prediction_mismatches": 0,
+        "n_features": 90,
+        "excluded_records": [
+          "202"
+        ],
+        "excluded_samples": 2134,
+        "excluded_classes": {
+          "N": 2059,
+          "S": 55,
+          "V": 19,
+          "F": 1
+        }
+      },
+      "elapsed_seconds": 26.006
+    }
+  },
+  "limitations": [
+    "The changed test population does not identify a causal leakage effect.",
+    "DS2 influenced the historical F-weight decision. This is internal validation.",
+    "Full-record context and annotated peaks are retrospective.",
+    "Calibration, selection and internal stopping remain under review for Part 1B."
+  ]
+}

@@ -2,6 +2,10 @@
 
 Back to [README](../README.md) · [ECG Model Card](model_card_ecg.md) · [Limitations](LIMITATIONS.md)
 
+The [causal pilot](CAUSAL_SIGNALS.md) evaluates MLII beat localization on
+DS1 separately. The classification results below use reference annotations
+and future context.
+
 ## Results: ECG arrhythmia classification (MIT-BIH)
 
 Single-lead ECG beats from the MIT-BIH Arrhythmia Database (360 Hz, 44
@@ -11,15 +15,19 @@ R peaks (90 samples before, 110 after, plus pre/post R-R intervals), assigned
 AAMI labels N, S, V, F (Q/unclassifiable dropped), and evaluated with either:
 - 57 baseline features (`ECGBeatFeatures`),
 - 90 extended physiological features (`ECGBeatRichFeatures`: 57 base + 10 local
-  rhythm/prematurity features + 23 patient-median template & P/QRS/ST-T regional
+  rhythm/prematurity features + 23 record-median template & P/QRS/ST-T regional
   morphology features), or
 - a 2-channel Hybrid 1D CNN + 15 rhythm-context features (`SignalWaveformFeatures`
-  with beat waveform and per-patient median residual channel + `ECGRhythmFeatures`,
+  with beat waveform and per-record median residual channel + `ECGRhythmFeatures`,
   `configs/ecg_cnn.yaml`).
 
-Evaluation follows the inter-patient split of de Chazal et al. (2004): train on
-DS1 (22 patients, 50,969 beats) and evaluate once on unseen DS2 patients (22
-patients, 49,661 beats).
+The historical de Chazal et al. (2004) partition is record-disjoint. DS1
+has 22 subjects. Conventional DS2 has 22 subjects, including one shared
+with DS1 via records 201 and 202. [Strict evaluation](ECG_STRICT.md)
+keeps DS1 and tests 21 unseen subjects after excluding 202. The historical
+DS2 figures and holdout tables below use all 22 test records.
+[Part 1B](ECG_CALIBRATION.md) reports a separate grouped DS1 calibration
+study and documents patient-safe stopping and iteration selection.
 
 ![Example ECG beats](ecg_beats.png)
 
@@ -27,12 +35,13 @@ patients, 49,661 beats).
 |---|---:|---:|---:|---:|---:|---:|
 | DS1 (train / CV) | 22 | 50,969 | 45,824 | 943 | 3,788 | 414 |
 | DS2 (test holdout) | 22 | 49,661 | 44,218 | 1,836 | 3,219 | 388 |
+| DS2_STRICT (internal test) | 21 | 47,527 | 42,159 | 1,781 | 3,200 | 387 |
 
 **Why class F is excluded from `macro_labels`:** Fusion beats (F) make up under
 1% of DS1 (`414 / 50,969`, 0.81%), and ~90% of DS1 F beats (`372 / 414`) come
-from a single patient (record 208). Because patient-generalizable F prediction
-is not feasible from these counts, `macro_labels` is set to `[0, 1, 2]` (N, S, V)
-across all MIT-BIH configs.
+from a single patient (record 208). This limits evidence about new patients.
+We keep the historical N/S/V average for comparison. Part 1B reports
+all four classes and the four-class average as well.
 
 ### DS1 patient-grouped cross-validation
 
@@ -53,9 +62,10 @@ from `0.6510 ± 0.1585` to `0.7562 ± 0.1237`:
 The per-class decision weights `[1.0, 1.0, 0.75, 0.0]` (for N, S, V, F) in
 `configs/ecg_rf.yaml` were selected on DS1 using patient-grouped 5-fold CV
 (`StratifiedGroupKFold`, seed 42) via `scripts/select_ecg_weights.py`
-(`docs/ecg_weights_ds1.json`). The script writes to
-`outputs/ecg_weights_ds1.json`, and the generated file was copied to
-`docs/ecg_weights_ds1.json`. While the weight-selection script uses DS1 only,
+(`docs/ecg_weights_ds1.json`). **Correction to the archived JSON** — Its
+`f_weight_rationale` incorrectly dates the zero-weight policy to before DS2
+exposure. New runs write to unique directories under `outputs/part1b/`.
+While the weight-selection script uses DS1 only,
 the decision to fix `F = 0` was originally made earlier after seeing DS2
 behaviour in a previous project, and the current justification
 (`414 / 50,969` F beats in DS1, `372 / 414` from record 208) is based on DS1
@@ -69,7 +79,7 @@ out-of-fold `[N, S, V]` macro-F1 at `0.6487`. The five best weight vectors in
 deviation of macro-F1 is `0.1585`, the choice among neighbouring weights is
 not statistically meaningful.
 
-### Final DS2 evaluation (DS1 -> DS2 unseen-patient holdout)
+### Conventional DS1 → DS2 evaluation (one shared subject)
 
 | Model & Features | Config | Accuracy | Macro-F1 (N, S, V) | F1 N (44,218) | F1 S (1,836) | F1 V (3,219) |
 |---|---|---:|---:|---:|---:|---:|
@@ -102,15 +112,19 @@ and nearly doubles DS2 Class S F1 (`0.3179`, recall `0.4172`, precision `0.2568`
 
 Every non-paced MIT-BIH record provides `'MLII'` plus a second precordial lead
 (`'V1'` in 38/44 records; `'V2'`, `'V4'`, or `'V5'` in the remaining 6 records).
-`scripts/tune_ecg_class_s.py` evaluates dual-lead extraction (`MITBIHDataset`
-with `extra_leads=["secondary"]`, `ECGBeatDualRichFeatures` with 171 features),
-group-aware probability calibration (`GroupAwareCalibratedClassifier`), and
-DS1-only decision-weight tuning strictly on 5-fold DS1 OOF predictions
-(`docs/ecg_stage_b_ds1.json`), locking all weights before running DS2 once:
+The historical study included dual-lead extraction with 171 features,
+calibration and DS1 decision-weight tuning. **Correction to the archived
+`ecg_stage_b_ds1.json` and figure** — Re-splitting one global OOF matrix
+let outer subjects influence the base fits used to train calibration and
+decision rules. Rows called “Nested” below retain the original terminology
+and values for traceability. Treat them as dependent development scores.
+This problem concerns DS1 selection. The conventional DS2 rows are separate
+historical holdout results with the shared subject and design exposure noted
+above. The current `scripts/tune_ecg_class_s.py` rebuilds all inner fits.
 
 ![Stage B calibration and PR curves](ecg_stage_b_calibration_pr.png)
 
-#### DS1 5-fold OOF tuning & calibration summary
+#### Historical DS1 5-fold OOF tuning and calibration with known dependency
 
 | Model | Setting | Accuracy | Macro-F1 (N, S, V) | F1 S | Precision S | Recall S | ECE | ECE S | Brier |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -122,7 +136,7 @@ DS1-only decision-weight tuning strictly on 5-fold DS1 OOF predictions
 | `hist_gb` balanced (`90 rich`) | Nested sigmoid + `[1, 6, 1.5, 0]` | 0.9460 | 0.7537 | 0.3861 | 0.2807 | 0.6182 | 0.0094 | 0.0144 | 0.0812 |
 | `ecg_rf` (`171 dual rich`) | Raw OOF argmax | 0.9410 | 0.6996 | 0.2804 | 0.2494 | 0.3203 | 0.0711 | 0.0467 | 0.0960 |
 
-#### Stage B DS1 -> DS2 unseen-patient holdout
+#### Stage B DS1 → conventional DS2 holdout
 
 | Model & Stage B Addition | Config | Accuracy | Macro-F1 (N, S, V) | F1 N | F1 S | Precision S | Recall S | F1 V | DS2 ECE / ECE S |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---|
@@ -131,7 +145,7 @@ DS1-only decision-weight tuning strictly on 5-fold DS1 OOF predictions
 | Dual Hybrid 1D CNN (`4ch + 15 RR`, tuned) | `configs/ecg_cnn_dual.yaml` | 0.9256 | 0.7214 | 0.9597 | 0.2941 | 0.2684 | 0.3252 | 0.9105 | 0.0182 / 0.0536 |
 | Hybrid 1D CNN calibrated (`2ch + 15 RR`, ensemble) | `configs/ecg_cnn_calibrated.yaml` | 0.9337 | 0.7442 | 0.9640 | 0.3280 | 0.3092 | 0.3491 | 0.9405 | 0.0194 / 0.0189 |
 
-Key findings on unseen DS2 patients:
+Findings on conventional DS2 follow.
 - **Calibration + DS1-tuned weights on Hybrid 1D CNN (`configs/ecg_cnn_calibrated.yaml`)**
   achieves the highest DS2 accuracy among neural runs (`0.9337` vs. `0.9105`),
   highest DS2 `[N, S, V]` macro-F1 (`0.7442` vs. `0.7306`), highest DS2 Class S
@@ -142,7 +156,7 @@ Key findings on unseen DS2 patients:
   (`0.9450` vs. `0.9372` accuracy, `0.7089` vs. `0.7019` macro-F1, `0.2023` vs.
   `0.1970` Class S F1, `0.9536` vs. `0.9423` Class V F1), whereas the 4-channel
   Dual Hybrid CNN (`0.7214` macro-F1, `0.2941` Class S F1) suffers from
-  heterogeneous second leads (`V2`/`V4`/`V5` vs. `V1` in 6 of 44 patients).
+  heterogeneous second leads (`V2`/`V4`/`V5` vs. `V1` in 6 of 44 records).
 - **HistGB calibration (`configs/ecg_hist_gb_rich_calibrated.yaml`)** improves
   DS2 calibration (`ECE 0.0406 -> 0.0273`, `ECE_S 0.0467 -> 0.0312`, Brier
   `0.1105 -> 0.0907`) and Class V F1 (`0.9584`), with a small Class S gain

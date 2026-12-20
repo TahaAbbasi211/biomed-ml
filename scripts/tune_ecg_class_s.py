@@ -1,214 +1,58 @@
-"""Tune ECG Class S decision weights and calibration strictly on MIT-BIH DS1.
+"""Compatibility CLI for nested DS1 evaluation with the historical F=0 rule.
 
-The held-out test partition (DS2) is never loaded or inspected here. Fusion
-beats (class F, label 3) keep weight 0.0 fixed upfront (<1% of DS1 beats, ~90%
-from record 208). Evaluates dual-lead vs. single-lead models, group-aware
-probability calibration (temperature and Platt sigmoid scaling), and Class S
-decision-weight optimization on 5-fold patient-grouped DS1 OOF predictions.
+Prior DS2 exposure influenced this policy. No test recordings are used here.
+Use eval_ecg_calibration_nested.py for the positive-F research comparison.
 """
 import argparse
 import json
 import sys
 from pathlib import Path
+from uuid import uuid4
 
 import numpy as np
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.figure import Figure
 from sklearn.calibration import calibration_curve
-from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import average_precision_score, log_loss, precision_recall_curve
-from sklearn.model_selection import StratifiedGroupKFold
+from sklearn.metrics import precision_recall_curve
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
+from biomed import pipeline  # noqa: E402
+from biomed.data import SampleMetadata  # noqa: E402
 from biomed.datasets import MITBIHDataset  # noqa: E402
-from biomed.datasets.mitbih import DS1, DS2  # noqa: E402
-from biomed.evaluation import (  # noqa: E402
-    compute_metrics,
-    out_of_fold_proba_multiclass,
-)
-from biomed.features import (  # noqa: E402
-    CombinedFeatures,
-    ECGBeatDualRichFeatures,
-    ECGBeatRichFeatures,
-    ECGRhythmFeatures,
-    SignalWaveformFeatures,
-)
-from biomed.models import (  # noqa: E402
-    apply_temperature_scaling,
-    brier_score_multiclass,
-    build_model,
-    expected_calibration_error,
-    fit_temperature_scaling,
-)
-
-LABELS = [0, 1, 2, 3]
-MACRO_LABELS = [0, 1, 2]
-WS_GRID = [0.25, 0.4, 0.5, 0.65, 0.8, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0, 8.0, 12.0]
-WV_GRID = [0.5, 0.75, 1.0, 1.5, 2.0]
-WEIGHT_F = 0.0
+from biomed.datasets.mitbih import DS1, subject_ids_for  # noqa: E402
+from biomed.evaluation.calibration_cv import nested_calibration_cv, select_weights  # noqa: E402
+from biomed.evaluation.mitbih import validate_identities  # noqa: E402
+from biomed.models.calibrated import CalibrationMap  # noqa: E402
 
 
-def _norm_proba(proba, eps=1e-7):
-    p = np.clip(np.asarray(proba, dtype=float), eps, 1.0 - eps)
-    return p / p.sum(axis=1, keepdims=True)
+def analyze_oof_model(*args, **kwargs):
+    """Reject the old API because a global OOF matrix cannot establish independence."""
+    raise ValueError("Global OOF resplitting is unsafe. Use nested_calibration_cv with fresh fits.")
 
 
-def validate_ds1_only(groups):
-    """Ensure only DS1 groups are used and DS2 patients never appear."""
-    if groups is None:
-        raise ValueError("Patient groups are required for DS1 Stage B tuning.")
-    loaded = sorted(set(map(str, groups)))
-    ds2_overlap = sorted(set(loaded) & set(DS2))
-    if ds2_overlap:
-        raise ValueError(
-            f"DS2 records found in DS1-only Stage B tuning: {ds2_overlap}"
-        )
-    return loaded
-
-
-def _fit_apply_sigmoid_ovr(p_tr, y_tr, p_eval, labels=LABELS):
-    l_tr = np.log(_norm_proba(p_tr))
-    l_ev = np.log(_norm_proba(p_eval))
-    cal_tr = np.zeros((len(p_tr), len(labels)), dtype=float)
-    cal_ev = np.zeros((len(p_eval), len(labels)), dtype=float)
-    for col, cls in enumerate(labels):
-        y_bin = (y_tr == cls).astype(int)
-        if len(np.unique(y_bin)) < 2:
-            cal_tr[:, col] = p_tr[:, col]
-            cal_ev[:, col] = p_eval[:, col]
-        else:
-            lr = LogisticRegression(C=1e6, max_iter=1000)
-            lr.fit(l_tr[:, [col]], y_bin)
-            cal_tr[:, col] = lr.predict_proba(l_tr[:, [col]])[:, 1]
-            cal_ev[:, col] = lr.predict_proba(l_ev[:, [col]])[:, 1]
-    return cal_tr / cal_tr.sum(axis=1, keepdims=True), cal_ev / cal_ev.sum(axis=1, keepdims=True)
-
-
-def _select_best_weights(y, proba, ws_grid=WS_GRID, wv_grid=WV_GRID):
-    best_key = (-1.0, -1.0)
-    best_w = [1.0, 1.0, 1.0, WEIGHT_F]
-    best_m = None
-    for ws in ws_grid:
-        for wv in wv_grid:
-            w = np.array([1.0, float(ws), float(wv), WEIGHT_F], dtype=float)
-            pred = (proba * w).argmax(axis=1)
-            m = compute_metrics(
-                y, pred, task="multiclass", labels=LABELS, macro_labels=MACRO_LABELS
-            )
-            key = (float(m["macro_f1"]), float(m["f1_1"]))
-            if key > best_key:
-                best_key = key
-                best_w = [float(x) for x in w]
-                best_m = m
-    return best_w, best_m
-
-
-def _proba_metrics(y, proba):
-    p = _norm_proba(proba)
-    pred = p.argmax(axis=1)
-    m = compute_metrics(
-        y, pred, task="multiclass", labels=LABELS, macro_labels=MACRO_LABELS
-    )
-    return {
-        "accuracy": round(float(m["accuracy"]), 4),
-        "macro_f1": round(float(m["macro_f1"]), 4),
-        "f1_0": round(float(m["f1_0"]), 4),
-        "f1_1": round(float(m["f1_1"]), 4),
-        "precision_1": round(float(m["precision_1"]), 4),
-        "recall_1": round(float(m["recall_1"]), 4),
-        "f1_2": round(float(m["f1_2"]), 4),
-        "nll": round(float(log_loss(y, p, labels=LABELS)), 4),
-        "brier": round(float(brier_score_multiclass(y, p, labels=LABELS)), 4),
-        "ece": round(float(expected_calibration_error(y, p)), 4),
-        "ece_s": round(float(expected_calibration_error(y, p, class_index=1)), 4),
-        "ap_s": round(float(average_precision_score((y == 1).astype(int), p[:, 1])), 4),
-    }
-
-
-def analyze_oof_model(name, y, groups, p_oof, n_splits=5, seed=42):
-    """Evaluate raw, nested-calibrated, and weight-tuned metrics on DS1 OOF."""
-    y_arr = np.asarray(y)
-    g_arr = np.asarray(groups)
-    splits = list(
-        StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=seed)
-        .split(np.zeros(len(y_arr)), y_arr, g_arr)
-    )
-
-    nested_summary = {}
-    for method in ("none", "temperature", "sigmoid"):
-        nested_p = np.zeros_like(p_oof, dtype=float)
-        nested_pred = np.zeros_like(y_arr)
-        fold_weights = []
-        for tr, te in splits:
-            p_tr, y_tr = p_oof[tr], y_arr[tr]
-            p_te = p_oof[te]
-            if method == "temperature":
-                temp = fit_temperature_scaling(p_tr, y_tr)
-                p_tr_c = apply_temperature_scaling(p_tr, temp)
-                p_te_c = apply_temperature_scaling(p_te, temp)
-            elif method == "sigmoid":
-                p_tr_c, p_te_c = _fit_apply_sigmoid_ovr(p_tr, y_tr, p_te)
-            else:
-                p_tr_c, p_te_c = _norm_proba(p_tr), _norm_proba(p_te)
-
-            nested_p[te] = p_te_c
-            w_fold, _ = _select_best_weights(y_tr, p_tr_c)
-            fold_weights.append(w_fold)
-            nested_pred[te] = (p_te_c * np.asarray(w_fold)).argmax(axis=1)
-
-        m_tuned = compute_metrics(
-            y_arr, nested_pred, task="multiclass", labels=LABELS, macro_labels=MACRO_LABELS
-        )
-        nested_summary[method] = {
-            "argmax_metrics": _proba_metrics(y_arr, nested_p),
-            "tuned_metrics": {
-                "accuracy": round(float(m_tuned["accuracy"]), 4),
-                "macro_f1": round(float(m_tuned["macro_f1"]), 4),
-                "f1_0": round(float(m_tuned["f1_0"]), 4),
-                "f1_1": round(float(m_tuned["f1_1"]), 4),
-                "precision_1": round(float(m_tuned["precision_1"]), 4),
-                "recall_1": round(float(m_tuned["recall_1"]), 4),
-                "f1_2": round(float(m_tuned["f1_2"]), 4),
-            },
-            "fold_weights": fold_weights,
-        }
-
-    # Full-DS1 OOF calibration + locked weight selection (never touching DS2)
-    _, full_sig_p = _fit_apply_sigmoid_ovr(p_oof, y_arr, p_oof)
-    best_w_raw, best_m_raw = _select_best_weights(y_arr, _norm_proba(p_oof))
-    best_w_sig, best_m_sig = _select_best_weights(y_arr, full_sig_p)
-
-    return {
-        "model": name,
-        "raw_oof": _proba_metrics(y_arr, p_oof),
-        "full_sigmoid_oof": _proba_metrics(y_arr, full_sig_p),
-        "nested_cv": nested_summary,
-        "best_weights_raw": best_w_raw,
-        "best_raw_oof_tuned": {
-            "accuracy": round(float(best_m_raw["accuracy"]), 4),
-            "macro_f1": round(float(best_m_raw["macro_f1"]), 4),
-            "f1_1": round(float(best_m_raw["f1_1"]), 4),
-            "precision_1": round(float(best_m_raw["precision_1"]), 4),
-            "recall_1": round(float(best_m_raw["recall_1"]), 4),
-        },
-        "best_weights_sigmoid": best_w_sig,
-        "best_sigmoid_oof_tuned": {
-            "accuracy": round(float(best_m_sig["accuracy"]), 4),
-            "macro_f1": round(float(best_m_sig["macro_f1"]), 4),
-            "f1_1": round(float(best_m_sig["f1_1"]), 4),
-            "precision_1": round(float(best_m_sig["precision_1"]), 4),
-            "recall_1": round(float(best_m_sig["recall_1"]), 4),
-        },
-        "_p_raw": _norm_proba(p_oof),
-        "_p_sigmoid": full_sig_p,
-    }
+def _load(ds):
+    if isinstance(ds, MITBIHDataset):
+        X, y, meta = ds.load_with_metadata()
+        records = meta.record_ids
+        validate_identities(ds, meta, X, y, records)
+    else:
+        # Legacy injected synthetic datasets only. These IDs never describe WFDB annotations.
+        X, y, records = ds.load()
+        meta = None
+    if records is None or not set(records).issubset(DS1):
+        raise ValueError(f"DS1 only. DS2 or unknown records: {set([] if records is None else records) - set(DS1)}")
+    if meta is None:
+        pos = np.arange(len(y))
+        meta = SampleMetadata(subject_ids_for(records), records,
+                              np.char.add("fixture_", pos.astype(str)), pos)
+    return X, y, meta
 
 
 def plot_calibration_and_pr(model_results, y, out_path):
-    """Plot Class S DS1 OOF reliability diagram and Precision-Recall curves."""
+    """Plot Class S DS1 outer OOF reliability diagram and Precision-Recall curves."""
     y_s = (np.asarray(y) == 1).astype(int)
     fig = Figure(figsize=(11.5, 4.8))
     FigureCanvasAgg(fig)
@@ -234,7 +78,7 @@ def plot_calibration_and_pr(model_results, y, out_path):
         )
         ax_cal.plot(
             pp_c, pt_c, "s-", color=color, linewidth=1.8,
-            label=f"{label} sigmoid (ECE_S={res['full_sigmoid_oof']['ece_s']:.3f})",
+            label=f"{label} sigmoid (ECE_S={res['sigmoid_oof']['ece_s']:.3f})",
         )
     if not plotted_cal:
         first_k, res = next(iter(model_results.items()))
@@ -270,7 +114,7 @@ def plot_calibration_and_pr(model_results, y, out_path):
         baseline_rate, color="#718096", linestyle=":", linewidth=1.0,
         label=f"No-skill baseline ({baseline_rate:.3f})",
     )
-    ax_pr.set_title("Class S Precision-Recall (DS1 5-fold OOF)")
+    ax_pr.set_title("Class S Precision-Recall (DS1 outer OOF)")
     ax_pr.set_xlabel("Recall (Class S)")
     ax_pr.set_ylabel("Precision (Class S)")
     ax_pr.set_xlim(0.0, 1.02)
@@ -287,100 +131,60 @@ def plot_calibration_and_pr(model_results, y, out_path):
 
 
 def run_ds1_stage_b_tuning(models=("cnn_single", "cnn_dual", "hist_gb", "rf_dual"),
-                           n_splits=5, seed=42,
-                           dataset=None, dual_dataset=None,
-                           out_json=ROOT / "docs" / "ecg_stage_b_ds1.json",
-                           out_fig=ROOT / "docs" / "ecg_stage_b_calibration_pr.png"):
-    """Run DS1-only 5-fold OOF experiments, calibration, and weight selection."""
-    ds_single = MITBIHDataset(subset="DS1", as_batch=True) if dataset is None else dataset
-    X_single, y, g = ds_single.load()
-    ds1_groups = validate_ds1_only(g)
-
-    need_dual = any(m in ("cnn_dual", "rf_dual") for m in models)
-    if need_dual:
-        ds_dual = (
-            MITBIHDataset(subset="DS1", extra_leads=["secondary"], as_batch=True)
-            if dual_dataset is None
-            else dual_dataset
-        )
-        X_dual, y_d, g_d = ds_dual.load()
-        if not (np.array_equal(y, y_d) and np.array_equal(g, g_d)):
-            raise RuntimeError("Single-lead and dual-lead DS1 datasets do not align.")
-    else:
-        X_dual = None
-
-    raw_results = {}
+                           n_splits=5, seed=42, dataset=None, dual_dataset=None,
+                           out_json=None, out_fig=None):
+    """Evaluate the historical decision policy on newly generated nested predictions."""
+    dest = ROOT / "outputs" / "part1b" / f"stage_b_{uuid4().hex}"
+    path = Path(out_json) if out_json else dest / "stage_b.json"
+    figure = Path(out_fig) if out_fig else dest / "stage_b.png"
+    if path.exists() or figure.exists() or path.resolve() == figure.resolve():
+        raise FileExistsError("Choose fresh Stage B destinations")
+    single = _load(dataset if dataset is not None else MITBIHDataset(
+        subset="DS1", use_cache=False, as_batch=True))
+    _, y, meta = single
+    dual = None
+    if set(models) & {"cnn_dual", "rf_dual"}:
+        dual = _load(dual_dataset if dual_dataset is not None else MITBIHDataset(
+            subset="DS1", use_cache=False, extra_leads=["secondary"], as_batch=True))
+        if not (np.array_equal(y, dual[1]) and np.array_equal(meta.sample_ids, dual[2].sample_ids)
+                and np.array_equal(meta.record_ids, dual[2].record_ids)):
+            raise ValueError("DS1 leads do not align")
+    configs = {"hist_gb": "research_ecg_hist_gb_ds1_cv", "rf_dual": "ecg_rf_dual_rich",
+               "cnn_single": "ecg_cnn", "cnn_dual": "ecg_cnn_dual"}
+    results, curves = {}, {}
     for name in models:
-        if name == "cnn_single":
-            p = out_of_fold_proba_multiclass(
-                lambda: build_model(
-                    "cnn1d",
-                    {"epochs": 15, "batch_size": 256, "lr": 0.002, "stem_stride": 2, "patience": 4},
-                ),
-                X_single, y, groups=g, n_splits=n_splits, seed=seed, labels=LABELS,
-                feature_factory=lambda: CombinedFeatures([
-                    SignalWaveformFeatures(
-                        signal_len=200, center="median", include_group_residual=True, normalize="fold"
-                    ),
-                    ECGRhythmFeatures(),
-                ]),
-            )
-        elif name == "cnn_dual":
-            p = out_of_fold_proba_multiclass(
-                lambda: build_model(
-                    "cnn1d",
-                    {"epochs": 15, "batch_size": 256, "lr": 0.002, "stem_stride": 2, "patience": 4},
-                ),
-                X_dual, y, groups=g, n_splits=n_splits, seed=seed, labels=LABELS,
-                feature_factory=lambda: CombinedFeatures([
-                    SignalWaveformFeatures(
-                        signal_len=200, center="median", include_group_residual=True, normalize="fold"
-                    ),
-                    ECGRhythmFeatures(),
-                ]),
-            )
-        elif name == "hist_gb":
-            F_rich = ECGBeatRichFeatures().transform(X_single, g)
-            p = out_of_fold_proba_multiclass(
-                lambda: build_model("hist_gb", {"class_weight": "balanced"}),
-                F_rich, y, groups=g, n_splits=n_splits, seed=seed, labels=LABELS,
-            )
-        elif name == "rf_dual":
-            F_dual = ECGBeatDualRichFeatures().transform(X_dual, g)
-            p = out_of_fold_proba_multiclass(
-                lambda: build_model("ecg_rf"),
-                F_dual, y, groups=g, n_splits=n_splits, seed=seed, labels=LABELS,
-            )
-        else:
-            raise ValueError(f"Unknown model key '{name}'.")
-
-        raw_results[name] = analyze_oof_model(
-            name, y, g, p, n_splits=n_splits, seed=seed
-        )
-
-    plot_calibration_and_pr(raw_results, y, out_fig)
-
-    clean_models = {}
-    for name, res in raw_results.items():
-        clean_models[name] = {k: v for k, v in res.items() if not k.startswith("_")}
-
-    payload = {
-        "dataset_subset": "DS1",
-        "ds1_groups": ds1_groups,
-        "n_samples": int(len(y)),
-        "n_splits": int(n_splits),
-        "seed": int(seed),
-        "labels": LABELS,
-        "macro_labels": MACRO_LABELS,
-        "ws_grid": WS_GRID,
-        "wv_grid": WV_GRID,
-        "weight_f_fixed": WEIGHT_F,
-        "figure": str(Path(out_fig).name),
-        "models": clean_models,
-    }
-    out_p = Path(out_json)
-    out_p.parent.mkdir(parents=True, exist_ok=True)
-    out_p.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+        cfg = pipeline.load_config(ROOT / "configs" / (configs[name] + ".yaml"))
+        cfg["model"].pop("decision_weights", None)
+        cfg["model"].pop("calibration", None)
+        params = cfg["model"].setdefault("params", {})
+        params["seed" if name.startswith("cnn") else "random_state"] = seed
+        if name == "rf_dual":
+            params["n_jobs"] = 1
+        X = (dual if name.endswith("_dual") else single)[0]
+        parts, arrays = nested_calibration_cv(
+            pipeline.make_model_factory(cfg), X, y, meta,
+            feature_factory=pipeline.make_feature_factory(cfg),
+            outer_splits=n_splits, inner_splits=min(3, n_splits), seed=seed, f_weights=(0.,))
+        # Development-only final weights. No evaluation uses these global fitted weights.
+        p = arrays["proba_raw"]
+        calibrated = CalibrationMap("sigmoid").fit(p, y).transform(p)
+        parts["best_weights_sigmoid"] = select_weights(y, calibrated, 0.)
+        parts["best_weights_raw"] = select_weights(y, p, 0.)
+        parts["base_config"] = cfg["model"]
+        results[name] = parts
+        curves[name] = {"_p_raw": p, "_p_sigmoid": arrays["proba_sigmoid"],
+                        "raw_oof": parts["methods"]["raw"]["pooled"],
+                        "sigmoid_oof": parts["methods"]["sigmoid"]["pooled"]}
+    plot_calibration_and_pr(curves, y, figure)
+    payload = dict(dataset_subset="DS1", ds1_groups=np.unique(meta.record_ids).tolist(),
+                   n_samples=len(y), n_splits=n_splits, seed=seed, weight_f_fixed=0.,
+                   protocol="Nested grouped DS1 with historical DS2-informed F=0 policy",
+                   weight_note="Global best_weights are training outputs only",
+                   figure=figure.name, models=results)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("x", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2, allow_nan=False)
+    print("Saved", path, figure)
     return payload
 
 
@@ -396,37 +200,19 @@ def main(argv=None):
     )
     parser.add_argument("--n-splits", type=int, default=5)
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--out-json", type=Path, default=ROOT / "docs" / "ecg_stage_b_ds1.json")
+    parser.add_argument("--out-json", type=Path, default=None)
     parser.add_argument(
-        "--out-fig", type=Path, default=ROOT / "docs" / "ecg_stage_b_calibration_pr.png"
+        "--out-fig", type=Path, default=None
     )
     args = parser.parse_args(argv)
 
-    payload = run_ds1_stage_b_tuning(
+    run_ds1_stage_b_tuning(
         models=tuple(args.models),
         n_splits=args.n_splits,
         seed=args.seed,
         out_json=args.out_json,
         out_fig=args.out_fig,
     )
-    for name, info in payload["models"].items():
-        raw = info["raw_oof"]
-        sig = info["nested_cv"]["sigmoid"]
-        print(
-            f"[{name}] raw: macro={raw['macro_f1']:.4f} F1_S={raw['f1_1']:.4f} "
-            f"(P={raw['precision_1']:.4f}, R={raw['recall_1']:.4f}) ECE_S={raw['ece_s']:.4f} AP_S={raw['ap_s']:.4f}"
-        )
-        print(
-            f"  nested sigmoid argmax ECE_S={sig['argmax_metrics']['ece_s']:.4f} | "
-            f"tuned: macro={sig['tuned_metrics']['macro_f1']:.4f} "
-            f"F1_S={sig['tuned_metrics']['f1_1']:.4f} "
-            f"(P={sig['tuned_metrics']['precision_1']:.4f}, R={sig['tuned_metrics']['recall_1']:.4f})"
-        )
-        print(
-            f"  locked DS1 weights: raw={info['best_weights_raw']} | "
-            f"sigmoid={info['best_weights_sigmoid']}"
-        )
-    print(f"Saved {args.out_json} and {args.out_fig}")
     return 0
 
 

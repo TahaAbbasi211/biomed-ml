@@ -1,0 +1,20 @@
+# Strict subject-disjoint DS1 to DS2_STRICT. Parameters match ecg_rf_dual_rich.yaml.
+experiment: ecg_rf_dual_rich_ds1_ds2_strict
+task: multiclass
+labels: [0, 1, 2, 3]
+macro_labels: [0, 1, 2]
+dataset:
+  name: mitbih
+  params:
+    extra_leads: ["secondary"]
+    as_batch: true
+features:
+  - name: ecg_beat_dual_rich
+model:
+  name: ecg_rf
+evaluation:
+  type: holdout
+  protocol: strict_patient_disjoint
+  train_groups: DS1
+  test_groups: DS2_STRICT
+output_dir: outputs/part1a

@@ -1,0 +1,29 @@
+# Strict subject-disjoint DS1 to DS2_STRICT. Parameters match ecg_cnn.yaml.
+experiment: ecg_cnn_ds1_ds2_strict
+task: multiclass
+labels: [0, 1, 2, 3]
+macro_labels: [0, 1, 2]
+dataset:
+  name: mitbih
+features:
+  - name: signal_waveform
+    params:
+      signal_len: 200
+      center: median
+      include_group_residual: true
+      normalize: fold
+  - name: ecg_rhythm
+model:
+  name: cnn1d
+  params:
+    epochs: 15
+    batch_size: 256
+    lr: 0.002
+    stem_stride: 2
+    patience: 4
+evaluation:
+  type: holdout
+  protocol: strict_patient_disjoint
+  train_groups: DS1
+  test_groups: DS2_STRICT
+output_dir: outputs/part1a

@@ -1,0 +1,382 @@
+{
+  "model": "StandardScaler + balanced LogisticRegression(max_iter=1000)",
+  "split": "nested leave-one-subject-out",
+  "outer_folds": 10,
+  "inner_folds": 9,
+  "fixed_threshold": 0.5,
+  "grid": [
+    0.5,
+    0.7,
+    0.85,
+    0.95,
+    0.99
+  ],
+  "inner_patient_mean_false_per_h_budget": 1.0,
+  "budget_infeasible_folds": 10,
+  "selected_counts": {
+    "0.5": 0,
+    "0.7": 0,
+    "0.85": 0,
+    "0.95": 0,
+    "0.99": 10
+  },
+  "fixed": {
+    "pooled": {
+      "records": 30,
+      "hours": 29.273333333333333,
+      "warning_s": 11076.0,
+      "events": 21,
+      "detected": 15,
+      "missed": 6,
+      "alarms": 587,
+      "duplicates": 9,
+      "false": 563,
+      "sensitivity": 0.7142857142857143,
+      "false_per_h": 19.232521065816442,
+      "false_per_24h": 461.5805055795946,
+      "time_in_warning": 0.10510134365748121,
+      "mean_latency_s": 13.333333333333334,
+      "median_latency_s": 10.0
+    },
+    "event_free_files": {
+      "records": 10,
+      "hours": 10.004444444444445,
+      "warning_s": 3444.0,
+      "events": 0,
+      "detected": 0,
+      "missed": 0,
+      "alarms": 150,
+      "duplicates": 0,
+      "false": 150,
+      "sensitivity": null,
+      "false_per_h": 14.993336294980008,
+      "false_per_24h": 359.8400710795202,
+      "time_in_warning": 0.0956241670368725,
+      "mean_latency_s": null,
+      "median_latency_s": null
+    },
+    "patient_mean": {
+      "sensitivity": 0.7333333333333333,
+      "false_per_h": 20.09730446340418,
+      "false_per_24h": 482.3353071217002,
+      "time_in_warning": 0.108958645471389,
+      "mean_latency_s": 13.625,
+      "median_latency_s": 13.625
+    },
+    "eligible_subjects": {
+      "sensitivity": 10,
+      "false_per_h": 10,
+      "false_per_24h": 10,
+      "time_in_warning": 10,
+      "mean_latency_s": 8,
+      "median_latency_s": 8
+    },
+    "patient_bootstrap": {
+      "seed": 42,
+      "draws": 2000,
+      "pooled": {
+        "sensitivity": {
+          "valid": 2000,
+          "percentile_95": [
+            0.45454545454545453,
+            1.0
+          ]
+        },
+        "false_per_h": {
+          "valid": 2000,
+          "percentile_95": [
+            8.164844696965552,
+            31.849242298906937
+          ]
+        },
+        "false_per_24h": {
+          "valid": 2000,
+          "percentile_95": [
+            195.95627272717326,
+            764.3818151737664
+          ]
+        },
+        "time_in_warning": {
+          "valid": 2000,
+          "percentile_95": [
+            0.02725176845302026,
+            0.21062070911892794
+          ]
+        },
+        "mean_latency_s": {
+          "valid": 2000,
+          "percentile_95": [
+            8.099285714285713,
+            20.154999999999994
+          ]
+        },
+        "median_latency_s": {
+          "valid": 2000,
+          "percentile_95": [
+            8.0,
+            19.5
+          ]
+        }
+      },
+      "patient_mean": {
+        "sensitivity": {
+          "valid": 2000,
+          "percentile_95": [
+            0.4666666666666667,
+            1.0
+          ]
+        },
+        "false_per_h": {
+          "valid": 2000,
+          "percentile_95": [
+            8.457750867464512,
+            33.37274025048145
+          ]
+        },
+        "false_per_24h": {
+          "valid": 2000,
+          "percentile_95": [
+            202.98602081914828,
+            800.945766011555
+          ]
+        },
+        "time_in_warning": {
+          "valid": 2000,
+          "percentile_95": [
+            0.027249189182811998,
+            0.21275893262454773
+          ]
+        },
+        "mean_latency_s": {
+          "valid": 2000,
+          "percentile_95": [
+            8.44404761904762,
+            20.0
+          ]
+        },
+        "median_latency_s": {
+          "valid": 2000,
+          "percentile_95": [
+            8.44404761904762,
+            20.0
+          ]
+        }
+      }
+    }
+  },
+  "nested": {
+    "pooled": {
+      "records": 30,
+      "hours": 29.273333333333333,
+      "warning_s": 1108.0,
+      "events": 21,
+      "detected": 10,
+      "missed": 11,
+      "alarms": 82,
+      "duplicates": 4,
+      "false": 68,
+      "sensitivity": 0.47619047619047616,
+      "false_per_h": 2.3229332726030516,
+      "false_per_24h": 55.75039854247324,
+      "time_in_warning": 0.010513930008350414,
+      "mean_latency_s": 29.8,
+      "median_latency_s": 23.5
+    },
+    "event_free_files": {
+      "records": 10,
+      "hours": 10.004444444444445,
+      "warning_s": 104.0,
+      "events": 0,
+      "detected": 0,
+      "missed": 0,
+      "alarms": 17,
+      "duplicates": 0,
+      "false": 17,
+      "sensitivity": null,
+      "false_per_h": 1.6992447800977342,
+      "false_per_24h": 40.78187472234562,
+      "time_in_warning": 0.002887605508662816,
+      "mean_latency_s": null,
+      "median_latency_s": null
+    },
+    "patient_mean": {
+      "sensitivity": 0.5,
+      "false_per_h": 2.308434921670485,
+      "false_per_24h": 55.402438120091645,
+      "time_in_warning": 0.010649049516385511,
+      "mean_latency_s": 28.083333333333332,
+      "median_latency_s": 28.083333333333332
+    },
+    "eligible_subjects": {
+      "sensitivity": 10,
+      "false_per_h": 10,
+      "false_per_24h": 10,
+      "time_in_warning": 10,
+      "mean_latency_s": 6,
+      "median_latency_s": 6
+    },
+    "patient_bootstrap": {
+      "seed": 42,
+      "draws": 2000,
+      "pooled": {
+        "sensitivity": {
+          "valid": 2000,
+          "percentile_95": [
+            0.20833333333333334,
+            0.7619047619047619
+          ]
+        },
+        "false_per_h": {
+          "valid": 2000,
+          "percentile_95": [
+            0.2804175105156566,
+            5.231211787030229
+          ]
+        },
+        "false_per_24h": {
+          "valid": 2000,
+          "percentile_95": [
+            6.730020252375759,
+            125.5490828887255
+          ]
+        },
+        "time_in_warning": {
+          "valid": 2000,
+          "percentile_95": [
+            0.0015565635258427523,
+            0.023109367265733267
+          ]
+        },
+        "mean_latency_s": {
+          "valid": 1999,
+          "percentile_95": [
+            18.88888888888889,
+            40.386813186813185
+          ]
+        },
+        "median_latency_s": {
+          "valid": 1999,
+          "percentile_95": [
+            19.0,
+            37.0
+          ]
+        }
+      },
+      "patient_mean": {
+        "sensitivity": {
+          "valid": 2000,
+          "percentile_95": [
+            0.25,
+            0.8
+          ]
+        },
+        "false_per_h": {
+          "valid": 2000,
+          "percentile_95": [
+            0.3531142717018146,
+            5.183751625864115
+          ]
+        },
+        "false_per_24h": {
+          "valid": 2000,
+          "percentile_95": [
+            8.47474252084355,
+            124.41003902073878
+          ]
+        },
+        "time_in_warning": {
+          "valid": 2000,
+          "percentile_95": [
+            0.0018776996712259095,
+            0.022732368880576437
+          ]
+        },
+        "mean_latency_s": {
+          "valid": 1999,
+          "percentile_95": [
+            18.4,
+            39.25178571428571
+          ]
+        },
+        "median_latency_s": {
+          "valid": 1999,
+          "percentile_95": [
+            18.4,
+            39.25178571428571
+          ]
+        }
+      }
+    }
+  },
+  "patient_mean_nested_minus_fixed": {
+    "seed": 42,
+    "draws": 2000,
+    "subjects": 10,
+    "sensitivity": {
+      "mean_change": -0.23333333333333334,
+      "eligible_subjects": 10,
+      "valid": 2000,
+      "percentile_95": [
+        -0.5333333333333333,
+        0.03374999999999773
+      ]
+    },
+    "false_per_h": {
+      "mean_change": -17.788869541733693,
+      "eligible_subjects": 10,
+      "valid": 2000,
+      "percentile_95": [
+        -30.148705909676316,
+        -7.463678498395665
+      ]
+    },
+    "time_in_warning": {
+      "mean_change": -0.09830959595500349,
+      "eligible_subjects": 10,
+      "valid": 2000,
+      "percentile_95": [
+        -0.1905686132414219,
+        -0.024627346480616243
+      ]
+    }
+  },
+  "protocol": "chbmit-offline-events-v1",
+  "coverage": {
+    "protocol": "chbmit-background-v1",
+    "quality_sha256": "130101f6ef1e1e6ce781bf37139bac3d0c259f4ea580c46245698b39071053f2",
+    "features_sha256": "9889ee85caf0b2ecf12840f03c0c847d6b178c167cd1c69c6fa00c58e33087e8",
+    "features": 52,
+    "parameters": {
+      "window_s": 4,
+      "guard_s": 10,
+      "target_hz": 128,
+      "filter": "offline Butterworth order 3, 0.5-40 Hz",
+      "batch_windows": 32,
+      "negative_sampling": false
+    },
+    "records": 30,
+    "subjects": 10,
+    "fs": 256,
+    "window_samples": 1024,
+    "file_s": 105396.0,
+    "unscored_tail_s": 12.0,
+    "excluded_gap_s": 973578.0,
+    "windows": 26346,
+    "flagged_windows": 7118,
+    "guard_windows": 115,
+    "event_s": 1452.0
+  },
+  "warning_rule": "second consecutive high end to first low end, reset per file",
+  "matching": "first onset inside [start, end), no collars",
+  "rate_denominator": "all complete window hours",
+  "limitations": "Selected discontinuous recordings, offline filters, conditional bootstrap",
+  "versions": {
+    "python": "3.12.10",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1"
+  },
+  "base_commit": "c0c79121b7e5de7795f8d5c68c98ac66082195bf",
+  "working_tree_dirty": true,
+  "evaluation_s": 91.61041179999847
+}

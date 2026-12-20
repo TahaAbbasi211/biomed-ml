@@ -2,6 +2,12 @@
 
 Back to [README](../README.md) · [EEG Results](EEG.md) · [CHB-MIT Results](CHBMIT.md) · [ECG Results](ECG.md) · Model cards: [EEG](model_card_eeg.md) · [CHB-MIT](model_card_chbmit.md) · [ECG](model_card_ecg.md) · [Heart](model_card_heart.md)
 
+- The [causal pilot](CAUSAL_SIGNALS.md) uses new feature contracts. Its
+  signal replay leaves hardware, transport, clinical alarm performance and
+  prospective validation open. The older bundles still require offline inputs.
+  The [timing and stress review](CAUSAL_REVIEW.md) found missed ventricular
+  beats and score changes with flat channels. Finite input alone cannot
+  establish electrode quality. The detector has no validated abstention rule.
 - The Bonn EEG files carry no subject identifiers, so splits are grouped by
   recording, not by person. Recordings from the same person may appear on both
   sides of a split, so the numbers may be optimistic for completely new
@@ -26,22 +32,29 @@ Back to [README](../README.md) · [EEG Results](EEG.md) · [CHB-MIT Results](CHB
 | Logistic regression | Gamma capped (30–40 Hz) | 21 | 0.9217 ± 0.0507 | 0.9913 ± 0.0093 |
 | Logistic regression | No gamma (0.5–30 Hz) | 19 | 0.9189 ± 0.0526 | 0.9910 ± 0.0096 |
 
-- Class S (supraventricular) remains the hardest class across unseen patients:
-  the 57-feature RF baseline scores `F1 = 0.1701` on DS2, the 90-feature models
+- Class S (supraventricular) remains difficult on conventional DS2.
+  The 57-feature RF baseline scores `F1 = 0.1701` on DS2, the 90-feature models
   reach `0.1879–0.1970`, and the Hybrid 1D CNN nearly doubles it to `0.3179`
   (recall `0.4172`, precision `0.2568`), which is still far from clinically
   usable.
 - **Offline record-level normalization assumption:** `ECGBeatFeatures`,
   `ECGRhythmFeatures`, `ECGBeatRichFeatures`, and
   `SignalWaveformFeatures(include_group_residual=True)` compute per-record
-  median R-R intervals, centered local R-R windows, and/or per-patient median
-  beat templates across all beats of each recording. Because DS1 and DS2 are
-  patient-disjoint there is zero inter-patient leakage, but the features assume
-  offline access to a patient's full recording rather than causal streaming.
+  median R-R intervals, centered local R-R windows, and/or per-record median
+  templates. These require offline recording context. Conventional DS2 shares
+  a subject with DS1. [DS2_STRICT](ECG_STRICT.md) excludes record 202.
+  Historical class F weight design was informed by DS2 results. The strict
+  subset is internal. Historical Stage B DS1 calibration and tuning reused
+  dependent global OOF predictions. Historical HistGB stopping split beats,
+  and older CNN training could split beats in small cohorts. See the
+  [new nested DS1 evaluation](ECG_CALIBRATION.md) for the corrected paths.
+  Its 22 subjects support internal comparisons only. Joint fitting of sigmoid
+  calibration and decision weights can overfit the inner scores. The outer
+  folds evaluate that entire training procedure.
 - The final EEG demo model is trained on all Bonn data, so its score on that
   dataset says nothing about performance; use the cross-validation table above.
-  (By contrast, `models/ecg_hist_gb_rich_ds1_cv.joblib` is trained strictly on
-  DS1 so DS2 beats in the app remain unseen.)
+  The historical ECG demo is associated with a DS1 configuration. Its bundle
+  lacks a training manifest. DS2 has 22 subjects, 21 unseen in DS1.
 - These benchmark datasets (clean short EEG segments, single-lead MIT-BIH beats,
   303-patient Cleveland cohort) are much simpler than prospective clinical
   deployment; nothing here is clinically validated.

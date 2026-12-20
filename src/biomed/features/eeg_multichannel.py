@@ -1,4 +1,4 @@
-"""Causal per-window feature extractor for multi-channel scalp EEG."""
+"""Per-window feature extractor for multi-channel scalp EEG."""
 import numpy as np
 from scipy.integrate import trapezoid
 from scipy.signal import welch
@@ -37,7 +37,7 @@ BANDS = {
 
 
 class MultiChannelEEGFeatures(BaseFeatureExtractor):
-    """Extract 52 causal spatial-spectral features from multi-channel EEG windows."""
+    """Extract 52 spatial-spectral features from multi-channel EEG windows."""
 
     def __init__(self, fs=128.0, nperseg=128):
         fs_val = float(fs)
@@ -160,9 +160,9 @@ class MultiChannelEEGFeatures(BaseFeatureExtractor):
     def transform(self, X, groups=None):
         """Transform a SignalBatch, 3D `(N, C, T)`, or 2D `(N, T)` array into 52 features."""
         if isinstance(X, SignalBatch):
-            sig = np.asarray(X.signals, dtype=np.float64)
+            sig = np.asarray(X.signals)
         else:
-            arr = np.asarray(X, dtype=np.float64)
+            arr = np.asarray(X)
             if arr.ndim == 2:
                 sig = arr[:, None, :]
             elif arr.ndim == 3:
@@ -177,11 +177,10 @@ class MultiChannelEEGFeatures(BaseFeatureExtractor):
         if len(sig) == 0:
             return np.empty((0, len(self.feature_names)), dtype=float)
 
-        chunk_size = 2048
-        if len(sig) <= chunk_size:
-            return self._transform_chunk(sig)
-        parts = [
-            self._transform_chunk(sig[s : s + chunk_size])
-            for s in range(0, len(sig), chunk_size)
-        ]
-        return np.vstack(parts)
+        # Cast only the current batch, even for large float32 memory maps.
+        result = np.empty((len(sig), len(self.feature_names)), dtype=np.float64)
+        chunk_size = 64
+        for start in range(0, len(sig), chunk_size):
+            block = sig[start:start + chunk_size].astype(np.float64, copy=False)
+            result[start:start + len(block)] = self._transform_chunk(block)
+        return result

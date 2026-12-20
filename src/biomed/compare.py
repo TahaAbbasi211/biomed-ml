@@ -7,6 +7,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from .runs import verify_run
+
 META_KEYS = (
     "experiment",
     "dataset",
@@ -34,7 +36,16 @@ def load_summaries(output_dir="outputs"):
         return []
 
     records = []
-    for path in sorted(root.glob("*/summary.json")):
+    folders = {p.parent for p in root.glob("*/summary.json")}
+    folders.update(p.parent for p in root.glob("*/manifest.json")
+                   if (p.parent / "config.json").is_file())
+    for folder in sorted(folders):
+        path = folder / "summary.json"
+        if path.parent.name.startswith(".pending-"):
+            continue
+        has_manifest = (path.parent / "manifest.json").exists()
+        if has_manifest:
+            verify_run(path.parent)
         try:
             payload = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
@@ -46,6 +57,8 @@ def load_summaries(output_dir="outputs"):
         ):
             continue
 
+        if "run_schema" in payload and not has_manifest:
+            raise ValueError(f"Missing manifest for {path.parent.name}")
         row = {k: payload.get(k) for k in META_KEYS}
         row.update(payload["summary"])
         records.append(row)
