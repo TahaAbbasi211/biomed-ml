@@ -27,7 +27,7 @@ inspection in the educational Streamlit demo (`app/streamlit_app.py`).
   samples each; 23 segments per recording).
 - **Classes:** Five classes of **2,300** segments each (100 recordings per set):
   - `S` (label `1`): ictal seizure activity (positive class in binary task, 20% positive)
-  - `F` (label `2`): epileptogenic / tumor-zone interictal activity
+  - `F` (label `2`): interictal activity within the seizure focus
   - `N` (label `3`): hippocampal formation of opposite hemisphere (interictal)
   - `O` (label `4`): surface EEG, healthy volunteer, eyes closed
   - `Z` (label `5`): surface EEG, healthy volunteer, eyes open
@@ -72,8 +72,9 @@ inspection in the educational Streamlit demo (`app/streamlit_app.py`).
   `RandomForestClassifier(n_estimators=300, class_weight="balanced", random_state=42)`.
 - **Logistic Regression (`configs/eeg_logreg.yaml`):**
   `StandardScaler` + `LogisticRegression(max_iter=1000, class_weight="balanced")`.
-- **Saved demo bundle:** `models/eeg_random_forest.joblib` (trained on all
-  11,500 segments for `app/streamlit_app.py` inference only).
+- **Saved demo bundle:** `models/eeg_random_forest.joblib` is an offline
+  demonstration model. The intended fit includes all 11,500 segments.
+  The historical bundle has no verified training manifest.
 
 ## Evaluation protocol
 
@@ -167,8 +168,8 @@ task). Adding `EEGComplexityFeatures` lowers false-positive rates on both `F`
   run (`seed=42`). Separating intracranial ictal segments (`S`) from interictal
   and surface recordings is much easier than predicting unseen-patient interictal
   vs. pre-ictal/ictal transitions in continuous clinical EEG (e.g. CHB-MIT).
-- **Demo bundle scope:** `models/eeg_random_forest.joblib` is trained on all Bonn
-  data, so its score on Bonn samples says nothing about generalization.
+- **Demo bundle scope:** Treat Bonn examples as potential training data.
+  [Window inspection](STREAMLIT.md) cannot establish generalization.
 
 ## Ethical / safety note
 

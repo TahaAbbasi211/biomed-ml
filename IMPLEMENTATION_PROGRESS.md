@@ -290,7 +290,16 @@ Parts 0 through 7 cover the initial audit through the reviewed external pilot. P
 
 ## Part 9 — Streamlit application
 
-**Status** — Not started
+**Status** — Implemented, reviewed and verified locally on the research branch. See the tests workflow on the published commit for hosted results.
+
+- **Interface** — [Signal explorer and input guide](docs/STREAMLIT.md). Offline inspection uses synthetic examples by default, with separate upload and opt-in local record modes. Causal replay uses only synthetic prefixes and the Part 4 processors. No live acquisition or clinical alerting.
+- **SCI-013** — Removed mean-threshold EEG verdicts and fixed R–R substitutions from the app. Show individual scores and normalized entropy with the top-two gap. Unconfirmed or incomplete ECG context allows waveform inspection only. Upload provenance and actual acquisition conditions remain unverifiable.
+- **ENG-001 and ENG-007** — Restricted scoring to the two reviewed bundle digests and checked model inputs. Limited uploads to 2 MiB and 200,000 values. Local data access defaults to disabled. The app creates no training runs, models or waveform caches. Original training membership remains unverified.
+- **DOC-001 and DOC-003** — Default to the strict MIT-BIH list, disclose conventional subject overlap, correct Bonn labels in the app, model card and figure generator, and retain the original figure with a correction note.
+- **Verification** — 737 tests passed in 283.84 s on Windows, with zero skipped, zero failures and two existing warnings. All 683 Part 8 cases were preserved. Added 54 cases, including negative upload controls, model identity, context parity, replay clocks and Streamlit state. Chrome checks covered desktop and 390 px widths, mode switching, private browsing and upload abstention. One local Bonn F recording (23 windows, 21 features) and MIT-BIH 100 (2,271 beats, 90 features) gave identical feature arrays, scores and decisions across the app and reference paths. No benchmark or model selection was performed.
+- **Review corrections** — Rejected ambiguous missing fields and unsafe EEG tail values. Inconsistent shared ECG waveform samples now allow preview only. Preserved nonzero score information near the display limits, hid internal errors and limited the cached forest to one worker. Allowed multipart overhead separately from the 2 MiB file limit. Locked confirmed uploads until cleared or unconfirmed so a client-side rejection cannot be mistaken for a new result.
+- **Final verification** — 752 tests passed in 98.19 s with no failures or skips and two known warnings. All 737 initial cases were retained. All 72 focused tests passed, including 15 new review regressions. Independent comparisons matched for 400 score vectors and both local feature and inference paths. Two Chrome sessions processed maximum-size synthetic inputs independently. The final server peak working set was about 266 MiB. The browser rejected an additional byte.
+- **Open limits** — Calibration, device connectivity, real-time guarantees, deployment controls and sustained multi-user performance remain unverified.
 
 - **Objectives** — Match input contracts to training, bound resources, distinguish supported and unsupported inputs and prevent misleading interpretations.
 - **Dependencies** — Parts 1, 4 and 8, approved bundle schema and intended-use boundaries.

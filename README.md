@@ -10,7 +10,10 @@ experiment is just a small YAML file. Includes modules for Bonn EEG & CHB-MIT
 continuous scalp EEG seizure detection, MIT-BIH ECG heartbeat arrhythmia
 classification, and UCI Cleveland heart disease prediction.
 
-![Streamlit demo](docs/app.png)
+![Signal explorer showing one synthetic EEG window and its uncalibrated scores](docs/streamlit_explorer.png)
+
+[Signal explorer guide](docs/STREAMLIT.md) · Inspect offline scores by window or beat,
+or replay the causal processors on synthetic signals. The demo has no live device input.
 
 ## Results summary
 
@@ -27,7 +30,7 @@ The [causal signal pilot](docs/CAUSAL_SIGNALS.md) adds stateful EEG and ECG
 processors, explicit decision times and replay checks. The [timing and error
 review](docs/CAUSAL_REVIEW.md) reports paced software latency, ECG misses
 and paired EEG results. Low gain and flat channels can impair detection.
-Historical bundles and the Streamlit demo retain their offline preprocessing.
+Historical bundles and the Streamlit scoring mode retain their offline preprocessing.
 
 The [cross-patient study](docs/GENERALIZATION.md) compares causal EEG alerts
 and end-to-end ECG classification on held-out development patients. It
@@ -235,7 +238,7 @@ python -m biomed.train configs/eeg_rf.yaml
 python -m biomed.train configs/ecg_hist_gb_rich_ds1_cv.yaml
 python scripts/explain_models.py
 python scripts/eval_chbmit.py
-streamlit run app/streamlit_app.py
+python -m streamlit run app/streamlit_app.py
 python -m pytest -q
 ```
 
@@ -248,7 +251,8 @@ configuration snapshots are local research artifacts.
 
 The historical `models/eeg_random_forest.joblib` and
 `models/ecg_hist_gb_rich_ds1_cv.joblib` lack verified training manifests. The app also
-supports file upload without local raw datasets.
+supports synthetic examples and bounded numeric uploads without local raw datasets.
+Local record browsing requires explicit opt-in on a private server.
 
 ## Extending the framework
 

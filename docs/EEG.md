@@ -29,8 +29,8 @@ already gets 0.80 accuracy with zero recall. On the 5-class group holdout split
 (80/20 recording split, seed 42), Random forest (`configs/eeg_rf_5class.yaml`)
 reaches `0.7543` accuracy and `0.7345` macro-F1 across all 5 classes, while the
 1D CNN (`configs/eeg_cnn_5class.yaml`) scores `0.7213` accuracy and `0.7202`
-macro-F1 (stronger on seizure/eyes-closed/eyes-open, weaker separating tumor vs.
-healthy non-seizure areas from raw segments alone).
+macro-F1 (stronger on seizure/eyes-closed/eyes-open, weaker separating the
+two interictal sets from raw segments alone).
 
 ![Confusion matrix](confusion_matrix.png)
 ![ROC and precision-recall](roc_pr.png)
@@ -45,7 +45,9 @@ of the same recording in both train and test, which inflates the score:
 | Group-aware split (used for all results) | 0.9376 ± 0.0475 | 0.9951 ± 0.0060 |
 | Plain random split (leaky) | 0.9580 | 0.9977 |
 
-![Example signals](signals.png)
+The [historical example figure](signals.png) contains obsolete anatomical
+labels. Read the second and third traces as interictal seizure focus and
+contralateral hippocampus respectively. See the [original methods](https://doi.org/10.1103/PhysRevE.64.061907).
 
 ## Harder task: Interictal vs. Ictal (intracranial Bonn subsets)
 
@@ -62,7 +64,7 @@ two progressively harder intracranial benchmarks under the same 5-fold
 
 1. **Interictal vs. Ictal (`S vs {F, N}`):** 300 intracranial recordings
    (`6,900` segments, `33.3%` positive), separating ictal activity (`S`) from
-   contralateral hippocampal (`N`) and epileptogenic/tumor-zone (`F`) interictal
+   contralateral hippocampal (`N`) and seizure-focus (`F`) interictal
    activity.
 2. **Focal Interictal vs. Ictal (`S vs F`):** 200 recordings (`4,600` segments,
    `50.0%` positive), separating seizure (`S`) from interictal segments recorded
