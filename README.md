@@ -8,6 +8,8 @@
 
 [Research results](docs/RESULTS.md) · [Model cards](#model-cards) · [Quick start](#quick-start) · [Signal explorer](docs/STREAMLIT.md) · [Reproducibility](docs/REPRODUCIBILITY.md) · [Limitations](docs/LIMITATIONS.md)
 
+[Read the draft manuscript](docs/manuscript/ARTICLE.md) or [reconstruct its tables](docs/manuscript/README.md) from aggregate reports. The paper describes two retrospective external pilots and has not undergone peer review.
+
 How well does a model work for a new patient or a different acquisition system? This framework tracks when signal samples become available and measures errors at the level of beats, seizures and people.
 
 > **Research and education only.** The models lack prospective clinical validation. Do not use the scores for diagnosis, monitoring, triage or treatment.

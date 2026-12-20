@@ -337,7 +337,18 @@ Parts 0 through 7 cover the initial audit through the reviewed external pilot. P
 
 ## Part 11 — Research manuscript foundation
 
-**Status** — Not started
+**Status** — Manuscript foundation and internal scientific review complete. Author approval and external peer review pending.
+
+The [manuscript](docs/manuscript/ARTICLE.md) examines two retrospective external pilots. It separates source development from transfer, protocol-defined outcomes from later diagnostics, and pooled estimates from means across people. The [review package](docs/manuscript/README.md) maps each table and figure to aggregate evidence at `d7365752b74ea6c9e96d8eef1d2346ec3afd918b`.
+
+- **Evidence** — The alarm detected 20 of 21 development seizures and none of four Siena seizures in 4.16 scored hours. No in-event Siena decision passed the raw score gate. A zero-width resampling interval cannot establish precision. In INCART, four-class macro-F1 was 0.5459 pooled and 0.4233 averaged over 32 people. The error matrix includes detector misses and extra candidates.
+- **Reconstruction** — `scripts/build_manuscript.py` checks ten inputs and both plan hashes, reconstructs four tables, exports CSV and draws the EEG score figure. The ECG recall figure comes from Part 10. `scripts/render_manuscript.py` produced an eight-page local review PDF. The CSV and PDF exports stay under `outputs/part11/`. Table reconstruction uses public aggregates only.
+- **Verification** — The first draft passed 777 tests. After review, 780 tests passed in 279.65 s, including 12 manuscript tests. No failures or skips. Warnings concerned Dash hook syntax and a synthetic rare class. All 28 focused documentation tests passed. Both documentation checks passed. The ten inputs matched the Git snapshot. Regenerating the EEG plot reproduced its bytes. All eight final pages matched the visually reviewed renders.
+- **Review corrections** — Reconciled 13 references with the source publications and dataset pages. Clarified the protocol timeline, earliest feasible ECG matching, repeated background frames, and the difference between fixed and supported class averages. Added tests for small-cohort inference, class denominators and the eight-slot Holm correction.
+- **Independent calculation** — A separate local implementation checked archived outcomes without refitting. It recovered the CHB-MIT detection and false-alarm counts, the INCART matrix and all primary external percentile bounds. Exhaustive enumeration of the 256 Siena resamples showed why 81 have no false alarms. All four exported tables remained unchanged. No individual predictions are included.
+- **Limits** — The aggregate build cannot independently check raw annotations, repeat model fitting or infer the protocol date from its hash. Authors must review data terms, ethics and consent, contributions, disclosures and venue requirements. The draft makes no claim of prospective registration or clinical readiness. No submission or release took place.
+
+### Original scope
 
 - **Objectives** — Draft methods, cohort flow, evaluation plan, results, limitations, reproducibility and data-use statements.
 - **Dependencies** — Parts 6–10 and resolved research questions.
