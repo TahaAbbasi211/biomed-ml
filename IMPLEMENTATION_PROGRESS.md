@@ -359,7 +359,16 @@ The [manuscript](docs/manuscript/ARTICLE.md) examines two retrospective external
 
 ## Part 12 — Final validation and release preparation
 
-**Status** — Not started
+**Status** — Local validation and final package review complete. [Hosted results](https://github.com/TahaAbbasi211/biomed-ml/actions/workflows/tests.yml) are tracked per commit. A public release requires separate authorization.
+
+The [validation guide](docs/RELEASE_VALIDATION.md) and [aggregate results](docs/release_validation.json) cover a working-tree candidate based on `171594aab0fa5bafc3bb62ce7adcb735eb5fd298`. The library stays at 0.2.0. The validation did not publish a release, create a tag or update any model.
+
+- **Packaging** — Added an explicit source manifest, package description and repository link, a [distribution checker](scripts/check_release.py), 18 [regression cases](tests/test_release.py) and a source-to-wheel comparison in CI. Removed saved workstation paths from four notebook startup cells while retaining their analysis results. The wheel contains 67 modules. Two builds and the wheel rebuilt from the source archive matched byte for byte. Compressed source bytes differed, with the same 79 file payloads.
+- **Local verification** — The full suite passed 798 tests in 313.37 s, with no failures or skips and two known warnings. A 221-test subset passed in 36.17 s against the installed package in a separate checkout copy. Final review added checks for wheel compatibility, links, CLI case and generated source build settings. The isolated CLI, dependency checks, optional TreeSHAP, pinned ECG and EEG demo examples and all 47 configuration constructors passed. Aggregate documentation and manuscript checks passed.
+- **Replay** — The isolated package reproduced both Cleveland logistic experiments, Bonn random forest and the fixed 25-iteration DS1 HistGB run. All four matched population and fold identities, summary bytes and fold CSV bytes. The DS1 run agreed with the 75 archived fold statistics within 1e-12. Separate checks covered synthetic nested calibration and archived CHB-MIT, Siena and INCART predictions. These checks do not expand the patient cohorts or establish clinical utility.
+- **Integration** — A read-only merge simulation of the committed Part 11 tip with `origin/main` at `baf360c093aa165a42291b72e6889c75fff2c64c` was conflict-free. For integration, require successful hosted jobs and check that the merge preserves the reviewed tree. Independent hardware replication, a full neural refit and public package distribution remain outside these checks.
+
+### Original scope
 
 - **Objectives** — Verify release artifacts, reproduce key results in a clean environment and document remaining limitations.
 - **Dependencies** — Parts 1–11 and a release candidate chosen after review.

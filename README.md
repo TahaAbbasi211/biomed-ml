@@ -51,6 +51,8 @@ A recording defines the context for filters, rhythm statistics and templates. A 
 
 Run these commands from the repository root in an active Python 3.12 virtual environment. The [test workflow](.github/workflows/tests.yml) covers Windows and Linux.
 
+Use the [release validation guide](docs/RELEASE_VALIDATION.md) to check a local build. The wheel and source distribution contain the Python library and command-line tools. The app, experiments, data, demonstration models and test suite require the full checkout.
+
 ```bash
 python -m pip install -r requirements.txt -r requirements-dev.txt -e .
 python -m pytest -q -rs tests/

@@ -1,0 +1,2 @@
+# Integration tests require the full checkout, including configs and research reports.
+prune tests

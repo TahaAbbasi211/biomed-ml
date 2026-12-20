@@ -1,0 +1,172 @@
+{
+  "schema": 1,
+  "scope": "Local validation of a working tree. No publication or deployment.",
+  "base_commit": "171594aab0fa5bafc3bb62ce7adcb735eb5fd298",
+  "build": {
+    "system": "Windows",
+    "python": "3.12.10",
+    "setuptools": "84.0.0",
+    "source_date_epoch": 1797800384,
+    "build_inputs_lf_sha256": {
+      "pyproject.toml": "84783e1fca1b2135a171eb5eed1f7a23b2e30532c3705ed285dd805bebe41f20",
+      "MANIFEST.in": "9ae0f75c6b9fb78f8077a73905a998cf9020131a724d0745d385c1cc53b94e7c",
+      "README.md": "15880d53c16457b3a150e19321680c2ff3df4abade28cf3c735ba86b8d641fcb",
+      "LICENSE": "70a8a101c20e4765f7fc1e9e6072a9dbe890d62a61ce181a1de66606840d9c6f"
+    },
+    "identical_wheels": 3,
+    "identical_sdist_payloads": 2,
+    "byte_identical_tarballs": false,
+    "sdist_files": 79,
+    "additional_checkout_rebuild_matches": true
+  },
+  "candidate": {
+    "version": "0.2.0",
+    "modules": 67,
+    "wheel_sha256": "cff7e7fa2334ea47ba14d46e5fba2fd5654e48544147c0548e9281ab7c48ecba",
+    "sdist_sha256": "00e2ee0428998d5871b21eeb3d1da27a82bd9bafe81288ebffa66badd86a2e77",
+    "sdist_payload_sha256": "454e9ac57cad75d027a95d3e29bb50e5551712ae6b0220792113e6bee9705481",
+    "synthetic": {
+      "EEG": {
+        "bundle_sha256": "7333cc2b1daa8f53c81927ba582c4f16a7cbbff55bfecf1f58e52f5baafa5c18",
+        "examples": 12,
+        "replay_frames": 3
+      },
+      "ECG": {
+        "bundle_sha256": "1ad6a431227382bfe3f7d10c956b98e90ccf77d087b274eb43d6faff2041802c",
+        "examples": 13,
+        "replay_frames": 15
+      }
+    }
+  },
+  "installed": {
+    "biomed": "0.2.0",
+    "pip": "25.0.1",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "pandas": "3.1.1",
+    "pyyaml": "6.0.3",
+    "joblib": "1.6.0",
+    "wfdb": "5.16.0",
+    "matplotlib": "3.11.2"
+  },
+  "replay": {
+    "heart_logreg": {
+      "config": "configs/heart_logreg.yaml",
+      "config_lf_sha256": "c71b72ccf6ec690fa7eb7878324d5620aefbf320871bac1922a91f681ca4523d",
+      "rows": 303,
+      "features": 13,
+      "folds": 5,
+      "metrics": {
+        "accuracy": 0.8415,
+        "f1": 0.8206,
+        "roc_auc": 0.9139
+      },
+      "summary_sha256": "04be3decd3fbfb28aa3a26c4a7551d089c4d17d0ac7ad0f518e790152df02bdc",
+      "folds_csv_sha256": "6ebedb2b99b3f0d8e143f7dd78b2432a57e7b0cbea96726abf8d3b915821ffbd",
+      "identical_replay": true,
+      "source_dirty": false
+    },
+    "heart_logreg_nested": {
+      "config": "configs/heart_logreg_nested.yaml",
+      "config_lf_sha256": "a21784dfff9f13847acc73ca075be521ae53437e23c90b9474b0783a552b7d4f",
+      "rows": 303,
+      "features": 13,
+      "folds": 5,
+      "metrics": {
+        "accuracy": 0.8547,
+        "f1": 0.8364,
+        "roc_auc": 0.9201
+      },
+      "summary_sha256": "5c01543188fd81617083213415ae3cb8353ab12274a5c70b027a91b224193d44",
+      "folds_csv_sha256": "c1d81b7ad08dfd569d7ce81234418737c31d6eb67b34389431ceea6deda69b61",
+      "identical_replay": true,
+      "source_dirty": false
+    },
+    "eeg_random_forest": {
+      "config": "configs/eeg_rf.yaml",
+      "config_lf_sha256": "bbdba261234e63eb294cb6f94c15421759fa80175044333e178b30eabfb33aa0",
+      "rows": 11500,
+      "features": 21,
+      "folds": 5,
+      "metrics": {
+        "accuracy": 0.9748,
+        "f1": 0.9376,
+        "roc_auc": 0.9951
+      },
+      "summary_sha256": "cece16d73fb4b0fc6cbd6fd1b1776c5f5a5d16b6b9ae05801fefe18b216e8584",
+      "folds_csv_sha256": "0834764ae993e3ffe288f483f560b0c92f20c1733024c08937dbbece7868b095",
+      "identical_replay": true,
+      "source_dirty": true
+    },
+    "ecg_hist_gb_group_safe_ds1_cv": {
+      "config": "configs/research_ecg_hist_gb_ds1_cv.yaml",
+      "config_lf_sha256": "aaf16e0364f56b552423c2c0a05155935653c71982dd3e0b6885cb1f500b779e",
+      "rows": 50969,
+      "features": 90,
+      "folds": 5,
+      "metrics": {
+        "accuracy": 0.942,
+        "macro_f1_nsv": 0.7535,
+        "macro_f1_nsvf": 0.5797
+      },
+      "summary_sha256": "ee0d62226d686eb351a9a8a7a485afc3176f3142bbf817b6aca067a2e22325e4",
+      "folds_csv_sha256": "c249b062f3698136a07af9961dfff33d32d7297a4d6c74e8e37ef74a76baf5ac",
+      "identical_replay": true,
+      "reference": "docs/ecg_calibration_nested_summary.json#models.hist_gb.folds[*].metrics.raw",
+      "comparisons": 75,
+      "absolute_tolerance": 1e-12,
+      "max_absolute_error": 1.1102230246251565e-16,
+      "source_dirty": true
+    }
+  },
+  "package_code_sha256": "32fc97afbd40b0006e1f45b96579f64a146a3002d4e9f11d4706c68d7842bfce",
+  "synthetic_calibration": {
+    "seed": 42,
+    "rows": 192,
+    "groups": 12,
+    "outer_folds": 3,
+    "inner_folds": 2,
+    "models": [
+      "hist_gb",
+      "logreg",
+      "ecg_rf"
+    ],
+    "equal_arrays_per_model": 22
+  },
+  "validation": {
+    "full_suite": {
+      "passed": 798,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "seconds": 313.37,
+      "warnings": 2
+    },
+    "installed_subset": {
+      "passed": 221,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "seconds": 36.17
+    },
+    "release_subset": {
+      "passed": 18,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "tree_shap": {
+      "version": "0.54.1",
+      "synthetic_samples": 20,
+      "passed": true
+    },
+    "hosted_workflow_for_candidate": null,
+    "independent_machine_replication": null,
+    "initial_local_counts": {
+      "full_suite": 794,
+      "installed_subset": 217,
+      "release_subset": 14
+    }
+  }
+}
