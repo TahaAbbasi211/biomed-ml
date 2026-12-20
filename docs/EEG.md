@@ -1,10 +1,10 @@
-# Bonn EEG seizure detection
+# Bonn EEG segment classification
 
 Back to [README](../README.md) · [EEG Model Card](model_card_eeg.md) · [Limitations](LIMITATIONS.md)
 
 ## Results: seizure vs. non-seizure EEG
 
-The Bonn dataset has 11,500 one-second EEG segments (178 samples each) cut
+The Bonn dataset has 11,500 EEG segments (178 samples, about 1.03 seconds each) cut
 from 500 recordings, in five classes with 2,300 segments each. Class 1 is
 seizure activity and classes 2-5 are non-seizure, so the binary task is 20%
 positive.
@@ -12,6 +12,9 @@ positive.
 Evaluation: 5-fold `StratifiedGroupKFold` (seed 42), where all segments of
 one recording stay on the same side of the split. Precision, recall and F1
 are for the seizure class. Values are `mean ± std` over the 5 folds.
+The [source reports](eeg_interictal_summary.json) support comparisons across
+recordings. Unknown patient identities preclude a patient-disjoint claim.
+The historical five-class example below lacks a verified run manifest.
 
 | Model | Accuracy | Precision | Recall | F1 | ROC-AUC |
 |---|---|---|---|---|---|
@@ -49,17 +52,17 @@ The [historical example figure](signals.png) contains obsolete anatomical
 labels. Read the second and third traces as interictal seizure focus and
 contralateral hippocampus respectively. See the [original methods](https://doi.org/10.1103/PhysRevE.64.061907).
 
-## Harder task: Interictal vs. Ictal (intracranial Bonn subsets)
+## Interictal and ictal segments in the intracranial subsets
 
-On the full 5-set benchmark (`S vs {F, N, O, Z}`), nearly half of the negative
+On the full 5-set benchmark (`S vs {F, N, O, Z}`), half of the negative
 samples (`O`, `Z`) are surface scalp EEGs from healthy volunteers. Out-of-fold
 inspection (`Random forest`, 21 features) confirms that healthy surface recordings
-trigger almost zero false alarms (`Z = 0.00%` `[0/2,300]`, `O = 0.26%`
+yield few false positive segments (`Z = 0.00%` `[0/2,300]`, `O = 0.26%`
 `[6/2,300]`), while **96.3%** (`158 / 164`) of all false positives come from
 intracranial interictal sets (`F = 5.13%` `[118/2,300]`, `N = 1.74%` `[40/2,300]`).
 
 Using `BonnEEGDataset(sets=...)` and `scripts/eval_eeg_interictal.py`, we isolate
-two progressively harder intracranial benchmarks under the same 5-fold
+two intracranial benchmarks under the same 5-fold
 `StratifiedGroupKFold` (`seed = 42`) recording-disjoint protocol:
 
 1. **Interictal vs. Ictal (`S vs {F, N}`):** 300 intracranial recordings
@@ -100,12 +103,12 @@ smaller `S vs F` cohort.
 | Logistic regression (21 base) | `eval_eeg_interictal.py` | 0.9463 ± 0.0073 | 0.9588 ± 0.0232 | 0.9335 ± 0.0159 | 0.9457 ± 0.0068 | 0.9892 ± 0.0075 |
 
 > [!NOTE]
-> Dropping healthy sets (`O`, `Z`) reduces accuracy across all baseline models
-> (`1D CNN: 0.9794 -> 0.9735 -> 0.9585`; `RF 21: 0.9748 -> 0.9619 -> 0.9620`),
-> showing the intracranial distinction is genuinely harder. Seizure F1 still
-> looks higher at `50%` positive rate (`S vs F`) than at `20%` (`S vs F,N,O,Z`)
-> purely because higher seizure prevalence raises precision for a fixed
-> false-positive rate.
+> Both intracranial runs have lower accuracy than the five-set run for
+> CNN (0.9794 → 0.9735 → 0.9585) and RF 21 (0.9748 → 0.9619 → 0.9620).
+> Positive prevalence increases from 20% to 50%. At fixed sensitivity
+> and false-positive rate this would increase precision. The actual runs
+> also change the negative populations, training set and error rates.
+> The F1 changes cannot be attributed to prevalence alone.
 
 ### Per-set error analysis & held-out explainability (`Random forest`)
 

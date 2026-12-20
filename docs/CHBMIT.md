@@ -33,13 +33,16 @@ records it as the same subject as `chb01` recorded 1.5 years later).
   and remaining background windows are evenly subsampled (`np.linspace`) up to
   a `10:1` negative-to-positive ratio per recording.
 
-## Patient-wise 5-fold CV & clustered 95% confidence intervals
+## Patient-wise 5-fold CV and clustered 95% intervals
 
 Evaluation uses 5-fold `StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=42)`
 grouped by **patient ID** (1, 2, 3, 2 and 2 held-out patients respectively
 in the local seed-42 reconstruction), plus `2,000`
 patient-clustered bootstrap replicates (`seed=42`) on pooled out-of-fold (OOF)
-predictions (`scripts/eval_chbmit.py`, [chbmit_summary.json](chbmit_summary.json)):
+predictions (`scripts/eval_chbmit.py`, [chbmit_summary.json](chbmit_summary.json)).
+Intervals condition on the fitted predictions. The archived `oof_pr_auc`
+field uses average precision. [Event results](RESULTS.md#eeg-event-detection)
+use a separate recording grid.
 
 | Model | Config | Accuracy | F1 | ROC-AUC (CV) | OOF ROC-AUC [95% patient CI] | OOF PR-AUC |
 |---|---|---:|---:|---:|---|---:|
@@ -55,13 +58,11 @@ Additional 5-fold patient-wise CV precision and recall (`mean ± std`):
 - **1D CNN (`18ch` fold-norm):** precision `0.3738 ± 0.3553`, recall `0.7744 ± 0.2699` (OOF F1 `0.2916 [0.2305, 0.5263]`).
 
 > [!NOTE]
-> The 1D CNN achieves the highest within-fold ROC-AUC (`0.8833 ± 0.0837`) and
-> recall (`0.7744 ± 0.2699`), but its pooled OOF ROC-AUC (`0.8037`) and F1
-> (`0.2916`) drop sharply relative to fold-wise discrimination. Uncalibrated
-> raw waveform CNN probabilities shift scale across unseen patient folds, whereas
-> tree ensembles (`Random forest` OOF ROC-AUC `0.8565`, OOF PR-AUC `0.5545`)
-> aggregate more consistently across patients using spatial-spectral
-> summaries. Zero-phase filtering uses future samples in the recording.
+> CNN ROC-AUC averages 0.8833 across folds and is 0.8037 after pooling.
+> Pooled ranking introduces cross-fold comparisons. Case mix, unequal
+> fold sizes and score-scale differences can contribute. These values
+> alone cannot diagnose miscalibration. Zero-phase filtering uses future
+> samples in the recording.
 
 ![CHB-MIT patient-wise analysis](chbmit_analysis.png)
 
@@ -111,10 +112,10 @@ Per-patient Random Forest LOPO breakdown (`chbmit_summary.json`):
 | `chb20` | 286 (26 / 260) | 0.9231 | 1.0000 | 0.1538 | 0.2667 | 0.0000 | 0.8540 |
 | `chb22` | 352 (32 / 320) | 0.9858 | 0.8857 | 0.9688 | 0.9254 | 0.0125 | 0.9984 |
 
-While `chb11`, `chb22`, `chb19`, and `chb01` transfer cleanly (`F1 = 0.69–0.93`,
+While `chb11`, `chb22`, `chb19`, and `chb01` have higher F1 (`0.69–0.93`,
 `ROC-AUC >= 0.979`), a single global threshold under-triggers sharply on
 `chb18` (`Recall = 0.0476`), `chb20` (`Recall = 0.1538`), and `chb08`
-(`Recall = 0.2637`, `ROC-AUC = 0.7344`), while over-alarming on `chb02`
+(`Recall = 0.2637`, `ROC-AUC = 0.7344`), with frequent false positives on `chb02`
 (`FPR = 33.66%` despite `ROC-AUC = 0.9615`).
 
 ## Held-out patient-wise explainability
@@ -126,9 +127,9 @@ offline spatial-spectral features carry signal across unseen patients (panel D o
 
 | Rank | Feature | ROC-AUC drop (`mean ± std`) | Interpretation |
 |---:|---|---:|---|
-| 1 | `log_line_length_mean` | `0.0467 ± 0.0149` | Cross-channel average curve length / spike density |
+| 1 | `log_line_length_mean` | `0.0467 ± 0.0149` | Mean log line length across channels |
 | 2 | `log_rms_mean` | `0.0175 ± 0.0117` | Mean multi-channel signal amplitude |
-| 3 | `log_line_length_q90` | `0.0118 ± 0.0082` | High-quantile (focal/regional) ictal spike activity |
+| 3 | `log_line_length_q90` | `0.0118 ± 0.0082` | 90th percentile of log line length across channels |
 | 4 | `log_line_length_max` | `0.0039 ± 0.0143` | Peak-channel line length |
 | 5 | `beta_rel_std` | `0.0035 ± 0.0099` | Cross-channel spatial variance in beta power (`13–30 Hz`) |
 | 6 | `hjorth_complexity_std` | `0.0031 ± 0.0074` | Spatial variance in waveform complexity |

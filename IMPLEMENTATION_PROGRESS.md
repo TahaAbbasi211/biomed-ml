@@ -310,7 +310,23 @@ Parts 0 through 7 cover the initial audit through the reviewed external pilot. P
 
 ## Part 10 — README and scientific documentation
 
-**Status** — Not started
+**Status** — Documentation and local review complete. Historical run provenance remains incomplete.
+
+- **Evidence** — The [README](README.md) and [research results](docs/RESULTS.md) separate sampled windows, event timelines, annotated beats, detected candidates and tabular rows. The [index](docs/results_index.json) binds 11 aggregate reports at `1a86c884ea6fa25c82c89fd559160857a0d36c65` to ten generated blocks and two figures. No signal study was rerun.
+- **Model cards** — Updated [Bonn](docs/model_card_eeg.md), [CHB-MIT and Siena](docs/model_card_chbmit.md), [MIT-BIH and INCART](docs/model_card_ecg.md) and [Cleveland](docs/model_card_heart.md) with inputs, label definitions, availability, selection, uncertainty and failure modes.
+- **DOC-001–005** — Clarified the shared MIT-BIH subject, CHB-MIT offline filter and guard order, Bonn recording conditions, historical F suppression and per-fold weights. Distinguished the log-probability sigmoid fit from the weighted decision rule. Earlier figures and summaries retain their original bytes.
+- **STAT-001, STAT-002, STAT-005 and STAT-006** — Separated pooled and patient estimates, corrected the historical bootstrap interpretation, retained DS2 design exposure and reported NSV alongside NSVF. The [EEG figure](docs/eeg_event_burden.png) includes all four Siena misses. The [ECG figure](docs/incart_recall.png) shows INCART S recall of 68.5% pooled versus 26.8% with equal patient weighting.
+- **Verification** — `python scripts/build_research_docs.py --check` passed. A second local build reproduced both PNGs and the index byte for byte. All 12 [documentation tests](tests/test_research_docs.py) passed separately. The complete suite passed 764 tests in 99.61 s, with no failures or skips and the two existing Dash and rare-class warnings. The README Cleveland logistic example reproduced all folds and metrics in an isolated output directory.
+- **Remaining limits** — The index identifies aggregate artifacts and endpoints. Several archives lack original training run IDs or record uncommitted source changes. The generated checks cover marked blocks. Narrative interpretation and historical figures still require editorial review. The development and external cohorts remain exposed.
+
+### Part 10 review
+
+- **Scientific checks** — Recomputed accuracy, NSV and NSVF macro-F1 and per-class F1 from 90 nested and 32 holdout confusion matrices. Verified all six adjusted strict intervals include zero. Clarified event cutoff, false alarm exposure, batch scoring after candidate confirmation and the difference between beat-weighted and patient-weighted recall.
+- **Evidence integrity** — Checked all 11 inputs against the recorded Git snapshot. Pinned their combined digest separately from the generated index. Four negative controls cover changed source data, duplicate blocks, altered table values and damaged figures. A repeat build preserved both figures, six Markdown pages and the index byte for byte.
+- **Presentation** — Inspected local GitHub-flavored Markdown previews in Chromium at 390 and 960 pixels. All README tables fit at both widths. Detailed research tables can scroll on narrow screens. Verified local links and anchors. The preview excludes remote status badges.
+- **Final tests** — All 16 documentation cases passed separately. The complete local suite passed 768 tests in 106.81 s with zero skips, zero failures and the two existing warnings.
+
+### Original scope
 
 - **Objectives** — Reconcile published claims, protocol history, figures, model cards and downloadable summaries.
 - **Dependencies** — Parts 1–9 and a frozen evidence inventory.
