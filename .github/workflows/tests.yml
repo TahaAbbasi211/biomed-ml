@@ -4,18 +4,75 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
+env:
+  PYTHONUTF8: "1"
+  OMP_NUM_THREADS: "1"
+  OPENBLAS_NUM_THREADS: "1"
+  MKL_NUM_THREADS: "1"
+  LOKY_MAX_CPU_COUNT: "1"
+  MPLBACKEND: Agg
+
 jobs:
   pytest:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/setup-python@83679a892e2d95755f2dac6acb0bfd1e9ac5d548 # v6.1.0
         with:
           python-version: "3.12"
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt -r requirements-dev.txt
-          pip install -e .
+          python -m pip install -r requirements.txt -r requirements-dev.txt -e .
+          python -m pip check
       - name: Run tests
-        run: python -m pytest -q
+        run: python -m pytest -q -rs tests/
+
+  wheel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/setup-python@83679a892e2d95755f2dac6acb0bfd1e9ac5d548 # v6.1.0
+        with:
+          python-version: "3.12"
+      - name: Install only the wheel and its declared runtime dependencies
+        run: |
+          python -m pip wheel --no-deps . -w dist
+          python -m venv .venv
+          .venv/bin/python -m pip install -c requirements.txt dist/biomed-*.whl
+          .venv/bin/python -m pip check
+          .venv/bin/python -I scripts/check_wheel.py
+      - name: Exercise TreeSHAP with the installed wheel
+        run: |
+          wheel=$(echo dist/biomed-*.whl)
+          .venv/bin/python -m pip install -c requirements.txt "${wheel}[explain]" "shap==0.54.1"
+          .venv/bin/python -m pip check
+          .venv/bin/python -I scripts/check_wheel.py --shap
+
+  cnn:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/setup-python@83679a892e2d95755f2dac6acb0bfd1e9ac5d548 # v6.1.0
+        with:
+          python-version: "3.12"
+      - name: Check CPU CNN training, patient splits and serialization
+        run: |
+          python -m pip install -c requirements.txt -r requirements-dev.txt .
+          python -m pip install "torch==2.15.0+cpu" --index-url https://download.pytorch.org/whl/cpu
+          python -m pip check
+          python -m pytest -q -rs tests/test_torch_cnn.py tests/test_cnn_validation.py --junitxml=cnn.xml
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          root = ET.parse("cnn.xml")
+          cases = root.findall(".//testcase")
+          if root.findall(".//skipped") or sum("test_torch_cnn" in t.get("classname", "") for t in cases) < 4:
+              raise SystemExit("Required CPU CNN tests skipped or missing")
+          PY

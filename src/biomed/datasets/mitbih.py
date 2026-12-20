@@ -5,13 +5,14 @@ from pathlib import Path
 import numpy as np
 from scipy.signal import butter, filtfilt
 
+from ..artifacts import cache_identity, read_cache, write_cache
 from ..data import SampleMetadata, SignalBatch
 from .base import BaseDataset
 
 FS = 360  # Hz
 PRE, POST = 90, 110  # samples before / after the R peak
 BP_LOW, BP_HIGH, BP_ORDER = 0.5, 40.0, 3
-CACHE_VERSION = 3  # Original annotation positions alongside the beat matrix.
+CACHE_VERSION = 4
 
 # AAMI classes as label codes 0..3. Q (unclassifiable) is dropped.
 CLASSES = ["N", "S", "V", "F"]
@@ -108,6 +109,7 @@ class MITBIHDataset(BaseDataset):
         self.use_cache = use_cache
         self.as_batch = as_batch
         self.extra_subjects = extra_subjects
+        self.resolved_leads = {}
 
     def subject_ids(self, records):
         return subject_ids_for(records, self.extra_subjects)
@@ -120,21 +122,18 @@ class MITBIHDataset(BaseDataset):
 
     def _resolve_channels(self, sig_names):
         names = list(sig_names)
-        primary = names.index(self.lead) if self.lead in names else 0
-        channels = [primary]
-        if not self.extra_leads:
-            return channels
-
-        for spec in self.extra_leads:
-            if spec == "secondary":
-                if "V1" in names and names.index("V1") not in channels:
-                    channels.append(names.index("V1"))
-                    continue
-            elif spec in names:
-                channels.append(names.index(spec))
-                continue
-            fallback = next((i for i in range(len(names)) if i not in channels), primary)
-            channels.append(fallback)
+        channels = []
+        for i, spec in enumerate(self._lead_names()):
+            if i and spec == "secondary":
+                available = [j for j in range(len(names)) if j not in channels]
+                if not available:
+                    raise ValueError("No distinct secondary ECG lead")
+                index = next((j for j in available if names[j] == "V1"), available[0])
+            elif names.count(spec) == 1 and names.index(spec) not in channels:
+                index = names.index(spec)
+            else:
+                raise ValueError(f"Missing, duplicate or ambiguous ECG lead {spec!r}: {names}")
+            channels.append(index)
         return channels
 
     def to_batch(self, X):
@@ -176,6 +175,9 @@ class MITBIHDataset(BaseDataset):
         base = str(self.root / rec)
         record = wfdb.read_record(base, layout="uniform")
         channels = self._resolve_channels(record.sig_name)
+        if record.fs != FS or any(record.units[i] != "mV" for i in channels):
+            raise ValueError(f"Expected {FS} Hz and mV for record {rec}")
+        self.resolved_leads[rec] = [record.sig_name[i] for i in channels]
         sigs = [
             _bandpass(
                 record.p_signal[:, ch].astype(float),
@@ -257,18 +259,20 @@ class MITBIHDataset(BaseDataset):
         # A v2 cache cannot establish the original R locations. Regenerate in
         # memory when it exists rather than storing another full waveform copy.
         legacy = cache_path(json.dumps({**meta_dict, "v": 2}, sort_keys=True))
-        meta_dict["root"] = str(self.root.resolve())
-        meta_dict["files"] = [(p.stat().st_size, p.stat().st_mtime_ns) for p in files]
-        meta = json.dumps(meta_dict, sort_keys=True)
-        cache = cache_path(meta)
-        if self.use_cache and cache.exists():
-            with np.load(cache, allow_pickle=False) as d:
-                if str(d["meta"]) != meta or "positions" not in d:
-                    raise ValueError(f"Invalid MIT-BIH identity cache {cache.name}")
-                X, y, groups, positions = (d[k] for k in ("X", "y", "groups", "positions"))
-                if (not len(X) == len(y) == len(groups) == len(positions)
+        self.resolved_leads = {}
+        if self.use_cache:
+            meta, tag = cache_identity(self.root, files, __file__, meta_dict,
+                                       ("numpy", "scipy", "wfdb"))
+            cache = self.root.parent / f"beats_cache_{tag}.npz"
+            if cache.exists():
+                X, y, groups, positions, leads = read_cache(
+                    cache, meta, "X", "y", "groups", "positions", "leads")
+                width = len(self._lead_names()) * (self.pre + self.post) + 2
+                if (X.shape != (len(y), width) or y.shape != groups.shape
+                        or positions.shape != y.shape or y.ndim != 1
                         or not np.isin(groups, ids).all()):
                     raise ValueError(f"Misaligned MIT-BIH cache {cache.name}")
+                self.resolved_leads = json.loads(str(leads))
                 return self.to_batch(X) if self.as_batch else X, y, groups, positions
 
         Xs, ys, gs, ps = [], [], [], []
@@ -282,7 +286,7 @@ class MITBIHDataset(BaseDataset):
         positions = np.concatenate(ps)
 
         if self.use_cache and not legacy.exists():
-            np.savez_compressed(cache, X=X, y=y, groups=groups, positions=positions,
-                                meta=np.array(meta))
+            write_cache(cache, meta, X=X, y=y, groups=groups, positions=positions,
+                        leads=np.array(json.dumps(self.resolved_leads)))
         X_out = self.to_batch(X) if self.as_batch else X
         return X_out, y, groups, positions

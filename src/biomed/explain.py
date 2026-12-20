@@ -11,6 +11,7 @@ from sklearn.metrics import f1_score, make_scorer
 from sklearn.model_selection import StratifiedGroupKFold, StratifiedKFold
 
 from .evaluation._split import feature_context, fit_model, prepare_split_features
+from .evaluation._split import require_disjoint, validate_groups
 
 
 def make_macro_f1_scorer(macro_labels):
@@ -130,11 +131,7 @@ def cv_permutation_importance(model_factory, X, y, feature_names, groups=None,
     """
     y_arr = np.asarray(y)
     names = list(feature_names)
-    groups_arr = None if groups is None else np.asarray(groups)
-    if groups_arr is not None and len(groups_arr) != len(y_arr):
-        raise ValueError(
-            f"Length mismatch: groups has {len(groups_arr)} entries, y has {len(y_arr)}."
-        )
+    groups_arr = None if groups is None else validate_groups(groups, len(y_arr))
 
     use_grouped = bool(grouped and groups_arr is not None)
     records = feature_context(groups_arr, feature_groups, len(y_arr))
@@ -171,7 +168,7 @@ def cv_permutation_importance(model_factory, X, y, feature_names, groups=None,
     last_stds = None
     for fold_idx, (tr, te) in enumerate(splits):
         if use_grouped:
-            assert set(groups_arr[tr]).isdisjoint(groups_arr[te]), "group leakage!"
+            require_disjoint(groups_arr, tr, te)
         model = model_factory()
         X_tr, X_te = prepare_split_features(
             feature_factory, X_data, y_arr, records, tr, te, model

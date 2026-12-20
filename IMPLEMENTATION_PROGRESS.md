@@ -4,7 +4,7 @@
 
 [Research audit](docs/audit/RESEARCH_AUDIT.md) · [Baseline and issue index](docs/audit/baseline_summary.json)
 
-Parts 0 through 7 cover the initial audit through the reviewed external pilot. Parts 8–12 remain proposed work. Dependencies and resource estimates are planning assumptions. Every stage should retain protocol and dataset versions alongside its results. A historical score is a comparator, never an acceptance target.
+Parts 0 through 7 cover the initial audit through the reviewed external pilot. Part 8 has local implementation and verification evidence. Parts 9–12 remain proposed work. Dependencies and resource estimates are planning assumptions. Every stage should retain protocol and dataset versions alongside its results. A historical score is a comparator, never an acceptance target.
 
 ## Part 0 — Scientific and engineering audit
 
@@ -269,7 +269,17 @@ Parts 0 through 7 cover the initial audit through the reviewed external pilot. P
 
 ## Part 8 — Software engineering and reproducibility
 
-**Status** — Not started
+**Status** — Implemented and reviewed against the Part 7 parent `7aa24bb`. See the tests workflow on the published commit for hosted results.
+
+- **Evidence** — [Reproduction guide and limitations](docs/REPRODUCIBILITY.md). All 47 repository YAML configurations constructed successfully. New runs bind an experiment configuration, package code and environment, ordered input population, outer partition identities, actual model input dimensions and result digests. Verification and strict replay are separate operations.
+- **ENG-001, ENG-004 and ENG-008** — Enforced fresh output directories, staged result publication, model export scope, no-replacement bundle writes and reporting of fitted waveform dimensions. The configuration contract rejects duplicate YAML keys, conflicting split options and unsafe group settings. Cross-validation, OOF and permutation checks survive optimized Python.
+- **ENG-002, ENG-010 and ENG-011** — Hash selected raw bytes and decoding code for caches. Check array integrity and available storage, validate strict EDF inputs and preserve actual ECG lead assignments. Historical cache files are untouched. The low-level generic EDF reader retains its legacy behavior.
+- **ENG-003, ENG-005, ENG-006, SCI-010, SCI-011 and TEST-001** — Retained previous bounded feature processing, probability alignment, indexing, grouped fitting and patient-identity tests. The legacy CHB-MIT dataset loader still materializes selected windows. Use the bounded continuous processing path for larger studies.
+- **ENG-007** — Bounded upload reads and parsing, finite-value and flat-segment checks and explicit EEG tail reporting. The text format cannot independently verify sampling rate or units.
+- **ENG-009 and TEST-002** — Built and installed a 0.2.0 wheel in isolated Windows environments. Verified installed CLI replay, serialization, all 66 Python modules and real TreeSHAP. Added Windows/Linux tests, CPU CNN and clean wheel jobs.
+- **Review** — Reproduced numeric class keys becoming strings on replay and incomplete provenance passing verification. Preserved typed mapping keys, required source and environment metadata, and made comparisons detect lost summaries. Added direct holdout mask, recording and patient checks. Checked 20 EDF layouts and 44 ECG headers without fitting signal models.
+- **Tests** — Initial run 671 passed. Final review 683 passed in 243.68 s with zero skips, zero failures and two existing warnings. All 617 earlier tests and 66 Part 8 cases passed, including 12 added during review. The suite exercised 23 CNN-related cases and three Streamlit tests.
+- **Replays** — Source and isolated wheel runs produced byte-identical summary JSON and fold CSV files for Heart logistic regression and nested logistic regression on 303 rows. Mean F1 was .8206 and .8364 respectively. No new external or DS2 model evaluation.
 
 - **Objectives** — Harden schemas, group routing, cache invalidation, storage bounds, packaging, experiment provenance and CI.
 - **Dependencies** — Validated interfaces from Parts 1–6 and external I/O requirements from Part 7.

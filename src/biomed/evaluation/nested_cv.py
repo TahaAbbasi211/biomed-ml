@@ -6,6 +6,7 @@ import pandas as pd
 from sklearn.model_selection import ParameterGrid, StratifiedGroupKFold, StratifiedKFold
 
 from ..data import SignalBatch
+from ._split import fold_evidence, require_disjoint, validate_groups
 from ._split import feature_context, fit_model, json_metadata, prepare_split_features
 from .metrics import compute_metrics
 from .probabilities import model_proba, positive_proba
@@ -59,13 +60,8 @@ def nested_cross_validate(
     if len(X_data) != len(y_arr):
         raise ValueError(f"Length mismatch: X has {len(X_data)} rows, y has {len(y_arr)}.")
 
-    groups_arr = None if groups is None else np.asarray(groups)
+    groups_arr = None if groups is None else validate_groups(groups, len(y))
     records = feature_context(groups_arr, feature_groups, len(y_arr))
-    if groups_arr is not None and len(groups_arr) != len(y_arr):
-        raise ValueError(
-            f"Length mismatch: groups has {len(groups_arr)} entries, y has {len(y_arr)}."
-        )
-
     use_grouped = bool(grouped and groups_arr is not None)
     score_name = ("f1" if task == "binary" else "macro_f1") if scoring is None else str(scoring)
 
@@ -90,11 +86,11 @@ def nested_cross_validate(
         outer_indices = outer_splitter.split(split_target, y_arr)
 
     selection_audit = []
-    rows = []
+    rows, evidence = [], []
     selected_list = []
     for fold, (tr, te) in enumerate(outer_indices):
         if use_grouped:
-            assert set(groups_arr[tr]).isdisjoint(groups_arr[te]), "outer group leakage!"
+            require_disjoint(groups_arr, tr, te)
 
         X_outer_tr = X_data[tr]
         y_outer_tr = y_arr[tr]
@@ -115,7 +111,7 @@ def nested_cross_validate(
 
         if use_grouped:
             for itr, iva in inner_indices:
-                assert set(g_outer_tr[itr]).isdisjoint(g_outer_tr[iva]), "inner group leakage!"
+                require_disjoint(g_outer_tr, itr, iva)
 
         best_inner_score = -np.inf
         best_params = None
@@ -192,9 +188,11 @@ def nested_cross_validate(
         params = json_metadata(best_params)
         row["selected_params"] = json.dumps(params, sort_keys=True, allow_nan=False)
         rows.append(row)
+        evidence.append(fold_evidence(X_tr_full, tr, te))
         selected_list.append(params)
 
     folds_df = pd.DataFrame(rows)
+    folds_df.attrs["partitions"] = evidence
     if selection_audit:
         folds_df.attrs["selection_audit"] = json_metadata(selection_audit)
     if not return_oof:

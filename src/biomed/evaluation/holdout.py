@@ -5,7 +5,8 @@ import pandas as pd
 from sklearn.model_selection import GroupShuffleSplit
 
 from ..data import SignalBatch
-from ._split import check_feature_scope, fit_model
+from ._split import (check_feature_scope, fit_model, fold_evidence, require_disjoint,
+                     validate_groups)
 from .probabilities import positive_proba
 from .metrics import compute_metrics
 
@@ -34,10 +35,19 @@ def holdout_evaluate(model_factory, X, y, groups, test_groups=None,
     """
     if groups is None:
         raise ValueError("holdout evaluation needs groups")
-    groups_arr = np.asarray(groups)
+    if (test_groups is not None and test_size is not None
+            or train_groups is not None and test_groups is None):
+        raise ValueError("Choose either explicit test groups or test_size")
+    groups_arr = validate_groups(groups, len(y))
     g = groups_arr.astype(str)
 
     if test_groups is not None:
+        for supplied in (train_groups, test_groups):
+            if supplied is not None:
+                ids = list(map(str, supplied))
+                missing = set(ids) - set(g)
+                if isinstance(supplied, str) or missing or len(set(ids)) != len(ids):
+                    raise ValueError(f"Invalid or duplicate groups, missing {sorted(missing)}")
         test_mask = np.isin(g, [str(t) for t in test_groups])
         if train_groups is not None:
             train_mask = np.isin(g, [str(t) for t in train_groups])
@@ -78,8 +88,20 @@ def predict_partition(model, features, X, records):
 
 
 def evaluate_partition(model_factory, X, y, records, subjects, train_mask, test_mask,
-                       task, labels, macro_labels, feature_factory, return_details=False):
-    """Fit and score validated masks. Optionally retain the fit for paired checks."""
+                       task, labels, macro_labels, feature_factory, return_details=False,
+                       *, expected_subject_overlap=()):
+    """Require disjoint recordings and exactly the audited subject intersection."""
+    n = len(y)
+    train_mask, test_mask = np.asarray(train_mask), np.asarray(test_mask)
+    if len(X) != n or any(m.dtype != bool or m.shape != (n,) for m in (train_mask, test_mask)):
+        raise ValueError("Expected aligned inputs and one boolean holdout mask per partition")
+    records = validate_groups(records, n)
+    subjects = validate_groups(subjects, n)
+    tr, te = np.flatnonzero(train_mask), np.flatnonzero(test_mask)
+    require_disjoint(records, tr, te)
+    shared = set(subjects[tr]).intersection(subjects[te])
+    if shared != set(expected_subject_overlap):
+        raise ValueError(f"Unexpected holdout subject overlap: {shared}")
     if task == "multiclass" and labels is None:
         labels = np.unique(y)
     features = feature_factory() if feature_factory is not None else None
@@ -93,6 +115,7 @@ def evaluate_partition(model_factory, X, y, records, subjects, train_mask, test_
            **compute_metrics(y[test_mask], pred, proba, task, labels,
                              macro_labels)}
     folds = pd.DataFrame([row])
+    folds.attrs["partitions"] = [fold_evidence(X_te, tr, te)]
     if return_details:
         return HoldoutDetails(folds, model, features, X_te, pred)
     return folds

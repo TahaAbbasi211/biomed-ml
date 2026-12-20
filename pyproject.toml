@@ -4,12 +4,31 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "biomed"
-version = "0.1.0"
+version = "0.2.0"
 requires-python = ">=3.12"
+dependencies = [
+    "joblib>=1.6.0",
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.4",
+    "pandas>=3.1.1",
+    "PyYAML>=6.0.3",
+    "scikit-learn>=1.9.1",
+    "scipy>=1.18.1",
+    "wfdb>=5.16.0",
+]
+
+[project.scripts]
+biomed-run = "biomed.pipeline:main"
+biomed-train = "biomed.train:main"
+biomed-verify = "biomed.runs:main"
 
 [project.optional-dependencies]
 dl = ["torch>=2.0"]
 explain = ["shap>=0.45"]
+app = ["streamlit>=1.67.0"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

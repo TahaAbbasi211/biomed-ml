@@ -1,3 +1,4 @@
+import argparse
 import gc
 import json
 import sys
@@ -8,7 +9,7 @@ import pandas as pd
 import yaml
 from sklearn.pipeline import make_pipeline
 
-from .data import SignalBatch
+from .config import ConfigLoader, validate_config
 from .datasets import (BonnEEGDataset, CHBMITDataset, HeartDiseaseDataset,
                        MITBIHDataset)
 from .evaluation import (bootstrap_metric_ci, cross_validate,
@@ -22,6 +23,7 @@ from .features import (BandPowerFeatures, CombinedFeatures, ECGBeatDualRichFeatu
 from .models import (GroupAwareCalibratedClassifier,
                      WeightedDecisionClassifier, build_model)
 from .preprocessing import PREPROCESSORS
+from .runs import local_config, population_digest, publish
 
 # Registries: to plug in something new, write its class and add one line here.
 DATASETS = {"eeg_bonn": BonnEEGDataset, "heart_cleveland": HeartDiseaseDataset,
@@ -38,7 +40,7 @@ FEATURES = {"stats": StatsFeatures, "band_power": BandPowerFeatures,
 
 def load_config(path):
     with open(path, "r", encoding="utf-8") as f:
-        return yaml.safe_load(f)
+        return validate_config(yaml.load(f, Loader=ConfigLoader))
 
 
 def build_dataset(cfg):
@@ -160,7 +162,8 @@ def run_evaluation(cfg, factory, F, target, groups, dataset=None,
         split = resolve_split(dataset, ev, metadata, F, target, groups)
         result = evaluate_partition(
             factory, F, target, metadata.record_ids, metadata.subject_ids,
-            split.train, split.test, return_details=return_holdout_details, **common)
+            split.train, split.test, return_details=return_holdout_details,
+            expected_subject_overlap=split.audit["subject_overlap"], **common)
         folds = result.folds if return_holdout_details else result
         folds.attrs["split_audit"] = split.audit
         return (result, split) if return_holdout_details else folds
@@ -168,6 +171,10 @@ def run_evaluation(cfg, factory, F, target, groups, dataset=None,
         validate_identities(dataset, metadata, F, target, groups)
         common["feature_groups"] = metadata.record_ids
         groups = metadata.subject_ids
+    settings = cfg.get("cv", {}) if kind == "cv" else ev
+    if isinstance(dataset, (MITBIHDataset, CHBMITDataset, BonnEEGDataset)) and (
+            groups is None or settings.get("grouped", True) is not True):
+        raise ValueError("Signal experiments require grouped validation")
     if kind == "holdout":
         return holdout_evaluate(
             factory, F, target, groups,
@@ -200,33 +207,40 @@ def run_evaluation(cfg, factory, F, target, groups, dataset=None,
         repeats=cv_cfg.get("repeats", 1), **common)
 
 
-def run_experiment(cfg, save=True):
+def run_experiment(cfg, save=True, *, expected=None):
     """Run one experiment described by a config dict. Returns (folds, summary)."""
+    validate_config(cfg)
+    if save:
+        out = Path(cfg.get("output_dir", "outputs")) / cfg["experiment"]
+        if out.exists():
+            raise FileExistsError(f"Refusing to overwrite {out}. Choose another output directory.")
+    elif expected is not None:
+        raise ValueError("A replay requires a fresh output directory")
     dataset = build_dataset(cfg["dataset"])
+    factory = make_model_factory(cfg)
+    factory()  # Check model options before reading physiological data.
+    fe_factory = make_feature_factory(cfg, dataset)
+    fe = fe_factory()
     X, y, groups, metadata = load_experiment_data(cfg, dataset)
     target = make_target(cfg, y)
 
-    fe_factory = make_feature_factory(cfg, dataset)
-    fe = fe_factory()
+    if save:
+        digest = population_digest(X, y, groups, metadata)
+        if expected is not None and digest != expected["population_sha256"]:
+            raise ValueError("Replay input population changed")
     if fe.is_stateful or metadata is not None:
         data_for_eval = X
         eval_feature_factory = fe_factory
-        names = getattr(fe, "feature_names", None)
-        n_features = len(names) if names else None
     else:
         data_for_eval = fe.transform(X, groups)
         X = None
         eval_feature_factory = None
-        if isinstance(data_for_eval, SignalBatch):
-            n_features = data_for_eval.total_features
-        else:
-            n_features = int(data_for_eval.shape[1])
 
     ev = cfg.get("evaluation") or {}
     ev_type = ev.get("type", "cv")
     want_oof = bool(save and ev_type == "nested_cv" and ev.get("n_boot"))
     eval_res = run_evaluation(
-        cfg, make_model_factory(cfg), data_for_eval, target, groups, dataset,
+        cfg, factory, data_for_eval, target, groups, dataset,
         feature_factory=eval_feature_factory,
         model_builder=(make_model_builder(cfg) if ev_type == "nested_cv" else None),
         return_oof=want_oof,
@@ -253,10 +267,15 @@ def run_experiment(cfg, save=True):
     repeats = (cfg.get("cv") or {}).get("repeats", 1)
 
     if save:
-        out = Path(cfg.get("output_dir", "outputs")) / cfg["experiment"]
-        out.mkdir(parents=True, exist_ok=not cfg.get("require_new_output", False))
-        folds.to_csv(out / "folds.csv", index=False)
+        partitions = folds.attrs["partitions"]
+        schema = partitions[0]["model_input"]
+        if any(fold["model_input"] != schema for fold in partitions):
+            raise ValueError("Inconsistent model input schemas across folds")
         payload = {
+            "run_schema": 1,
+            "population_sha256": digest,
+            "partitions": partitions,
+            "resolved_leads": getattr(dataset, "resolved_leads", None),
             "experiment": cfg["experiment"],
             "dataset": cfg["dataset"]["name"],
             "task": cfg.get("task", "binary"),
@@ -266,7 +285,7 @@ def run_experiment(cfg, save=True):
             "preprocess": cfg.get("preprocess"),
             "n_samples": (int(folds.loc[0, "n_train"] + folds.loc[0, "n_test"])
                           if "split_audit" in folds.attrs else int(len(target))),
-            "n_features": int(n_features) if n_features is not None else None,
+            "n_features": schema["n_features"],
         }
         if "selection_audit" in folds.attrs:
             payload["selection_audit"] = folds.attrs["selection_audit"]
@@ -296,7 +315,7 @@ def run_experiment(cfg, save=True):
                 seed=int(ev.get("seed", 42)),
             )
         payload["summary"] = summary
-        (out / "summary.json").write_text(json.dumps(payload, indent=2))
+        publish(out, local_config(cfg, dataset), folds, payload, digest, expected)
     del data_for_eval, X, y, groups, fe
     gc.collect()
     return folds, summary
@@ -304,10 +323,14 @@ def run_experiment(cfg, save=True):
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
-    if len(argv) != 1:
-        print("usage: python -m biomed.pipeline configs/<name>.yaml")
-        return 1
-    folds, summary = run_experiment(load_config(argv[0]))
+    parser = argparse.ArgumentParser(description="Run an immutable biomedical experiment")
+    parser.add_argument("config")
+    parser.add_argument("--output-dir", help="Parent for the new experiment directory")
+    args = parser.parse_args(argv)
+    cfg = load_config(args.config)
+    if args.output_dir:
+        cfg["output_dir"] = args.output_dir
+    folds, summary = run_experiment(cfg)
     print(folds.round(3).to_string(index=False))
     print("summary:")
     for k, v in summary.items():

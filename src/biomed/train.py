@@ -1,14 +1,18 @@
 import hashlib
 import json
+import os
 import platform
 import sys
+import tempfile
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
 import joblib
 import numpy as np
 
+from .config import validate_config
 from .data import SignalBatch
+from .runs import config_document, population_digest, source
 from .datasets.mitbih import DS1, DS2_STRICT, MITBIHDataset
 from .evaluation.holdout import fit_partition
 from .evaluation.mitbih import resolve_split, validate_identities
@@ -17,7 +21,7 @@ from .pipeline import (build_dataset, build_features, load_config, load_experime
 
 
 def config_digest(cfg):
-    encoded = json.dumps(cfg, sort_keys=True, default=str).encode("utf-8")
+    encoded = json.dumps(config_document(cfg), sort_keys=True, default=str).encode("utf-8")
     return hashlib.sha256(encoded).hexdigest()
 
 
@@ -38,6 +42,11 @@ def train_final_model(cfg):
     if isinstance(dataset, MITBIHDataset) and ev.get("type") != "holdout":
         if dataset.subset != "DS1" or dataset.records is not None:
             raise ValueError("MIT-BIH export requires subset DS1 or an explicit holdout")
+    validate_config(cfg)
+    if ev.get("type") == "nested_cv":
+        raise ValueError("Nested CV estimates a selection procedure. Export a fixed model configuration.")
+    if ev.get("type") == "holdout" and not isinstance(dataset, MITBIHDataset):
+        raise ValueError("Explicit training data are required for non-ECG holdout export")
     X, y, groups, metadata = load_experiment_data(cfg, dataset)
     target = make_target(cfg, y)
     protocol = "full_dataset_demo"
@@ -57,10 +66,14 @@ def train_final_model(cfg):
         if set(np.unique(groups)) != set(DS1):
             raise ValueError(f"Expected all DS1 training records, got {np.unique(groups)}")
 
+    digest = population_digest(X, target, groups, metadata)
     features = build_features(cfg["features"], dataset)
     model = make_model_factory(cfg)()
     fit_partition(model, features, X, target, groups, subjects)
     provenance = {
+        "source": source(), "population_sha256": digest,
+        "resolved_leads": {k: v for k, v in getattr(dataset, "resolved_leads", {}).items()
+                           if k in DS1},
         "experiment": cfg["experiment"], "dataset": dataset.name, "protocol": protocol,
         "training_record_ids": np.unique(groups).tolist() if metadata is not None else None,
         "training_subject_ids": np.unique(subjects).tolist() if metadata is not None else None,
@@ -97,8 +110,10 @@ def main(argv=None):
     if path.exists():
         raise FileExistsError(f"Refusing to overwrite {path}. Choose a new experiment name.")
     bundle = train_final_model(cfg)
-    with path.open("xb") as stream:
-        joblib.dump(bundle, stream, compress=3)
+    with tempfile.TemporaryDirectory(dir=out) as temp:
+        staged = Path(temp) / path.name
+        joblib.dump(bundle, staged, compress=3)
+        os.link(staged, path)
     print("saved", path, f"({path.stat().st_size / 1e6:.2f} MB)")
     return 0
 

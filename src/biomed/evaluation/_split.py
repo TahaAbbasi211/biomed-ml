@@ -2,6 +2,29 @@
 import numpy as np
 from sklearn.pipeline import Pipeline
 
+from ..artifacts import arrays_digest
+from ..data import SignalBatch
+
+
+def require_disjoint(groups, tr, te):
+    if not len(tr) or not len(te) or not set(groups[tr]).isdisjoint(groups[te]):
+        raise ValueError("Empty fold or group overlap in grouped evaluation")
+
+
+def input_schema(data):
+    """Describe the actual model input after feature extraction, before sklearn steps."""
+    if isinstance(data, SignalBatch):
+        return dict(n_features=data.total_features, signal_shape=list(data.shape[1:]),
+                    n_aux=data.n_aux, signal_names=data.signal_names, aux_names=data.aux_names)
+    return dict(n_features=int(np.prod(np.shape(data)[1:])), signal_shape=None, n_aux=0)
+
+
+def fold_evidence(data, tr, te):
+    """Hash row membership relative to the ordered input digest without exporting IDs."""
+    return dict(train_sha256=arrays_digest(np.asarray(tr, dtype="<i8")),
+                test_sha256=arrays_digest(np.asarray(te, dtype="<i8")),
+                model_input=input_schema(data))
+
 
 def json_metadata(value):
     """Convert NumPy audit values without changing dimensions or masking NaNs.

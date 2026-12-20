@@ -2,7 +2,8 @@ import numpy as np
 from sklearn.model_selection import StratifiedGroupKFold, StratifiedKFold
 
 from ..data import SignalBatch
-from ._split import feature_context, fit_model, prepare_split_features
+from ._split import (feature_context, fit_model, prepare_split_features,
+                     require_disjoint, validate_groups)
 from .probabilities import model_proba, positive_proba
 
 
@@ -10,7 +11,7 @@ def out_of_fold_proba(model_factory, X, y, groups=None, n_splits=5, seed=42,
                       feature_factory=None, feature_groups=None):
     """Probability of class 1 for every sample, predicted by a model that
     never saw that sample (group-aware when groups are given)."""
-    groups_arr = None if groups is None else np.asarray(groups)
+    groups_arr = None if groups is None else validate_groups(groups, len(y))
     records = feature_context(groups_arr, feature_groups, len(y))
     split_target = np.zeros(len(y)) if isinstance(X, SignalBatch) else X
     proba = np.zeros(len(y))
@@ -22,7 +23,7 @@ def out_of_fold_proba(model_factory, X, y, groups=None, n_splits=5, seed=42,
                                       random_state=seed).split(split_target, y, groups_arr)
     for tr, te in splits:
         if groups_arr is not None:
-            assert set(groups_arr[tr]).isdisjoint(groups_arr[te]), "group leakage!"
+            require_disjoint(groups_arr, tr, te)
         model = model_factory()
         X_tr, X_te = prepare_split_features(
             feature_factory, X, y, records, tr, te, model
@@ -45,7 +46,7 @@ def out_of_fold_proba_multiclass(model_factory, X, y, groups=None, n_splits=5,
     if not isinstance(X, SignalBatch):
         X = np.asarray(X)
     y = np.asarray(y)
-    groups_arr = None if groups is None else np.asarray(groups)
+    groups_arr = None if groups is None else validate_groups(groups, len(y))
     records = feature_context(groups_arr, feature_groups, len(y))
     split_target = np.zeros(len(y)) if isinstance(X, SignalBatch) else X
     if labels is None:
@@ -64,7 +65,7 @@ def out_of_fold_proba_multiclass(model_factory, X, y, groups=None, n_splits=5,
                                       random_state=seed).split(split_target, y, groups_arr)
     for tr, te in splits:
         if groups_arr is not None:
-            assert set(groups_arr[tr]).isdisjoint(groups_arr[te]), "group leakage!"
+            require_disjoint(groups_arr, tr, te)
         model = model_factory()
         X_tr, X_te = prepare_split_features(
             feature_factory, X, y, records, tr, te, model

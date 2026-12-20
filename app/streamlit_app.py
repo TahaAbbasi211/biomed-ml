@@ -10,10 +10,10 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from biomed.datasets import BonnEEGDataset, MITBIHDataset  # noqa: E402
 from biomed.datasets.mitbih import FS as ECG_FS, PRE as ECG_PRE  # noqa: E402
-from biomed.inference import (load_bundle, parse_ecg_beats,  # noqa: E402
+from biomed.inference import (check_uploaded_waveforms, load_bundle, parse_ecg_beats,  # noqa: E402
                               parse_signal, predict_classes,
                               predict_positive_proba, predict_proba,
-                              split_segments)
+                              read_signal_text, split_segments)
 
 EEG_MODEL_PATH = ROOT / "models" / "eeg_random_forest.joblib"
 EEG_RAW_DIR = ROOT / "data" / "eeg" / "raw"
@@ -86,9 +86,13 @@ with tab_eeg:
             )
             if f is not None:
                 try:
-                    text = f.read().decode("utf-8")
+                    text = read_signal_text(f)
                     values = parse_signal(text)
-                    segments = split_segments(values, seg_len)
+                    candidate = split_segments(values, seg_len)
+                    check_uploaded_waveforms(candidate)
+                    segments = candidate
+                    if len(values) % seg_len:
+                        st.info(f"Ignored {len(values) % seg_len} trailing samples.")
                 except UnicodeDecodeError:
                     st.error(
                         "Could not decode the uploaded file as UTF-8 text. "
@@ -179,13 +183,14 @@ with tab_ecg:
             )
             if ecg_file is not None:
                 try:
-                    text = ecg_file.read().decode("utf-8")
+                    text = read_signal_text(ecg_file)
                     ecg_beats = parse_ecg_beats(
                         text,
                         beat_len=beat_len,
                         prev_rr=pre_rr_ms * ECG_FS / 1000.0,
                         next_rr=post_rr_ms * ECG_FS / 1000.0,
                     )
+                    check_uploaded_waveforms(ecg_beats[:, :beat_len])
                     upload_groups = np.repeat("uploaded", len(ecg_beats))
                     ecg_proba = predict_proba(ecg_bundle, ecg_beats, groups=upload_groups)
                     ecg_pred = predict_classes(ecg_bundle, ecg_beats, groups=upload_groups)
@@ -238,7 +243,7 @@ with tab_ecg:
                     "next_rr_samples": float(X_ecg[orig_idx, beat_len + 1]),
                 }
 
-        if ecg_beats is not None and ecg_proba is not None:
+        if ecg_beats is not None and ecg_proba is not None and ecg_pred is not None:
             top_cls = int(ecg_pred[0])
             top_score = float(ecg_proba[0, top_cls])
 

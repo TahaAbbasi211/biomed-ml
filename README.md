@@ -241,6 +241,11 @@ python -m pytest -q
 
 Training refuses to overwrite an existing bundle. Skip the training commands
 when using the supplied demos. Standard outputs live in `outputs/<experiment>/`.
+New pipeline runs require an unused directory. Pass `--output-dir` to choose
+a fresh parent. See [reproducibility and installation](docs/REPRODUCIBILITY.md)
+for wheel checks, cache behavior and exact replay. Run manifests and
+configuration snapshots are local research artifacts.
+
 The historical `models/eeg_random_forest.joblib` and
 `models/ecg_hist_gb_rich_ds1_cv.joblib` lack verified training manifests. The app also
 supports file upload without local raw datasets.

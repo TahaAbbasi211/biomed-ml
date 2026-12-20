@@ -1,12 +1,11 @@
 """CHB-MIT Scalp EEG Database loader with zero-dependency pure-NumPy EDF reader."""
-import hashlib
-import json
 import re
 from pathlib import Path
 
 import numpy as np
 from scipy.signal import butter, resample_poly, sosfiltfilt
 
+from ..artifacts import cache_identity, read_cache, write_cache
 from ..data import SignalBatch
 from .base import BaseDataset
 
@@ -33,7 +32,7 @@ DEFAULT_COHORT_FILES = {
 }
 DEFAULT_PATIENTS = tuple(DEFAULT_COHORT_FILES.keys())
 DEFAULT_ROOT = Path(__file__).resolve().parents[3] / "data" / "chbmit"
-CACHE_VERSION = 2  # Reject pre-validation caches with case-based groups or inferred negatives.
+CACHE_VERSION = 3
 
 
 def _decode_field(raw_bytes):
@@ -183,6 +182,21 @@ def _edf_layout(path, channels, *, strict=False):
             raise ValueError("Invalid physical or digital EDF range")
         scale = (pmax - pmin) / (dmax - dmin) if dmax != dmin else 1.0
         layout.append((slice(s0, s1), dmin, scale, pmin, units[ch_i]))
+    if strict:
+        if len(set(matched_names)) != len(matched_names):
+            raise ValueError("Duplicate requested EDF channel")
+        for i, name in zip(sel_idx, matched_names):
+            for j, other in enumerate(raw_labels):
+                if i == j or not re.fullmatch(re.escape(name) + r"(?:-\d+)?", other.upper()):
+                    continue
+                if any(v[i] != v[j] for v in (units, phys_min, phys_max, dig_min,
+                                               dig_max, n_samples_per_rec)):
+                    raise ValueError(f"Conflicting duplicate header for {name}")
+                for start in range(0, n_records, 64):
+                    block = raw[start:start + 64]
+                    if not np.array_equal(block[:, offsets[i]:offsets[i+1]],
+                                          block[:, offsets[j]:offsets[j+1]]):
+                        raise ValueError(f"Conflicting duplicate samples for {name}")
     return raw, fs, matched_names, layout
 
 
@@ -375,7 +389,13 @@ class CHBMITDataset(BaseDataset):
         return labels
 
     def _extract_file_windows(self, edf_path, intervals):
-        sig, fs, _ = read_edf(edf_path, channels=self.channels)
+        raw, fs, names, layout = _edf_layout(edf_path, self.channels, strict=True)
+        if any(spec[-1] != "uV" for spec in layout):
+            raise ValueError("Expected CHB-MIT EEG in uV")
+        sig = np.empty((len(names), len(raw) * (layout[0][0].stop - layout[0][0].start)),
+                       dtype=np.float32)
+        for i, spec in enumerate(layout):
+            sig[i] = _physical(raw, spec)
         if intervals and intervals[-1][1] > sig.shape[1] / fs:
             raise ValueError(f"Seizure beyond EDF duration for {edf_path.name}")
         proc = self._preprocess_signal(sig, fs)
@@ -428,15 +448,11 @@ class CHBMITDataset(BaseDataset):
                     raise ValueError(f"Conflicting release annotation sources for {path.name}")
                 annotations[path] = summary_intervals(path.name, blocks.get(path.name))
 
-        file_meta = []
-        for pid, sum_path, edfs in manifest:
-            for p in [sum_path] + edfs:
-                st = p.stat()
-                file_meta.append([f"{pid}/{p.name}", int(st.st_size), int(st.st_mtime_ns)])
-
+        files = [p for _, summary, edfs in manifest for p in (summary, *edfs)]
+        if len(set(files)) != len(files):
+            raise ValueError("Duplicate CHB-MIT input")
         meta_dict = {
             "v": CACHE_VERSION,
-            "files": sorted(file_meta),
             "channels": None if self.channels is None else list(self.channels),
             "window_sec": self.window_sec,
             "target_fs": self.target_fs,
@@ -446,19 +462,18 @@ class CHBMITDataset(BaseDataset):
             "max_neg_per_pos": self.max_neg_per_pos,
             "guard_sec": self.guard_sec,
         }
-        meta_json = json.dumps(meta_dict, sort_keys=True)
-        tag = hashlib.md5(meta_json.encode("utf-8")).hexdigest()[:10]
-        cache_path = self.root / f"chbmit_cache_{tag}.npz"
-
-        if self.use_cache and cache_path.exists():
-            d = np.load(cache_path)
-            if str(d["meta"]) == meta_json:
-                sig_names = list(d["channel_names"])
-                return (
-                    SignalBatch(d["X"], signal_names=sig_names),
-                    d["y"],
-                    d["groups"],
-                )
+        if self.use_cache:
+            meta_json, tag = cache_identity(self.root, files, __file__, meta_dict,
+                                            ("numpy", "scipy"))
+            cache_path = self.root / f"chbmit_cache_{tag}.npz"
+            if cache_path.exists():
+                x, y, groups, names = read_cache(cache_path, meta_json, "X", "y", "groups",
+                                                "channel_names")
+                if (y.shape != (len(x),) or groups.shape != y.shape or x.ndim != 3
+                        or x.shape[2] != round(self.window_sec * self.target_fs)
+                        or not np.isin(groups, [subject_id(pid) for pid, _, _ in manifest]).all()):
+                    raise ValueError("Misaligned CHB-MIT cache")
+                return SignalBatch(x, signal_names=list(names)), y, groups
 
         X_parts, y_parts, g_parts = [], [], []
         sig_names = None
@@ -486,12 +501,6 @@ class CHBMITDataset(BaseDataset):
         g_all = np.concatenate(g_parts, axis=0)
 
         if self.use_cache:
-            np.savez_compressed(
-                cache_path,
-                X=X_all,
-                y=y_all,
-                groups=g_all,
-                channel_names=np.array(sig_names),
-                meta=np.array(meta_json),
-            )
+            write_cache(cache_path, meta_json, X=X_all, y=y_all, groups=g_all,
+                        channel_names=np.array(sig_names))
         return SignalBatch(X_all, signal_names=sig_names), y_all, g_all
