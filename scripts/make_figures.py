@@ -21,7 +21,7 @@ docs = ROOT / "docs"
 docs.mkdir(exist_ok=True)
 
 X, y, groups = BonnEEGDataset().load()
-labels = {1: "Seizure", 2: "Tumor area", 3: "Healthy area",
+labels = {1: "Seizure", 2: "Seizure focus", 3: "Contralateral\nhippocampus",
           4: "Eyes closed", 5: "Eyes open"}
 
 # 1) one example signal per class
@@ -29,7 +29,7 @@ fig, axes = plt.subplots(5, 1, figsize=(9, 8), sharex=True)
 for ax, (c, name) in zip(axes, labels.items()):
     ax.plot(X[y == c][0], linewidth=0.8)
     ax.set_ylabel(name)
-axes[-1].set_xlabel("sample index (178 samples = 1 second)")
+axes[-1].set_xlabel("Sample index (178 samples at 173.61 Hz)")
 fig.suptitle("Example EEG segment from each class")
 fig.tight_layout()
 fig.savefig(docs / "signals.png", dpi=120)

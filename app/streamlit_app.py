@@ -1,3 +1,6 @@
+"""Educational, local-first signal explorer. Only reviewed offline bundles can score."""
+from base64 import b64encode
+import os
 import sys
 from pathlib import Path
 
@@ -8,297 +11,336 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from biomed.datasets import BonnEEGDataset, MITBIHDataset  # noqa: E402
-from biomed.datasets.mitbih import FS as ECG_FS, PRE as ECG_PRE  # noqa: E402
-from biomed.inference import (check_uploaded_waveforms, load_bundle, parse_ecg_beats,  # noqa: E402
-                              parse_signal, predict_classes,
-                              predict_positive_proba, predict_proba,
-                              read_signal_text, split_segments)
+from biomed.datasets import BonnEEGDataset  # noqa: E402
+from biomed.datasets.eeg_bonn import SEGMENT_LEN  # noqa: E402
+from biomed.datasets.mitbih import DS2, DS2_STRICT, PRE, POST  # noqa: E402
+from biomed.demo import (CONTRACTS, Recording, dispersion, example, local_ecg,  # noqa: E402
+                         replay, reviewed_bundle, score_record, uploaded_record)
+from biomed.inference import MAX_BYTES, read_signal_text  # noqa: E402
 
-EEG_MODEL_PATH = ROOT / "models" / "eeg_random_forest.joblib"
-EEG_RAW_DIR = ROOT / "data" / "eeg" / "raw"
-EEG_CLASS_NAMES = {
-    1: "Seizure",
-    2: "Tumor area",
-    3: "Healthy area",
-    4: "Eyes closed",
-    5: "Eyes open",
-}
+BONN = {"S": "Ictal", "F": "Interictal · seizure focus",
+        "N": "Interictal · contralateral hippocampus",
+        "O": "Eyes closed", "Z": "Eyes open"}
+AAMI = ("N · Normal group", "S · Supraventricular", "V · Ventricular", "F · Fusion")
+MAX_BUNDLE_BYTES = 4 * 1024**2
 
-ECG_MODEL_PATH = ROOT / "models" / "ecg_hist_gb_rich_ds1_cv.joblib"
-ECG_RAW_DIR = ROOT / "data" / "ecg" / "mitdb"
-ECG_CLASS_NAMES = {
-    0: "N — Normal",
-    1: "S — Supraventricular",
-    2: "V — Ventricular",
-    3: "F — Fusion",
-}
-ECG_SHORT_NAMES = ["N", "S", "V", "F"]
 
-st.set_page_config(page_title="biomed-ml demo", page_icon="🩺")
-st.title("biomed-ml signal demo")
+@st.cache_resource(max_entries=2)
+def model_for(kind, blob):
+    return reviewed_bundle(kind, blob)
+
+
+def svg_image(svg, alt):
+    """Render a self-contained, script-free image built only from numeric data and constants."""
+    data = b64encode(svg.encode("ascii")).decode("ascii")
+    return f'<img src="data:image/svg+xml;base64,{data}" alt="{alt}">'
+
+
+def chart(samples, fs, unit, origin=0):
+    """Render a bounded numeric trace. Labels come only from the fixed app contracts."""
+    low, high = float(np.min(samples)), float(np.max(samples))
+    span = max(high - low, 1e-12)
+    points = " ".join(f"{x:.2f},{y:.2f}" for x, y in zip(
+        np.linspace(0, 800, len(samples)), 180 - 160 * (samples - low) / span))
+    ticks = "".join(f"<span>{t:.0f}</span>" for t in
+                    np.linspace(-origin, len(samples)-1-origin, 5) * 1000 / fs)
+    marker = ""
+    if origin:
+        position = 800 * origin / (len(samples) - 1)
+        marker = f'<path d="M{position},0 v200" stroke="#ad540d" stroke-dasharray="5 5"/>'
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 200" preserveAspectRatio="none">
+        {marker}<polyline fill="none" stroke="#007d76" stroke-width="2"
+          stroke-linejoin="round" vector-effect="non-scaling-stroke" points="{points}"/>
+      </svg>"""
+    return f"""
+    <div class="trace">{svg_image(svg, f"Signal waveform in {unit}, range {low:.3g} to {high:.3g}")}</div>
+    <div class="ticks">{ticks}</div>
+    <div class="foot">Time (ms){' relative to R peak' if origin else ''}
+    &nbsp; · &nbsp; Range {low:.3g} to {high:.3g} &nbsp; · &nbsp; {unit}</div>"""
+
+
+def window_overview(ictal, selected):
+    """Keep short excursions visible without issuing a recording-level verdict."""
+    width = 1000 / len(ictal)
+    bars = []
+    for i, score in enumerate(ictal):
+        color = "#aa4d00" if i == selected else "#00786f"
+        bars.append(f'<rect x="{i * width + .05 * width}" y="{60 * (1-score)}" '
+                    f'width="{.9 * width}" height="{60 * score}" fill="{color}"/>')
+    svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 60" '
+           'preserveAspectRatio="none">' + "".join(bars) + "</svg>")
+    st.html(f"""<div class="summary">
+        <div class="ticks"><b>Ictal score per window · 0 to 1</b>
+        <span>Selected · {selected+1}</span></div>
+        {svg_image(svg, 'Ictal scores in order. Exact values are in the window table.')}
+        </div>""")
+
+
+def display_score(value, digits):
+    """Keep rounding from implying exact certainty or an exact tie."""
+    formatted = f"{value:.{digits}f}"
+    if 0 < value < 1:
+        if float(formatted) == 0:
+            return f"&lt;{10**-digits:.{digits}f}"
+        if float(formatted) == 1:
+            return f"&gt;{1-10**-digits:.{digits}f}"
+    return formatted
+
+
+def score_panel(kind, scores, label):
+    gap, entropy = dispersion(scores[None, :])
+    names = CONTRACTS[kind].classes
+    bars = "".join(
+        f'<div class="bar"><span>{name}</span><div><i style="width:{score*100:.5f}%"></i>'
+        f'</div><b>{display_score(score, 4)}</b></div>' for name, score in zip(names, scores))
+    decision = ("Other pattern", "Ictal pattern")[label] if kind == "EEG" else AAMI[label]
+    return f"""
+    <section class="pane scores">
+      <div class="eyebrow">Uncalibrated model scores</div><h3>{decision}</h3>
+      {bars}
+      <div class="stats">
+        <div>Top-two gap<strong>{display_score(gap[0], 3)}</strong></div>
+        <div>Entropy<strong>{display_score(entropy[0], 3)}</strong></div>
+      </div>
+    </section>"""
+
+
+def clear_upload(version_key):
+    """Retire the current widget and its declarations on the next rerun."""
+    st.session_state[version_key] = st.session_state.get(version_key, 0) + 1
+
+
+def upload(kind):
+    spec = CONTRACTS[kind]
+    st.info("Files are sent to the Streamlit server. Use authorized, de-identified research "
+            "data only. Use a trusted local server. No patient names in files or filenames.")
+    st.caption("UTF-8 TXT or CSV · 2 MiB · 200,000 numeric values · no header or missing cells.")
+    if kind == "EEG":
+        st.write("One channel in one row or column, in whole 178-sample windows. "
+                 "A 4,097-sample Bonn trace is also accepted. Keep the original amplitude scale.")
+    else:
+        st.write("One ordered MLII recording. Each row needs 200 samples in mV "
+                 "(90 before R, then R and 109 after), followed by measured previous and "
+                 "next R–R in samples. Filter the whole record first using the MIT-BIH "
+                 "loader's zero-phase 0.5–40 Hz filter. Waveform-only rows give a preview.")
+    # Client-side rejection of an oversized replacement does not trigger a
+    # server rerun. Lock the selected file while its result is on screen.
+    version_key = kind + "_version"
+    widget = f"{kind}_file_{st.session_state.get(version_key, 0)}"
+    current = st.session_state.get(widget)
+    locked = current is not None and st.session_state.get(kind + current.file_id + "_prepared", False)
+    file = st.file_uploader(f"{kind} recording", type=["txt", "csv"], disabled=locked,
+                            max_upload_size=MAX_BYTES // 1024**2, key=widget)
+    if file is None:
+        return None
+    st.button("Clear upload", on_click=clear_upload, args=(version_key,), key=kind + "_clear")
+    if locked:
+        st.caption("Input locked. Clear this upload and its results before choosing another file.")
+    # A new upload must receive its own declarations, even with an identical filename.
+    key = kind + file.file_id
+    fs = st.number_input("Declared sampling rate (Hz)", min_value=0., value=None,
+                         placeholder=f"Expected {spec.fs} Hz", key=key + "_fs")
+    confirmed = st.checkbox(
+        f"I confirm {spec.channel.lower() if kind == 'EEG' else spec.channel}, "
+        f"{spec.unit}, one recording and the preparation described above.",
+        key=key + "_prepared")
+    complete = kind == "ECG" and st.checkbox(
+        "These rows include the entire ordered beat sequence with measured R–R intervals.",
+        key=key + "_complete")
+    if not confirmed or fs is None:
+        st.caption("Confirm the source and sampling rate to continue. Text cannot verify them.")
+        return None
+    file.seek(0)
+    try:
+        return uploaded_record(kind, read_signal_text(file), fs=fs, unit=spec.unit,
+                               channel=spec.channel, complete=complete)
+    except UnicodeDecodeError:
+        st.error("Use a plain UTF-8 text file.")
+    except ValueError as exc:
+        # Upload validators use fixed messages and never interpolate signal values.
+        st.error(str(exc))
+    return None
+
+
+def local_record(kind):
+    if os.environ.get("BIOMED_ENABLE_LOCAL_DATA") != "1":
+        st.info("Local data access is disabled. See docs/STREAMLIT.md for private local use.")
+        return None, None
+    if kind == "EEG":
+        group = st.selectbox("Bonn set", list(BONN), format_func=lambda k: f"{k} · {BONN[k]}")
+        ds = BonnEEGDataset(root=ROOT / "data/eeg/raw", sets=[group])
+        files = sorted(p for p in (ds.root / group).rglob("*") if p.suffix.lower() in {".mat", ".txt"})
+        if not files:
+            st.info("This Bonn set is unavailable locally. Try the synthetic example.")
+            return None, None
+        index = st.number_input("Recording number", 1, len(files), 1, key="bonn_" + group)
+        signal = ds._read_signal(files[index - 1])
+        n, tail = divmod(len(signal), SEGMENT_LEN)
+        if len(signal) != 4097 or not np.isfinite(signal).all():
+            raise ValueError("Expected one complete Bonn recording.")
+        rows = signal[:n * SEGMENT_LEN].reshape(n, SEGMENT_LEN)
+        st.caption("These examples may have been used in training. Bonn groups are recordings.")
+        return Recording(kind, rows, group, tail=tail), None
+
+    st.caption("Conventional DS2 has 22 records and 21 subjects unseen in DS1. "
+               "DS2_STRICT excludes 202. This is sample inspection, not a held-out evaluation.")
+    root = ROOT / "data/ecg/mitdb"
+    protocol = st.selectbox("Record list", ["DS2_STRICT", "Conventional DS2"])
+    available = [r for r in (DS2_STRICT if protocol == "DS2_STRICT" else DS2)
+                 if all((root / (r + ext)).is_file() for ext in (".hea", ".dat", ".atr"))]
+    if not available:
+        st.info("No complete local MIT-BIH recordings. Try the synthetic example.")
+        return None, None
+    record = st.selectbox("Available recording", available)
+    if record == "202":
+        st.warning("Record 202 shares a subject with DS1 record 201.")
+    return local_ecg(root, record)
+
+
+def offline(kind):
+    spec = CONTRACTS[kind]
+    eeg = kind == "EEG"
+    item = "Window" if eeg else "Beat"
+    source = st.radio("Signal source", ["Synthetic example", "Upload", "Local recording"],
+                      horizontal=True, key=kind + "_source", label_visibility="collapsed")
+    references = None
+    if source == "Upload":
+        data = upload(kind)
+    elif source == "Local recording":
+        try:
+            data, references = local_record(kind)
+        except (OSError, ValueError, IndexError, KeyError, TypeError):
+            st.error("Could not verify this local recording. Check its format and annotations.")
+            return
+    else:
+        data = example(kind)
+    if data is None:
+        return
+    if data.tail:
+        st.info(f"Ignored {data.tail} trailing samples outside complete windows.")
+    scores = decisions = None
+    if data.preview_reason:
+        st.warning("Preview only · " + data.preview_reason)
+    else:
+        try:
+            path = ROOT / "models" / (spec.experiment + ".joblib")
+            with path.open("rb") as stream:
+                blob = stream.read(MAX_BUNDLE_BYTES + 1)
+            bundle = model_for(kind, blob)
+        except (OSError, ValueError, KeyError, AttributeError, ImportError, TypeError):
+            st.error("Reviewed model missing or incompatible. Restore the original bundle "
+                     "and tested dependencies. Scoring disabled.")
+            return
+        scores, decisions = score_record(bundle, data)
+
+    total = len(data.rows)
+    index = 0
+    if total > 1:
+        initial = 6 if eeg and source == "Synthetic example" else 1
+        index = st.slider(item, 1, total, initial, key=f"{kind}_{source}_{data.record}_{total}") - 1
+    wave = data.rows[index, :SEGMENT_LEN if eeg else PRE + POST]
+    unit = "Synthetic units" if eeg and source == "Synthetic example" else spec.unit
+    title = f"{item} {index+1} of {total}"
+    st.html(f"""
+      <div class="panels">
+        <section class="pane">
+          <div class="eyebrow">{source} &nbsp; / &nbsp; {kind} &nbsp; / &nbsp; {spec.fs} Hz</div>
+          <h3>{title}</h3>
+          {chart(wave, spec.fs, unit, 0 if eeg else PRE)}
+        </section>
+        {score_panel(kind, scores[index], decisions[index]) if scores is not None else ''}
+      </div>""")
+    if references is not None:
+        st.caption(f"Reference annotation · {AAMI[references[index]]}")
+    if not eeg and data.rows.shape[1] == spec.width:
+        previous, following = data.rows[index, -2:]
+        st.caption(f"R–R intervals · previous {previous:.0f} and next {following:.0f} samples")
+    if scores is None:
+        return
+    if eeg:
+        if total > 1:
+            window_overview(scores[:, 1], index)
+        st.caption("Bonn · Each 178-sample window has its own model score. "
+                   "This is uncalibrated Random Forest output, not a clinical probability. "
+                   "No seizure event or recording-level verdict is inferred.")
+    else:
+        st.caption("MIT-BIH · Uncalibrated HistGradientBoosting scores. Uses the full record, "
+                   "future R–R and post-peak samples. S and F are particularly unreliable.")
+    st.caption("A small gap or high entropy means scores are spread across classes. "
+               "Even a concentrated score can be wrong.")
+    if total > 1:
+        gap, entropy = dispersion(scores)
+        table = pd.DataFrame(scores, columns=spec.classes)
+        table.insert(0, "Decision", np.asarray(spec.classes)[decisions])
+        table.insert(0, item, np.arange(1, total + 1))
+        table["Top-two gap"], table["Entropy"] = gap, entropy
+        if references is not None:
+            table["Reference"] = np.asarray(spec.classes)[references]
+        with st.expander(f"All {total} {item.lower()}s · scores and uncertainty"):
+            st.dataframe(table, hide_index=True)
+    with st.expander("Model context and limits"):
+        st.write("The top-two gap is the largest score minus the runner-up. Normalized entropy "
+                 "runs from 0 for one concentrated class to 1 for equal scores. Neither measures "
+                 "the chance of a correct prediction, dataset shift or a confidence interval. "
+                 "Rounded scores may look equal. The decision uses the full model output.")
+        st.write("Legacy offline bundle · training membership unverified. Synthetic examples "
+                 "illustrate the interface only. Text uploads cannot establish signal provenance.")
+        if not eeg:
+            st.write("N includes several beat types. S, V and F represent supraventricular, "
+                     "ventricular and fusion groups. Record context affects every score.")
+
+
+def causal(kind):
+    eeg = kind == "EEG"
+    st.info("Synthetic replay only. No live device, offline classifier, diagnosis or alarm. "
+            "Move the clock to inspect features available at that point.")
+    st.caption("18-channel EEG · 256 Hz · 4 s trailing windows · first channel shown" if eeg else
+               "MLII · 360 Hz · forward-only candidate detector · no beat classification")
+    seconds = st.slider("Replay clock (seconds)", 1, 12, 8, key=kind + "_clock")
+    wave, fs, events = replay(kind, seconds)
+    label = "EEG frames" if eeg else "ECG candidates"
+    st.html(f'<section class="pane"><div class="eyebrow">Synthetic replay · {fs} Hz</div>'
+            f'<h3>{len(events)} {label} delivered by {seconds} s</h3>'
+            + chart(wave, fs, "µV" if eeg else "mV") + '</section>')
+    if events:
+        st.dataframe(pd.DataFrame([{
+            ("Window start (s)" if eeg else "Candidate (s)"): frame.anchor / fs,
+            "Available (s)": frame.available_at / fs, "Delivered (s)": end / fs,
+            "Features": len(frame.features), "Warm-up": frame.warmup
+        } for frame, end in events]), hide_index=True)
+    else:
+        st.caption("Waiting for the first complete window or confirmed candidate.")
+    st.caption("Available marks the first unused sample. Delivered includes buffering in "
+               "blocks of up to 64 samples. Neither includes network or computation time.")
+
+
+st.set_page_config(page_title="Signal explorer · biomed-ml", page_icon="〰️", layout="wide")
+st.html(ROOT / "app/style.css")
+left, right = st.columns([1.5, 1], vertical_alignment="center")
+with left:
+    logo = svg_image("""
+      <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+        <rect width="48" height="48" rx="14" fill="#006962"/>
+        <path d="M7 25h8l5-13 7 24 5-15 3 4h6" fill="none" stroke="#e0fff3"
+              stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>""", "")
+    st.html(f"""
+      <div class="brand">{logo}
+        <div><div class="eyebrow">biomed-ml &nbsp; / &nbsp; Research</div>
+        <h1>Signal explorer</h1></div></div>""")
+with right:
+    mode = st.segmented_control("Processing mode", ["Offline scoring", "Causal replay"],
+                                default="Offline scoring", required=True, width="stretch",
+                                label_visibility="collapsed")
 st.warning("Educational demo only — not a medical device, not clinically validated.")
-
-
-@st.cache_resource
-def get_bundle(path_str):
-    return load_bundle(path_str)
-
-
-@st.cache_data
-def get_local_eeg_data():
-    return BonnEEGDataset().load()
-
-
-@st.cache_data
-def get_local_ecg_ds2_data():
-    return MITBIHDataset(subset="DS2").load()
-
-
-tab_eeg, tab_ecg = st.tabs([
-    "🧠 EEG seizure detection",
-    "❤️ ECG arrhythmia classification",
-])
-
-with tab_eeg:
-    if not EEG_MODEL_PATH.exists():
-        st.error("Model file not found. Run: "
-                 "python -m biomed.train configs/eeg_rf.yaml")
-    else:
-        bundle = get_bundle(str(EEG_MODEL_PATH))
-        seg_len = bundle["segment_len"]
-        st.caption(f"Input: segments of {seg_len} samples (about 1 second at "
-                   "173.61 Hz), the format of the Bonn dataset.")
-
-        source = st.radio(
-            "Signal source",
-            ["Upload a file", "Pick a sample from local Bonn data"],
-            key="eeg_source",
-        )
-
-        segments, true_label = None, None
-
-        if source == "Upload a file":
-            f = st.file_uploader(
-                "Text or CSV file with numbers",
-                type=["txt", "csv"],
-                key="eeg_upload",
-            )
-            if f is not None:
-                try:
-                    text = read_signal_text(f)
-                    values = parse_signal(text)
-                    candidate = split_segments(values, seg_len)
-                    check_uploaded_waveforms(candidate)
-                    segments = candidate
-                    if len(values) % seg_len:
-                        st.info(f"Ignored {len(values) % seg_len} trailing samples.")
-                except UnicodeDecodeError:
-                    st.error(
-                        "Could not decode the uploaded file as UTF-8 text. "
-                        "Please upload a plain UTF-8 text or CSV file."
-                    )
-                except ValueError as e:
-                    st.error(str(e))
-        else:
-            if not EEG_RAW_DIR.exists():
-                st.info("Local data not found at data/eeg/raw. Use the upload option.")
-            else:
-                X_eeg, y_eeg, _ = get_local_eeg_data()
-                cls = st.selectbox(
-                    "Class",
-                    list(EEG_CLASS_NAMES),
-                    format_func=lambda c: EEG_CLASS_NAMES[c],
-                    key="eeg_class",
-                )
-                pool = X_eeg[y_eeg == cls]
-                i = st.slider("Sample index", 0, len(pool) - 1, 0, key="eeg_idx")
-                segments, true_label = pool[i:i + 1], EEG_CLASS_NAMES[cls]
-
-        if segments is not None:
-            scores = predict_positive_proba(bundle, segments)
-            mean_score = float(scores.mean())
-
-            st.subheader("Result")
-            if mean_score >= 0.5:
-                st.error(f"Seizure-like activity: model score {mean_score:.1%}")
-            else:
-                st.success(f"No seizure detected: seizure model score {mean_score:.1%}")
-            st.caption(
-                "This model score is an uncalibrated Random Forest output, "
-                "not a clinical probability."
-            )
-            if true_label:
-                st.caption(f"True class of this sample: {true_label}")
-
-            st.subheader("Signal (first segment)")
-            st.line_chart(pd.DataFrame({"amplitude": segments[0]}))
-
-            if len(segments) > 1:
-                st.subheader("Per-segment model score")
-                st.bar_chart(pd.DataFrame({"seizure model score": scores}))
-
-with tab_ecg:
-    if not ECG_MODEL_PATH.exists():
-        st.error(
-            "ECG model file not found. Run: "
-            "python -m biomed.train configs/ecg_hist_gb_rich_ds1_cv.yaml"
-        )
-    else:
-        ecg_bundle = get_bundle(str(ECG_MODEL_PATH))
-        beat_len = 200
-        st.caption(
-            f"Input: {beat_len}-sample MLII beat windows around the R peak at "
-            f"{ECG_FS} Hz plus pre/post R-R intervals (AAMI classes N, S, V, F; "
-            "conventional DS2 has 21 subjects unseen in DS1 and one shared subject)."
-        )
-        if "provenance" not in ecg_bundle:
-            st.caption("Legacy demo bundle. Training membership is unverified.")
-
-        ecg_source = st.radio(
-            "ECG beat source",
-            ["Upload a beat file", "Pick a beat from local MIT-BIH DS2 data"],
-            key="ecg_source",
-        )
-
-        ecg_proba = None
-        ecg_pred = None
-        ecg_beats = None
-        ecg_meta = None
-
-        if ecg_source == "Upload a beat file":
-            c1, c2 = st.columns(2)
-            pre_rr_ms = c1.slider(
-                "Pre R-R (ms, used if file has 200 samples/beat)",
-                300, 1500, 800, step=10, key="ecg_pre_rr",
-            )
-            post_rr_ms = c2.slider(
-                "Post R-R (ms, used if file has 200 samples/beat)",
-                300, 1500, 800, step=10, key="ecg_post_rr",
-            )
-            ecg_file = st.file_uploader(
-                "Text or CSV file with ECG beat(s) (200 or 202 values per beat)",
-                type=["txt", "csv"],
-                key="ecg_upload",
-            )
-            if ecg_file is not None:
-                try:
-                    text = read_signal_text(ecg_file)
-                    ecg_beats = parse_ecg_beats(
-                        text,
-                        beat_len=beat_len,
-                        prev_rr=pre_rr_ms * ECG_FS / 1000.0,
-                        next_rr=post_rr_ms * ECG_FS / 1000.0,
-                    )
-                    check_uploaded_waveforms(ecg_beats[:, :beat_len])
-                    upload_groups = np.repeat("uploaded", len(ecg_beats))
-                    ecg_proba = predict_proba(ecg_bundle, ecg_beats, groups=upload_groups)
-                    ecg_pred = predict_classes(ecg_bundle, ecg_beats, groups=upload_groups)
-                except UnicodeDecodeError:
-                    st.error(
-                        "Could not decode the uploaded file as UTF-8 text. "
-                        "Please upload a plain UTF-8 text or CSV file."
-                    )
-                except ValueError as e:
-                    st.error(str(e))
-        else:
-            has_local_ecg = ECG_RAW_DIR.exists() and any(ECG_RAW_DIR.glob("*.hea"))
-            if not has_local_ecg:
-                st.info("Local MIT-BIH data not found at data/ecg/mitdb. Use the upload option.")
-            else:
-                X_ecg, y_ecg, g_ecg = get_local_ecg_ds2_data()
-                ecg_cls = st.selectbox(
-                    "AAMI class (conventional DS2, 22 records)",
-                    list(ECG_CLASS_NAMES),
-                    format_func=lambda c: ECG_CLASS_NAMES[c],
-                    key="ecg_class",
-                )
-                pool_idx = np.where(y_ecg == ecg_cls)[0]
-                idx_pos = st.slider(
-                    "Beat index", 0, len(pool_idx) - 1, 0, key="ecg_idx"
-                )
-                orig_idx = int(pool_idx[idx_pos])
-                rec_id = str(g_ecg[orig_idx])
-                rec_mask = g_ecg == rec_id
-                rec_positions = np.where(rec_mask)[0]
-                pos_in_rec = int(np.where(rec_positions == orig_idx)[0][0])
-
-                if rec_id == "202":
-                    st.warning("Record 202 shares a subject with DS1 record 201. "
-                               "It is excluded from DS2_STRICT.")
-                # Preserve recording-specific templates and R-R context.
-                rec_proba = predict_proba(
-                    ecg_bundle, X_ecg[rec_mask], groups=g_ecg[rec_mask]
-                )
-                rec_pred = predict_classes(
-                    ecg_bundle, X_ecg[rec_mask], groups=g_ecg[rec_mask]
-                )
-                ecg_beats = X_ecg[orig_idx:orig_idx + 1]
-                ecg_proba = rec_proba[pos_in_rec:pos_in_rec + 1]
-                ecg_pred = rec_pred[pos_in_rec:pos_in_rec + 1]
-                ecg_meta = {
-                    "true_label": ECG_CLASS_NAMES[int(y_ecg[orig_idx])],
-                    "record_id": rec_id,
-                    "prev_rr_samples": float(X_ecg[orig_idx, beat_len]),
-                    "next_rr_samples": float(X_ecg[orig_idx, beat_len + 1]),
-                }
-
-        if ecg_beats is not None and ecg_proba is not None and ecg_pred is not None:
-            top_cls = int(ecg_pred[0])
-            top_score = float(ecg_proba[0, top_cls])
-
-            st.subheader("Result")
-            msg = f"Predicted {ECG_CLASS_NAMES[top_cls]} (model score {top_score:.1%})"
-            if top_cls == 0:
-                st.success(msg)
-            else:
-                st.warning(msg)
-            st.caption(
-                "This model score is an uncalibrated classifier output, not a "
-                "clinical probability. Note that inter-patient performance on "
-                "class S and class F remains low."
-            )
-
-            if ecg_meta is not None:
-                prev_ms = ecg_meta["prev_rr_samples"] / ECG_FS * 1000.0
-                next_ms = ecg_meta["next_rr_samples"] / ECG_FS * 1000.0
-                hr_bpm = (
-                    60.0 * ECG_FS / ecg_meta["prev_rr_samples"]
-                    if ecg_meta["prev_rr_samples"] > 0 else 0.0
-                )
-                st.caption(
-                    f"True class: {ecg_meta['true_label']} | "
-                    f"DS2 record: {ecg_meta['record_id']} | "
-                    f"Pre/Post R-R: {prev_ms:.0f} / {next_ms:.0f} ms "
-                    f"(~{hr_bpm:.0f} bpm)"
-                )
-
-            st.subheader("Per-class model score (first beat)")
-            st.bar_chart(
-                pd.DataFrame(
-                    {"model score": ecg_proba[0]},
-                    index=ECG_SHORT_NAMES,
-                )
-            )
-
-            t_ms = (np.arange(beat_len) - ECG_PRE) / float(ECG_FS) * 1000.0
-            st.subheader("ECG beat waveform (first beat)")
-            st.line_chart(
-                pd.DataFrame(
-                    {"amplitude (mV)": ecg_beats[0, :beat_len]},
-                    index=np.round(t_ms, 1),
-                )
-            )
-
-            if len(ecg_beats) > 1:
-                st.subheader("Uploaded beats summary")
-                summary_df = pd.DataFrame(
-                    {
-                        "predicted_class": [ECG_SHORT_NAMES[int(c)] for c in ecg_pred],
-                        "score_N": ecg_proba[:, 0],
-                        "score_S": ecg_proba[:, 1],
-                        "score_V": ecg_proba[:, 2],
-                        "score_F": ecg_proba[:, 3],
-                    }
-                )
-                st.dataframe(summary_df)
+tabs = st.tabs(["🧠 EEG seizure detection", "❤️ ECG arrhythmia classification"],
+               on_change="rerun", key="modality")
+for kind, tab in zip(("EEG", "ECG"), tabs):
+    if tab.open:
+        with tab:
+            try:
+                if mode == "Causal replay":
+                    causal(kind)
+                else:
+                    offline(kind)
+            except (ValueError, FloatingPointError):
+                st.error("No result. Check the recording, signal variation and model compatibility.")

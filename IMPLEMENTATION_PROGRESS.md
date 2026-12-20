@@ -290,7 +290,16 @@ Parts 0 through 7 cover the initial audit through the reviewed external pilot. P
 
 ## Part 9 — Streamlit application
 
-**Status** — Not started
+**Status** — Implemented, reviewed and verified locally on the research branch. See the tests workflow on the published commit for hosted results.
+
+- **Interface** — [Signal explorer and input guide](docs/STREAMLIT.md). Offline inspection uses synthetic examples by default, with separate upload and opt-in local record modes. Causal replay uses only synthetic prefixes and the Part 4 processors. No live acquisition or clinical alerting.
+- **SCI-013** — Removed mean-threshold EEG verdicts and fixed R–R substitutions from the app. Show individual scores and normalized entropy with the top-two gap. Unconfirmed or incomplete ECG context allows waveform inspection only. Upload provenance and actual acquisition conditions remain unverifiable.
+- **ENG-001 and ENG-007** — Restricted scoring to the two reviewed bundle digests and checked model inputs. Limited uploads to 2 MiB and 200,000 values. Local data access defaults to disabled. The app creates no training runs, models or waveform caches. Original training membership remains unverified.
+- **DOC-001 and DOC-003** — Default to the strict MIT-BIH list, disclose conventional subject overlap, correct Bonn labels in the app, model card and figure generator, and retain the original figure with a correction note.
+- **Verification** — 737 tests passed in 283.84 s on Windows, with zero skipped, zero failures and two existing warnings. All 683 Part 8 cases were preserved. Added 54 cases, including negative upload controls, model identity, context parity, replay clocks and Streamlit state. Chrome checks covered desktop and 390 px widths, mode switching, private browsing and upload abstention. One local Bonn F recording (23 windows, 21 features) and MIT-BIH 100 (2,271 beats, 90 features) gave identical feature arrays, scores and decisions across the app and reference paths. No benchmark or model selection was performed.
+- **Review corrections** — Rejected ambiguous missing fields and unsafe EEG tail values. Inconsistent shared ECG waveform samples now allow preview only. Preserved nonzero score information near the display limits, hid internal errors and limited the cached forest to one worker. Allowed multipart overhead separately from the 2 MiB file limit. Locked confirmed uploads until cleared or unconfirmed so a client-side rejection cannot be mistaken for a new result.
+- **Final verification** — 752 tests passed in 98.19 s with no failures or skips and two known warnings. All 737 initial cases were retained. All 72 focused tests passed, including 15 new review regressions. Independent comparisons matched for 400 score vectors and both local feature and inference paths. Two Chrome sessions processed maximum-size synthetic inputs independently. The final server peak working set was about 266 MiB. The browser rejected an additional byte.
+- **Open limits** — Calibration, device connectivity, real-time guarantees, deployment controls and sustained multi-user performance remain unverified.
 
 - **Objectives** — Match input contracts to training, bound resources, distinguish supported and unsupported inputs and prevent misleading interpretations.
 - **Dependencies** — Parts 1, 4 and 8, approved bundle schema and intended-use boundaries.
@@ -301,7 +310,23 @@ Parts 0 through 7 cover the initial audit through the reviewed external pilot. P
 
 ## Part 10 — README and scientific documentation
 
-**Status** — Not started
+**Status** — Documentation and local review complete. Historical run provenance remains incomplete.
+
+- **Evidence** — The [README](README.md) and [research results](docs/RESULTS.md) separate sampled windows, event timelines, annotated beats, detected candidates and tabular rows. The [index](docs/results_index.json) binds 11 aggregate reports at `1a86c884ea6fa25c82c89fd559160857a0d36c65` to ten generated blocks and two figures. No signal study was rerun.
+- **Model cards** — Updated [Bonn](docs/model_card_eeg.md), [CHB-MIT and Siena](docs/model_card_chbmit.md), [MIT-BIH and INCART](docs/model_card_ecg.md) and [Cleveland](docs/model_card_heart.md) with inputs, label definitions, availability, selection, uncertainty and failure modes.
+- **DOC-001–005** — Clarified the shared MIT-BIH subject, CHB-MIT offline filter and guard order, Bonn recording conditions, historical F suppression and per-fold weights. Distinguished the log-probability sigmoid fit from the weighted decision rule. Earlier figures and summaries retain their original bytes.
+- **STAT-001, STAT-002, STAT-005 and STAT-006** — Separated pooled and patient estimates, corrected the historical bootstrap interpretation, retained DS2 design exposure and reported NSV alongside NSVF. The [EEG figure](docs/eeg_event_burden.png) includes all four Siena misses. The [ECG figure](docs/incart_recall.png) shows INCART S recall of 68.5% pooled versus 26.8% with equal patient weighting.
+- **Verification** — `python scripts/build_research_docs.py --check` passed. A second local build reproduced both PNGs and the index byte for byte. All 12 [documentation tests](tests/test_research_docs.py) passed separately. The complete suite passed 764 tests in 99.61 s, with no failures or skips and the two existing Dash and rare-class warnings. The README Cleveland logistic example reproduced all folds and metrics in an isolated output directory.
+- **Remaining limits** — The index identifies aggregate artifacts and endpoints. Several archives lack original training run IDs or record uncommitted source changes. The generated checks cover marked blocks. Narrative interpretation and historical figures still require editorial review. The development and external cohorts remain exposed.
+
+### Part 10 review
+
+- **Scientific checks** — Recomputed accuracy, NSV and NSVF macro-F1 and per-class F1 from 90 nested and 32 holdout confusion matrices. Verified all six adjusted strict intervals include zero. Clarified event cutoff, false alarm exposure, batch scoring after candidate confirmation and the difference between beat-weighted and patient-weighted recall.
+- **Evidence integrity** — Checked all 11 inputs against the recorded Git snapshot. Pinned their combined digest separately from the generated index. Four negative controls cover changed source data, duplicate blocks, altered table values and damaged figures. A repeat build preserved both figures, six Markdown pages and the index byte for byte.
+- **Presentation** — Inspected local GitHub-flavored Markdown previews in Chromium at 390 and 960 pixels. All README tables fit at both widths. Detailed research tables can scroll on narrow screens. Verified local links and anchors. The preview excludes remote status badges.
+- **Final tests** — All 16 documentation cases passed separately. The complete local suite passed 768 tests in 106.81 s with zero skips, zero failures and the two existing warnings.
+
+### Original scope
 
 - **Objectives** — Reconcile published claims, protocol history, figures, model cards and downloadable summaries.
 - **Dependencies** — Parts 1–9 and a frozen evidence inventory.
@@ -312,7 +337,18 @@ Parts 0 through 7 cover the initial audit through the reviewed external pilot. P
 
 ## Part 11 — Research manuscript foundation
 
-**Status** — Not started
+**Status** — Manuscript foundation and internal scientific review complete. Author approval and external peer review pending.
+
+The [manuscript](docs/manuscript/ARTICLE.md) examines two retrospective external pilots. It separates source development from transfer, protocol-defined outcomes from later diagnostics, and pooled estimates from means across people. The [review package](docs/manuscript/README.md) maps each table and figure to aggregate evidence at `d7365752b74ea6c9e96d8eef1d2346ec3afd918b`.
+
+- **Evidence** — The alarm detected 20 of 21 development seizures and none of four Siena seizures in 4.16 scored hours. No in-event Siena decision passed the raw score gate. A zero-width resampling interval cannot establish precision. In INCART, four-class macro-F1 was 0.5459 pooled and 0.4233 averaged over 32 people. The error matrix includes detector misses and extra candidates.
+- **Reconstruction** — `scripts/build_manuscript.py` checks ten inputs and both plan hashes, reconstructs four tables, exports CSV and draws the EEG score figure. The ECG recall figure comes from Part 10. `scripts/render_manuscript.py` produced an eight-page local review PDF. The CSV and PDF exports stay under `outputs/part11/`. Table reconstruction uses public aggregates only.
+- **Verification** — The first draft passed 777 tests. After review, 780 tests passed in 279.65 s, including 12 manuscript tests. No failures or skips. Warnings concerned Dash hook syntax and a synthetic rare class. All 28 focused documentation tests passed. Both documentation checks passed. The ten inputs matched the Git snapshot. Regenerating the EEG plot reproduced its bytes. All eight final pages matched the visually reviewed renders.
+- **Review corrections** — Reconciled 13 references with the source publications and dataset pages. Clarified the protocol timeline, earliest feasible ECG matching, repeated background frames, and the difference between fixed and supported class averages. Added tests for small-cohort inference, class denominators and the eight-slot Holm correction.
+- **Independent calculation** — A separate local implementation checked archived outcomes without refitting. It recovered the CHB-MIT detection and false-alarm counts, the INCART matrix and all primary external percentile bounds. Exhaustive enumeration of the 256 Siena resamples showed why 81 have no false alarms. All four exported tables remained unchanged. No individual predictions are included.
+- **Limits** — The aggregate build cannot independently check raw annotations, repeat model fitting or infer the protocol date from its hash. Authors must review data terms, ethics and consent, contributions, disclosures and venue requirements. The draft makes no claim of prospective registration or clinical readiness. No submission or release took place.
+
+### Original scope
 
 - **Objectives** — Draft methods, cohort flow, evaluation plan, results, limitations, reproducibility and data-use statements.
 - **Dependencies** — Parts 6–10 and resolved research questions.
@@ -323,7 +359,16 @@ Parts 0 through 7 cover the initial audit through the reviewed external pilot. P
 
 ## Part 12 — Final validation and release preparation
 
-**Status** — Not started
+**Status** — Local validation and final package review complete. [Hosted results](https://github.com/TahaAbbasi211/biomed-ml/actions/workflows/tests.yml) are tracked per commit. A public release requires separate authorization.
+
+The [validation guide](docs/RELEASE_VALIDATION.md) and [aggregate results](docs/release_validation.json) cover a working-tree candidate based on `171594aab0fa5bafc3bb62ce7adcb735eb5fd298`. The library stays at 0.2.0. The validation did not publish a release, create a tag or update any model.
+
+- **Packaging** — Added an explicit source manifest, package description and repository link, a [distribution checker](scripts/check_release.py), 18 [regression cases](tests/test_release.py) and a source-to-wheel comparison in CI. Removed saved workstation paths from four notebook startup cells while retaining their analysis results. The wheel contains 67 modules. Two builds and the wheel rebuilt from the source archive matched byte for byte. Compressed source bytes differed, with the same 79 file payloads.
+- **Local verification** — The full suite passed 798 tests in 313.37 s, with no failures or skips and two known warnings. A 221-test subset passed in 36.17 s against the installed package in a separate checkout copy. Final review added checks for wheel compatibility, links, CLI case and generated source build settings. The isolated CLI, dependency checks, optional TreeSHAP, pinned ECG and EEG demo examples and all 47 configuration constructors passed. Aggregate documentation and manuscript checks passed.
+- **Replay** — The isolated package reproduced both Cleveland logistic experiments, Bonn random forest and the fixed 25-iteration DS1 HistGB run. All four matched population and fold identities, summary bytes and fold CSV bytes. The DS1 run agreed with the 75 archived fold statistics within 1e-12. Separate checks covered synthetic nested calibration and archived CHB-MIT, Siena and INCART predictions. These checks do not expand the patient cohorts or establish clinical utility.
+- **Integration** — A read-only merge simulation of the committed Part 11 tip with `origin/main` at `baf360c093aa165a42291b72e6889c75fff2c64c` was conflict-free. For integration, require successful hosted jobs and check that the merge preserves the reviewed tree. Independent hardware replication, a full neural refit and public package distribution remain outside these checks.
+
+### Original scope
 
 - **Objectives** — Verify release artifacts, reproduce key results in a clean environment and document remaining limitations.
 - **Dependencies** — Parts 1–11 and a release candidate chosen after review.

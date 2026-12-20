@@ -1,0 +1,39 @@
+/* Scoped cards use a fixed high-contrast palette in either Streamlit theme. */
+[data-testid="stMainBlockContainer"] {max-width: 1150px; padding-top: 4.2rem; padding-bottom: 3rem;}
+.brand {display:flex; align-items:center; gap:14px;}
+.brand img {height:48px; width:48px;}
+.brand h1,.pane h3 {margin:0;}
+.brand h1 {font-size:clamp(1.6rem, 3vw, 2rem); letter-spacing:-.04em; padding:2px 0 0; line-height:1.15;}
+.eyebrow {font:700 .70rem/1.5 system-ui; letter-spacing:.12em; color:#08746d; text-transform:uppercase;}
+.brand .eyebrow {color:inherit; opacity:.8;}
+.panels {display:grid; grid-template-columns:minmax(0, 1.94fr) minmax(270px, 1fr); gap:18px;}
+.panels .pane:only-child {grid-column:1 / -1;}
+.pane {color:#122e41; padding:22px 24px; border:1px solid #d5e0e6; border-radius:17px; background:white;
+       box-shadow:0 4px 10px #0f314507; min-width:0;}
+.pane h3 {font-size:1.32rem; font-weight:650; letter-spacing:-.03em; color:#122e41; padding:4px 0 17px;}
+.trace {height:175px; border:1px solid #dce9ec; border-radius:8px;
+        background-color:#f8fbfb;
+        background-image:linear-gradient(to right,#deeaea 1px,transparent 1px),linear-gradient(#deeaea 1px,transparent 1px);
+        background-size:5% 100%,100% 20%;}
+.trace img {width:100%; height:100%; display:block;}
+.summary {background:#f6fafb; padding:7px 16px 12px; border-radius:12px;}
+.summary img {display:block; width:100%; height:48px; border-bottom:1px solid #aac2c6;}
+.summary .ticks {gap:6px; flex-wrap:wrap;}
+.summary .ticks span {color:#924307; font-weight:600;}
+.ticks,.foot,.stats {font-size:.8rem; color:#496175; font-variant-numeric:tabular-nums;}
+.ticks,.stats {display:flex; justify-content:space-between; margin:5px 0 10px;}
+.scores {display:flex; flex-direction:column; background:#f2f8f7; border-color:#cfe4df;}
+.bar {display:grid; grid-template-columns:45px 1fr 64px; align-items:center; gap:8px; margin:6px 0;
+      font-size:.87rem; font-variant-numeric:tabular-nums;}
+.bar b {text-align:right;}
+.bar div,.bar i {height:9px; border-radius:8px; display:block; background:#dbe8e6;}
+.bar i {background:#00786f;}
+.stats {border-top:1px solid #cadeda; padding-top:16px; margin:auto 0 0;}
+.stats div {width:50%;}
+.stats strong {font-size:1.45rem; color:#12374a; font-weight:600; display:block;}
+@media (max-width: 760px) {
+  .panels {grid-template-columns:1fr; gap:12px;}
+  .pane {padding:16px;}
+  .stats {margin-top:12px;}
+  .trace {height:142px;}
+}

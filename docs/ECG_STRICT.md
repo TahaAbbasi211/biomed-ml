@@ -53,12 +53,11 @@ evaluation:
   The same index or mask selects metadata, arrays and SignalBatch rows.
   IDs are independent of leads, features, protocol and model. Duplicate IDs
   or conflicting lengths fail validation.
-- Cache schema 3 stores annotation positions with records, signals and labels.
-  Keys cover source root, file sizes and modification times, ordered records,
-  lead selection and preprocessing. Identities are derived on load. A matching
-  schema 2 cache lacks positions, so the loader regenerates rows from WFDB
-  in memory and leaves the old cache intact. This costs extra time on repeated
-  loads. File metadata cannot detect every content change.
+- Part 1A cache schema 3 introduced original annotation positions. The
+  [current v4 cache](REPRODUCIBILITY.md) binds source contents, loader,
+  decoding versions and preprocessing options and retains resolved leads.
+  The loader derives identities on load. A matching legacy v2 file lacks
+  positions and triggers in-memory reconstruction on a current cache miss.
 - `evaluation/mitbih.py` validates canonical populations and identities before
   fitting. It rejects missing records, empty sets, unknown protocols, mismatched
   rows and strict intersections. `run_experiment` writes effective sample counts
@@ -123,7 +122,8 @@ cannot identify the causal magnitude of leakage bias.
 
 Use an installed checkout with WFDB files under `data/ecg/mitdb/`. The paired
 command disables cache writes, uses bounded CPU threads and writes
-`outputs/part1a/ecg_strict_summary.json`. The published JSON is a snapshot.
+`outputs/part1a/ecg_strict_summary.json`. This fixed path can overwrite
+local results. Use an isolated checkout. The published JSON is a snapshot.
 The standalone pipeline command performs a separate training run if invoked.
 
 ```bash
@@ -152,9 +152,7 @@ old labels imply that every test subject was unseen. The earlier rationale in
 `ecg_weights_ds1.json` predates the DS2 exposure correction. Original artifacts
 remain unchanged.
 
-Part 1B covers Stage B calibration and selection integrity, HistGB internal
-stopping, the CNN small-group fallback and routing through generic preprocessing
-pipelines that lack `accepts_groups`. Passing subjects to supported fit interfaces
-does not establish patient independence inside every model. Probability-column
-alignment also remains open. Part 1C covers broader paired benchmarks and
-statistical comparisons.
+[Part 1B](ECG_CALIBRATION.md) introduced nested DS1 calibration, class
+alignment, group routing and validation safeguards. The automatic-stopping
+fit on this page retains its historical behavior. [Part 1C](ECG_HOLDOUT.md)
+compares fixed-iteration models with paired subject resampling.

@@ -1,0 +1,17 @@
+[theme]
+base = "light"
+primaryColor = "#00766D"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F0F5F6"
+textColor = "#182F42"
+
+[browser]
+gatherUsageStats = false
+
+[server]
+address = "127.0.0.1"
+# Allow multipart overhead. The widget and byte reader both cap the file at 2 MiB.
+maxUploadSize = 3
+
+[client]
+showErrorDetails = "none"

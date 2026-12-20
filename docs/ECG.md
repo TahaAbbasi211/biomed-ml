@@ -4,14 +4,15 @@ Back to [README](../README.md) · [ECG Model Card](model_card_ecg.md) · [Limita
 
 The [causal pilot](CAUSAL_SIGNALS.md) evaluates MLII beat localization on
 DS1 separately. The classification results below use reference annotations
-and future context.
+and future context. See the [research results](RESULTS.md) for the later
+strict holdout and separate end-to-end INCART transfer.
 
 ## Results: ECG arrhythmia classification (MIT-BIH)
 
 Single-lead ECG beats from the MIT-BIH Arrhythmia Database (360 Hz, 44
 non-paced records; paced records 102, 104, 107, 217 excluded per AAMI) are
 bandpass filtered (0.5–40 Hz, 3rd-order Butterworth), segmented around annotated
-R peaks (90 samples before, 110 after, plus pre/post R-R intervals), assigned
+R peaks (90 samples before, 110 starting at the peak, plus pre/post R-R intervals), assigned
 AAMI labels N, S, V, F (Q/unclassifiable dropped), and evaluated with either:
 - 57 baseline features (`ECGBeatFeatures`),
 - 90 extended physiological features (`ECGBeatRichFeatures`: 57 base + 10 local
@@ -25,7 +26,8 @@ The historical de Chazal et al. (2004) partition is record-disjoint. DS1
 has 22 subjects. Conventional DS2 has 22 subjects, including one shared
 with DS1 via records 201 and 202. [Strict evaluation](ECG_STRICT.md)
 keeps DS1 and tests 21 unseen subjects after excluding 202. The historical
-DS2 figures and holdout tables below use all 22 test records.
+DS2 figures and holdout tables below use all 22 test records. Historical
+figures may describe the entire test set as unseen. Only 21 people were new.
 [Part 1B](ECG_CALIBRATION.md) reports a separate grouped DS1 calibration
 study and documents patient-safe stopping and iteration selection.
 
@@ -118,6 +120,10 @@ calibration and DS1 decision-weight tuning. **Correction to the archived
 let outer subjects influence the base fits used to train calibration and
 decision rules. Rows called “Nested” below retain the original terminology
 and values for traceability. Treat them as dependent development scores.
+Bracketed vectors summarize the full-DS1 search. The individual folds
+used varying rules recorded in the archive under `nested_cv` and
+`fold_weights`. The [corrected study](ECG_CALIBRATION.md) fits sigmoid
+maps on log probabilities and normalizes across classes.
 This problem concerns DS1 selection. The conventional DS2 rows are separate
 historical holdout results with the shared subject and design exposure noted
 above. The current `scripts/tune_ecg_class_s.py` rebuilds all inner fits.
@@ -150,13 +156,13 @@ Findings on conventional DS2 follow.
   achieves the highest DS2 accuracy among neural runs (`0.9337` vs. `0.9105`),
   highest DS2 `[N, S, V]` macro-F1 (`0.7442` vs. `0.7306`), highest DS2 Class S
   F1 (`0.3280`, precision `0.3092` vs. `0.2568`), and cuts DS2 NLL (`0.3460 -> 0.1699`),
-  Brier (`0.1555 -> 0.0839`), and `ECE_S` (`0.0487 -> 0.0189`) more than twofold.
+  Brier (`0.1555 -> 0.0839`), and `ECE_S` (`0.0487 -> 0.0189`).
 - **Dual-lead tabular features (`configs/ecg_rf_dual_rich.yaml`)** lift `ecg_rf`
   over the 90-feature single-lead baseline on DS2 across all metrics
   (`0.9450` vs. `0.9372` accuracy, `0.7089` vs. `0.7019` macro-F1, `0.2023` vs.
   `0.1970` Class S F1, `0.9536` vs. `0.9423` Class V F1), whereas the 4-channel
-  Dual Hybrid CNN (`0.7214` macro-F1, `0.2941` Class S F1) suffers from
-  heterogeneous second leads (`V2`/`V4`/`V5` vs. `V1` in 6 of 44 records).
+  Dual Hybrid CNN (`0.7214` macro-F1, `0.2941` Class S F1) trails its
+  single-lead counterpart. Second-lead heterogeneity is a possible explanation.
 - **HistGB calibration (`configs/ecg_hist_gb_rich_calibrated.yaml`)** improves
   DS2 calibration (`ECE 0.0406 -> 0.0273`, `ECE_S 0.0467 -> 0.0312`, Brier
   `0.1105 -> 0.0907`) and Class V F1 (`0.9584`), with a small Class S gain

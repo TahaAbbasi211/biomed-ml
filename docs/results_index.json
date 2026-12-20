@@ -1,0 +1,226 @@
+{
+  "builder_sha256_lf": "0c002cb6d93ab4d4eb00ee9c9888eddaff23210c0b579c55f36e4c7cf9cf181f",
+  "figures": {
+    "eeg_event_burden.png": {
+      "section": "events",
+      "sha256": "98e0f78e416e0c29cc409542aead247d2f97317e197eb4015775e362914c86ef"
+    },
+    "incart_recall.png": {
+      "section": "incart",
+      "sha256": "dc39f43e33427b9d525c0f9eece5cf9527cc1a2d9967d916c3885ef69363607f"
+    }
+  },
+  "identity": "SHA-256 of UTF-8 reports with LF endings. A report digest is not a training run ID.",
+  "reports": {
+    "causal_replay": {
+      "file": "causal_replay_summary.json",
+      "provenance": {
+        "base_commit": "417ec63a9ac4934f1be4da96505c78114857b6bd",
+        "working_tree_dirty": true
+      },
+      "sections": {
+        "events": [
+          "eeg.fixed.pooled",
+          "eeg.nested.pooled"
+        ]
+      },
+      "sha256_lf": "9dd912c0355b0d6aaff3b5f91599e076981ffcd2465d297360bb70dab20c910a"
+    },
+    "chbmit": {
+      "file": "chbmit_summary.json",
+      "provenance": {
+        "seed": 42
+      },
+      "sections": {
+        "sampled": [
+          "patient_wise_cv.rf"
+        ]
+      },
+      "sha256_lf": "1294e4140783ed6196ff12d4edeca58466a25389f830673645cc826d0f2e6761"
+    },
+    "chbmit_events": {
+      "file": "chbmit_events_summary.json",
+      "provenance": {
+        "base_commit": "c0c79121b7e5de7795f8d5c68c98ac66082195bf",
+        "working_tree_dirty": true
+      },
+      "sections": {
+        "events": [
+          "fixed.pooled",
+          "nested.pooled"
+        ]
+      },
+      "sha256_lf": "ee00095b56569d43a3baf06fc5354ea6e914dd9a4df27067fa094de4dfff3aa7"
+    },
+    "ecg_calibration_nested": {
+      "file": "ecg_calibration_nested_summary.json",
+      "provenance": {
+        "commit": "14e16faee660f1e7fdbeae873fdcf9fa069c5526",
+        "dirty": true,
+        "experiment": "ecg_ds1_nested_calibration",
+        "seed": 42
+      },
+      "sections": {
+        "calibration": [
+          "models.hist_gb.methods.raw.pooled",
+          "models.hist_gb.methods.temperature.pooled",
+          "models.hist_gb.methods.sigmoid.pooled",
+          "models.hist_gb.methods.sigmoid_f1.pooled",
+          "models.hist_gb.methods.sigmoid_f0_historical.pooled"
+        ]
+      },
+      "sha256_lf": "47a057c717f316ea3493b07ae0ca24046fa66f71085b3462377d98576e871083"
+    },
+    "ecg_holdout": {
+      "file": "ecg_holdout_summary.json",
+      "provenance": {
+        "lock": {
+          "dirty": true,
+          "frozen_utc": "2026-12-19T10:35:14.114829+00:00",
+          "git_commit": "028d81811418a71992c705760a422c4b5df3e45d",
+          "seed": 42
+        },
+        "lock_sha256": "b1b5ffaedccae158ef3467d8ab4e1f9b43d1cb1ea29e0935a16d2f178f2df3a9"
+      },
+      "sections": {
+        "strict": [
+          "protocols.strict_patient_disjoint.metrics.hist_gb/raw",
+          "protocols.strict_patient_disjoint.metrics.hist_gb_75/raw",
+          "protocols.strict_patient_disjoint.metrics.logreg/raw",
+          "protocols.strict_patient_disjoint.metrics.rf/raw"
+        ]
+      },
+      "sha256_lf": "4c7308b8c52352229cf622d932fcd1da0b893e3825486e1499c26d632b311a65"
+    },
+    "ecg_strict": {
+      "file": "ecg_strict_summary.json",
+      "provenance": {
+        "seed": 42,
+        "started_utc": "2026-12-18T14:34:00.193195+00:00"
+      },
+      "sections": {
+        "splits": [
+          "models.hist_gb.protocols.conventional_de_chazal.split_audit",
+          "models.hist_gb.protocols.strict_patient_disjoint.split_audit"
+        ]
+      },
+      "sha256_lf": "c4a5b805526c351e28ff9e971b757f40028593fc69fe55faa856d18233a41900"
+    },
+    "eeg_interictal": {
+      "file": "eeg_interictal_summary.json",
+      "provenance": {
+        "seed": 42
+      },
+      "sections": {
+        "bonn": [
+          "tasks.all_5sets.n_recordings",
+          "tasks.all_5sets.models.rf_21.metrics",
+          "tasks.all_5sets.models.rf_28.metrics",
+          "tasks.all_5sets.models.cnn1d.metrics",
+          "tasks.interictal_vs_ictal.n_recordings",
+          "tasks.interictal_vs_ictal.models.rf_21.metrics",
+          "tasks.interictal_vs_ictal.models.rf_28.metrics",
+          "tasks.interictal_vs_ictal.models.cnn1d.metrics",
+          "tasks.focal_vs_ictal.n_recordings",
+          "tasks.focal_vs_ictal.models.rf_21.metrics",
+          "tasks.focal_vs_ictal.models.rf_28.metrics",
+          "tasks.focal_vs_ictal.models.cnn1d.metrics"
+        ]
+      },
+      "sha256_lf": "567658edbd8ed644a473ba91ee831a50d2c255b44420e4fc8e4b1e3d3097bb84"
+    },
+    "external_validation": {
+      "file": "external_validation_summary.json",
+      "provenance": {
+        "ecg": {
+          "dirty": true,
+          "git_head": "2abfc9010c345bb3db08e50a55397914042d4a16",
+          "protocol_sha256": "c0f2a2f8e95978403a2e9287b6e946f7313817af9987acbdccc370ce706c394f"
+        },
+        "eeg": {
+          "dirty": true,
+          "git_head": "2abfc9010c345bb3db08e50a55397914042d4a16",
+          "protocol_sha256": "c0f2a2f8e95978403a2e9287b6e946f7313817af9987acbdccc370ce706c394f"
+        }
+      },
+      "sections": {
+        "events": [
+          "eeg.results.pooled"
+        ],
+        "external_ecg": [
+          "ecg.results.metrics.macro_nsvf"
+        ],
+        "incart": [
+          "ecg.results.per_class.N",
+          "ecg.results.metrics.N_recall",
+          "ecg.results.per_class.S",
+          "ecg.results.metrics.S_recall",
+          "ecg.results.per_class.V",
+          "ecg.results.metrics.V_recall",
+          "ecg.results.per_class.F",
+          "ecg.results.metrics.F_recall"
+        ],
+        "transport": [
+          "eeg.results.pooled",
+          "ecg.results.metrics.macro_nsvf"
+        ]
+      },
+      "sha256_lf": "8b6d49cc1a81853e038bb420c56a46fac2cfc0bf86aecbc20731955b8c220818"
+    },
+    "generalization": {
+      "file": "generalization_summary.json",
+      "provenance": {
+        "base_commit": "c309dd1eb5f4598be80dde55729e682f72609085",
+        "dirty": true,
+        "protocol_sha256": "609250f003a45e2bae7acf2a4b2b92445cf79864c5c2d38b8920013828f66568",
+        "seed": 42
+      },
+      "sections": {
+        "events": [
+          "eeg.arms.tree.fixed.pooled"
+        ]
+      },
+      "sha256_lf": "a93980200a68b5283fbc129fd1cc9581d8033a52a264e065caeee6df97cebf9d"
+    },
+    "generalization_review": {
+      "file": "generalization_review_summary.json",
+      "provenance": {
+        "dirty": true,
+        "ecg": {
+          "seed": 42
+        },
+        "parent_commit": "c309dd1eb5f4598be80dde55729e682f72609085",
+        "protocol_sha256": "73251c2b20b7a1402faaac58ad5b0895228a3354617028d1050512d764eb8476",
+        "seed": 42
+      },
+      "sections": {
+        "events": [
+          "eeg.tree.adaptive.pooled"
+        ],
+        "transport": [
+          "eeg.tree.adaptive.pooled",
+          "ecg.argmax.pipeline.macro_nsvf"
+        ]
+      },
+      "sha256_lf": "79f5956af532f898e2c75249683b7b719ab8606b4038310861e9285d32316ee4"
+    },
+    "nested_bootstrap": {
+      "file": "nested_bootstrap_summary.json",
+      "provenance": {
+        "seed": 42
+      },
+      "sections": {
+        "heart": [
+          "heart.models.logreg_default",
+          "heart.models.logreg_nested",
+          "heart.models.rf_default",
+          "heart.models.rf_nested"
+        ]
+      },
+      "sha256_lf": "59c6e5655ec886f02a1fa236c91083b8dd8fb9c16970cff6f5c9ac4deea62986"
+    }
+  },
+  "scope": "Part 10 generated blocks. Paths relative to docs. Keys separated by dots.",
+  "snapshot_commit": "1a86c884ea6fa25c82c89fd559160857a0d36c65",
+  "source_digest": "8c435ac234ff16ff41304123bf0e3ce1fef2397478a498af682ff1cab00a3ff1"
+}

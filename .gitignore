@@ -7,6 +7,9 @@ __pycache__/
 .vscode/
 *.egg-info/
 outputs/
+/build/
+/dist/
+/rebuilt/
 .coverage
 .pytest_cache/
 
