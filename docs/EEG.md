@@ -48,9 +48,15 @@ of the same recording in both train and test, which inflates the score:
 | Group-aware split (used for all results) | 0.9376 ± 0.0475 | 0.9951 ± 0.0060 |
 | Plain random split (leaky) | 0.9580 | 0.9977 |
 
-The [historical example figure](signals.png) contains obsolete anatomical
-labels. Read the second and third traces as interictal seizure focus and
-contralateral hippocampus respectively. See the [original methods](https://doi.org/10.1103/PhysRevE.64.061907).
+The [example traces](https://github.com/TahaAbbasi211/biomed-ml/blob/v0.2.1/docs/signals.png)
+show two interictal sets from patients with epilepsy. F (set D) was recorded
+in the seizure focus and N (set C) in the contralateral hippocampus.
+See the [original methods](https://doi.org/10.1103/PhysRevE.64.061907) and
+[set mapping](https://www.upf.edu/web/ntsa/downloads/-/asset_publisher/xvT6E4pczrBw/content/2001-indications-of-nonlinear-deterministic-and-finite-dimensional-structures-in-time-series-of-brain-electrical-activity-dependence-on-recording-regi).
+
+Use `python scripts/make_figures.py --signals-only` with local Bonn data to
+refresh just this figure. The [v0.2.1 notes](releases/v0.2.1.md) explain the
+differences between the original notebook outputs and the grouped replay.
 
 ## Interictal and ictal segments in the intracranial subsets
 

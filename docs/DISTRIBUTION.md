@@ -1,6 +1,6 @@
 # Distribution and attribution
 
-## What ships in v0.2.0
+## What ships in v0.2.1
 
 The [MIT license](../LICENSE) applies to the project's software. Keep its copyright and permission notice with copies. Dependencies are resolved separately and retain their own licenses. The release does not bundle a Python runtime, dependency wheels or external databases.
 
@@ -11,7 +11,7 @@ The [MIT license](../LICENSE) applies to the project's software. Keep its copyri
 | GitHub source ZIP and TAR | Repository sources, configuration, scripts, tests and research documentation with [archive exclusions](../.gitattributes) | Inspect methods and aggregate findings |
 | Full Git clone | Also contains the historical Cleveland example, two demonstration models, notebooks and example images | Run the full test suite and local demos subject to the source terms below |
 
-The GitHub source snapshots omit the data, models and notebooks directories and the historical app, EEG signal and ECG beat images. Some documentation links and tests refer to these checkout-only resources. The demo models have pinned digests but incomplete training provenance. The project makes no independent grant of redistribution rights for those artifacts. Do not load untrusted serialized models.
+The GitHub source snapshots omit the data, models and notebooks directories and the EEG signal and ECG beat images. Some tests require the full checkout. The demo models have pinned digests but incomplete training provenance. The project makes no independent grant of redistribution rights for those artifacts. Do not load untrusted serialized models.
 
 ## Sources and transformations
 

@@ -6,7 +6,7 @@
 
 **Biomedical signal research in Python** · EEG seizure detection, ECG beat classification and tabular heart disease benchmarks.
 
-[Research results](docs/RESULTS.md) · [Model cards](#model-cards) · [Quick start](#quick-start) · [Signal explorer](docs/STREAMLIT.md) · [Reproducibility](docs/REPRODUCIBILITY.md) · [Limitations](docs/LIMITATIONS.md)
+[Documentation](docs/README.md) · [Research results](docs/RESULTS.md) · [Model cards](#model-cards) · [Quick start](#quick-start) · [Signal explorer](docs/STREAMLIT.md) · [Reproducibility](docs/REPRODUCIBILITY.md) · [Limitations](docs/LIMITATIONS.md)
 
 [Read the draft manuscript](docs/manuscript/ARTICLE.md) or [reconstruct its tables](docs/manuscript/README.md) from aggregate reports. The paper describes two retrospective external pilots and has not undergone peer review.
 
@@ -43,13 +43,13 @@ On INCART, the ECG pipeline identified **68.5% of supraventricular beats** when 
 | [Bonn EEG](docs/model_card_eeg.md) | Ictal segments in held-out recordings | [Intracranial controls](docs/EEG.md) |
 | [CHB-MIT → Siena](docs/model_card_chbmit.md) | Seizures detected and false alarms per hour | [Alarm trade-offs](docs/RESULTS.md#eeg-event-detection) |
 | [MIT-BIH → INCART](docs/model_card_ecg.md) | Annotated beats offline, detected beats in replay | [Strict split](docs/ECG_STRICT.md) · [Calibration](docs/ECG_CALIBRATION.md) · [Holdout](docs/ECG_HOLDOUT.md) |
-| [Cleveland](docs/model_card_heart.md) | Binary classification on 13 fields, rows assumed independent | [Nested CV and replay](docs/REPRODUCIBILITY.md) |
+| [Cleveland](docs/model_card_heart.md) | Secondary tabular benchmark on 13 fields, rows assumed independent | [Nested CV and replay](docs/REPRODUCIBILITY.md) |
 
 A recording defines the context for filters, rhythm statistics and templates. A subject defines the split when identity is known. A sample ID aligns predictions across protocols. For MIT-BIH, records 201 and 202 belong to one person. Conventional DS2 includes 202. DS2_STRICT excludes it and remains an internal comparison.
 
 ## Quick start
 
-For the [v0.2.0 release](https://github.com/TahaAbbasi211/biomed-ml/releases/tag/v0.2.0), download the wheel for the library and CLI. For the demo, Cleveland example, notebooks and full test suite, use a Git clone. The source archives omit the example data, fitted bundles, notebooks and selected historical images. See the [release notes](docs/releases/v0.2.0.md).
+For [v0.2.1](https://github.com/TahaAbbasi211/biomed-ml/releases/tag/v0.2.1), download the wheel for the library and CLI. For the demo, Cleveland example, notebooks and full test suite, use a Git clone. The source archives omit the example data, fitted bundles, notebooks and selected signal images. See the [release notes](docs/releases/v0.2.1.md).
 
 Run these commands from the repository root in an active Python 3.12 virtual environment. The [test workflow](.github/workflows/tests.yml) covers Windows and Linux.
 
@@ -57,6 +57,7 @@ Use the [release validation guide](docs/RELEASE_VALIDATION.md) to check a local 
 
 ```bash
 python -m pip install -r requirements.txt -r requirements-dev.txt -e .
+python scripts/health_check.py
 python -m pytest -q -rs tests/
 python -m streamlit run app/streamlit_app.py
 ```
@@ -97,6 +98,6 @@ Add experiments under `configs/`. Register loaders and feature factories in the 
 
 ## Data and citation
 
-The [MIT license](LICENSE) covers the code. Consult the [dataset references and access notes](docs/RESULTS.md#data-and-citation) for source-specific terms and credit. The raw EEG and ECG collections are separate downloads. [Research history](IMPLEMENTATION_PROGRESS.md) records the audit, corrections and open work.
+The [MIT license](LICENSE) covers the code. Consult the [dataset references and access notes](docs/RESULTS.md#data-and-citation) for source-specific terms and credit. The raw EEG and ECG collections are separate downloads. [Research history](docs/history/IMPLEMENTATION_PROGRESS.md) records the audit, corrections and open work.
 
 The Cleveland example adapts [Heart Disease](https://doi.org/10.24432/C52P4X) by A. Janosi, W. Steinbrunn, M. Pfisterer and R. Detrano (1989), UCI Machine Learning Repository, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It is supplied as a CSV with a binary target. The original conversion history is incomplete. See the [distribution and attribution notes](docs/DISTRIBUTION.md) for all six data sources and the limits on reusing demonstrations.

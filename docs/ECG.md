@@ -31,7 +31,7 @@ figures may describe the entire test set as unseen. Only 21 people were new.
 [Part 1B](ECG_CALIBRATION.md) reports a separate grouped DS1 calibration
 study and documents patient-safe stopping and iteration selection.
 
-![Example ECG beats](ecg_beats.png)
+[Example ECG beats in the full checkout](https://github.com/TahaAbbasi211/biomed-ml/blob/v0.2.1/docs/ecg_beats.png)
 
 | Split | Patients | Total beats | N (0) | S (1) | V (2) | F (3) |
 |---|---:|---:|---:|---:|---:|---:|

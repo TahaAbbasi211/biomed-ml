@@ -6,7 +6,7 @@
 
 ## Population and labels
 
-The included [CSV](../data/heart/heart.csv) has 303 rows, 13 predictors and a binary target. The positive class is the supplied value 1 (139 rows), with 164 zeros. The [loader](../src/biomed/datasets/heart.py) reads the supplied labels directly. The original severity-to-binary conversion was not independently reconstructed. No person key is present. Validation assumes one independent observation per row.
+The included [CSV](https://github.com/TahaAbbasi211/biomed-ml/blob/v0.2.1/data/heart/heart.csv) has 303 rows, 13 predictors and a binary target. The positive class is the supplied value 1 (139 rows), with 164 zeros. The [loader](../src/biomed/datasets/heart.py) reads the supplied labels directly. The original severity-to-binary conversion was not independently reconstructed. No person key is present. Validation assumes one independent observation per row.
 
 | Fields | Fitted inside each training partition |
 |---|---|

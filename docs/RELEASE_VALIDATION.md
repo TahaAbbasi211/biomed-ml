@@ -1,6 +1,6 @@
 # Part 12 · Release validation
 
-This record describes the pre-release checks. The [v0.2.0 release](https://github.com/TahaAbbasi211/biomed-ml/releases/tag/v0.2.0) adds explicit license metadata and updated documentation. Use its attached `SHA256SUMS` to verify downloads. The earlier hashes below identify the local candidate only. Use a full Git clone for checks that read the demo models or Cleveland data.
+For the current patch, see the [v0.2.1 notes](releases/v0.2.1.md). This record describes the original pre-release checks. The [v0.2.0 release](https://github.com/TahaAbbasi211/biomed-ml/releases/tag/v0.2.0) adds explicit license metadata and updated documentation. Use its attached `SHA256SUMS` to verify downloads. The earlier hashes below identify the local candidate only. Use a full Git clone for checks that read the demo models or Cleveland data.
 
 [Research results](RESULTS.md) · [Run manifests](REPRODUCIBILITY.md) · [Limitations](LIMITATIONS.md) · [Manuscript](manuscript/ARTICLE.md)
 
